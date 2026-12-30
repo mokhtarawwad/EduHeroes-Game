@@ -17,3 +17,4 @@ window.livingCheck = async function (rounds = 12, top = 12, ids = ['maze', 'mirr
   }
   host.remove(); if (keep) localStorage.eduheroes_levels = keep; else localStorage.removeItem('eduheroes_levels'); return out;
 };
+// restore test
