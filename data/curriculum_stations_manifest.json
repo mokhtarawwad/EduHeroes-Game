@@ -1,0 +1,242 @@
+{
+  "project": "EduHeroes",
+  "version": "1.0-offline",
+  "total_modules": 30,
+  "total_questions": 2805,
+  "stations": [
+    {
+      "station_id": "arabic_garden",
+      "title_ar": "حديقة لغة الضاد السحرية",
+      "title_en": "Arabic Language Fairytale Garden",
+      "world_zone": "emerald_swamp_village",
+      "icon": "🌿",
+      "description": "استكشف مهارات القراءة والكتابة والظواهر اللغوية والقصص عبر تحديات دمج الحروف وحجارة الجمل.",
+      "modules": [
+        "g1_ar_t1",
+        "g1_ar_t2",
+        "g4_ar_t1",
+        "g4_ar_t2",
+        "g1_bedaya_ar_t1",
+        "g4_selah_ar_t1",
+        "g4_selah_ar_t2"
+      ]
+    },
+    {
+      "station_id": "english_pavilion",
+      "title_ar": "جناح جزيرة كونكت الإنجليزية",
+      "title_en": "Connect Island Pavilion",
+      "world_zone": "fairytale_stone_castle",
+      "icon": "🏰",
+      "description": "Unlock vocabulary, phonics fusion, dialogue sequencing, and story adventures in Connect 1 & 4.",
+      "modules": [
+        "g1_en_t1",
+        "g1_en_t2",
+        "g4_en_t1",
+        "g4_en_t2",
+        "g1_albaher_en_t1",
+        "g1_albaher_en_plus_t1",
+        "g1_emtehan_en_t1",
+        "g4_albaher_en_plus_t1",
+        "g4_selah_en_t1",
+        "g4_emtehan_en_t1"
+      ]
+    },
+    {
+      "station_id": "math_pyramid_market",
+      "title_ar": "سوق هرم الرياضيات العجيب",
+      "title_en": "Math Pyramid & Enchanted Market",
+      "world_zone": "enchanted_nile_market",
+      "icon": "⚖️",
+      "description": "تحديات مكعبات الأعداد (Numberblocks)، موازين العملات المصرية والكسور، والأنماط الهندسية.",
+      "modules": [
+        "g1_ma_t1",
+        "g1_ma_t2",
+        "g4_ma_t1",
+        "g4_ma_t2",
+        "g1_emtehan_ma_t1",
+        "g4_selah_ma_t1",
+        "g4_selah_ma_t2"
+      ]
+    },
+    {
+      "station_id": "science_discovery_lab",
+      "title_ar": "مختبر الاستكشاف والعلوم الطبيعية",
+      "title_en": "Natural Science Discovery Lab",
+      "world_zone": "science_alchemist_tower",
+      "icon": "🔬",
+      "description": "تجارب علمية، التكيف والبقاء، حواس الكائنات الحية والضوء، مستخرجة من أحدث طبعات 2027 (سلاح التلميذ).",
+      "modules": [
+        "g4_selah_sci_t1"
+      ]
+    },
+    {
+      "station_id": "social_heritage_castle",
+      "title_ar": "قلعة التاريخ والجغرافيا والبيئة المصرية",
+      "title_en": "Egyptian Heritage & Geography Castle",
+      "world_zone": "heritage_pyramid_citadel",
+      "icon": "🗺️",
+      "description": "استكشف موقع مصر، المصادر الأولية والثانوية، البيئات المصرية، والتراث الوطني من طبعات 2026 و 2027.",
+      "modules": [
+        "g4_selah_soc_t1",
+        "g4_emtehan_soc_t1"
+      ]
+    },
+    {
+      "station_id": "values_and_faith_garden",
+      "title_ar": "واحة الأخلاق والقيم والتربية الإسلامية",
+      "title_en": "Islamic Values & Faith Oasis",
+      "world_zone": "faith_peaceful_oasis",
+      "icon": "🕌",
+      "description": "العقيدة، قصص الأنبياء، العبادات والأخلاق الحميدة مستخرجة من طبعة 2027 الحديثة.",
+      "modules": [
+        "g4_selah_rel_t1"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "g1_ar_t1",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "arabic",
+      "subject_label": "اللغة العربية",
+      "station_id": "arabic_garden",
+      "file": "grade_01_arabic_t1_questions.json",
+      "q_count": 48
+    },
+    {
+      "id": "g1_ar_t2",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "arabic",
+      "subject_label": "اللغة العربية",
+      "station_id": "arabic_garden",
+      "file": "grade_01_arabic_t2_questions.json",
+      "q_count": 96
+    },
+    {
+      "id": "g1_en_t1",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "english",
+      "subject_label": "اللغة الإنجليزية (Connect 1)",
+      "station_id": "english_pavilion",
+      "file": "grade_01_english_t1_questions.json",
+      "q_count": 87
+    },
+    {
+      "id": "g1_en_t2",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "english",
+      "subject_label": "اللغة الإنجليزية (Connect 1)",
+      "station_id": "english_pavilion",
+      "file": "grade_01_english_t2_questions.json",
+      "q_count": 51
+    },
+    {
+      "id": "g1_ma_t1",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "mathematics",
+      "subject_label": "الرياضيات",
+      "station_id": "math_pyramid_market",
+      "file": "grade_01_math_t1_questions.json",
+      "q_count": 48
+    },
+    {
+      "id": "g1_ma_t2",
+      "grade": "grade_01",
+      "grade_label": "الصف الأول الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "mathematics",
+      "subject_label": "الرياضيات",
+      "station_id": "math_pyramid_market",
+      "file": "grade_01_math_t2_questions.json",
+      "q_count": 36
+    },
+    {
+      "id": "g4_ar_t1",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "arabic",
+      "subject_label": "اللغة العربية",
+      "station_id": "arabic_garden",
+      "file": "grade_04_arabic_t1_questions.json",
+      "q_count": 93
+    },
+    {
+      "id": "g4_ar_t2",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "arabic",
+      "subject_label": "اللغة العربية",
+      "station_id": "arabic_garden",
+      "file": "grade_04_arabic_t2_questions.json",
+      "q_count": 93
+    },
+    {
+      "id": "g4_en_t1",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "english",
+      "subject_label": "اللغة الإنجليزية (Connect 4)",
+      "station_id": "english_pavilion",
+      "file": "grade_04_english_t1_questions.json",
+      "q_count": 96
+    },
+    {
+      "id": "g4_en_t2",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "english",
+      "subject_label": "اللغة الإنجليزية (Connect 4)",
+      "station_id": "english_pavilion",
+      "file": "grade_04_english_t2_questions.json",
+      "q_count": 90
+    },
+    {
+      "id": "g4_ma_t1",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_01",
+      "term_label": "الفصل الدراسي الأول",
+      "subject": "mathematics",
+      "subject_label": "الرياضيات",
+      "station_id": "math_pyramid_market",
+      "file": "grade_04_math_t1_questions.json",
+      "q_count": 123
+    },
+    {
+      "id": "g4_ma_t2",
+      "grade": "grade_04",
+      "grade_label": "الصف الرابع الابتدائي",
+      "term": "term_02",
+      "term_label": "الفصل الدراسي الثاني",
+      "subject": "mathematics",
+      "subject_label": "الرياضيات",
+      "station_id": "math_pyramid_market",
+      "file": "grade_04_math_t2_questions.json",
+      "q_count": 135
+    }
+  ]
+}

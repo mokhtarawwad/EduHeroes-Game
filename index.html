@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>"/>
+<title>EduHeroes — أبطال التعليم | عالم الألعاب التعليمية الذكية 2026–2027</title>
+<link href="./css/studio_theme.css?v=20261230_v58" rel="stylesheet"/>
+<link rel="stylesheet" href="css/living.css?v=1"/>
+<link rel="stylesheet" href="css/adventure_map.css?v=20261230_v58"/>
+</head>
+<body class="daylight-theme overflow-hidden h-screen w-screen">
+<!-- Ambient Sunlit Sky & Clouds -->
+<div class="sky-backdrop">
+<div class="sun-orb"></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+<div class="cloud cloud-3"></div>
+</div>
+<!-- Top Studio Navigation HUD (68px Fixed Height, Zero Scroll) -->
+<header class="studio-nav" id="studioNav">
+<div class="brand-section">
+<div class="brand-badge">🏰</div>
+<div class="brand-text">
+<h1 class="brand-title">أبطال التعليم</h1>
+<div class="flex items-center gap-1.5">
+  <span class="brand-tag">EduHeroes Studio</span>
+  <span class="brand-editions-pill px-2 py-0.5 text-white font-black text-[11px] rounded-full shadow-sm" style="background-color: #047857 !important; color: #ffffff !important;">2026/2027</span>
+</div>
+</div>
+</div>
+<!-- Live Navigation Breadcrumb & Quick Jump Buttons -->
+<button type="button" class="btn-map" id="btnMap">🗺️ الخريطة</button>
+<details class="hud-parents" id="hudParents">
+<summary title="للكبار: الصف والمادة والفهرس">⚙️<span class="sr-only"> للكبار</span></summary>
+<div class="hud-breadcrumb-box">
+<span class="hud-breadcrumb-text" id="hudBreadcrumb">الصف الرابع • ت1</span>
+<button class="btn-hud-action btn-sky" id="btnChangeSubject">تغيير المادة</button>
+<button class="btn-hud-action btn-amber" id="btnChangeGrade">تغيير الصف</button>
+<button class="btn-hud-action btn-indigo" id="btnCurriculumIndex">📖 فهرس الدروس</button>
+<button class="btn-hud-action btn-emerald" onclick="window.forceHardRefresh()">🔄 تحديث</button>
+<button class="btn-hud-action" id="btnVoiceStudio" onclick="window.openVoiceSettingsModal()">🎙️ <span id="voiceStudioLabel">صوت البطل</span></button>
+</div>
+</details>
+<!-- Game Engine Picker Pills (Injected by GameRouter) -->
+<div class="hud-game-pills" id="gamePickerPills">
+<!-- Injected dynamically: Auto-Variety + 6 games -->
+</div>
+<!-- HUD Player Stats & Tools -->
+<div class="hud-stats">
+<div class="stat-badge gold" id="hudStars" title="النجوم الذهبية">
+<span>⭐</span>
+<span class="stat-val" id="starVal">0</span>
+</div>
+<div class="stat-badge emerald" id="hudXP" title="نقاط الخبرة">
+<span class="xp-gem">💎</span>
+<span class="stat-val" id="xpVal">0 XP</span>
+</div>
+<button class="btn-hud-icon btn-sound" id="muteToggleBtn" title="كتم / تشغيل المؤثرات الصوتية">
+<span>🔊</span>
+<span>صوت</span>
+</button>
+<button class="btn-hud-next" id="btnNextQuestion" title="السؤال التالي">
+        التالي ➔
+      </button>
+</div>
+</header>
+<!-- Main Active Stage (100vh Zero-Scroll Play Area) -->
+<main class="studio-main" id="studioMain">
+<!-- Top Meta Strip: Dynamic Real Lesson Badge & Official Curriculum Reference -->
+<div class="stage-meta-strip">
+<div class="stage-subject-badge-box">
+<span class="status-indicator-dot"></span>
+<span class="stage-badge-text" id="stageSubjectBadge">
+          اللغة العربية • القصة المشتركة
+        </span>
+</div>
+<div class="curriculum-ref-badge-box cursor-pointer" id="curriculumRefBox" title="اضغط لفتح فهرس الدروس والوحدات الشامل">
+<button class="lesson-step-btn" id="btnPrevLesson" title="الدرس السابق" type="button">◀</button>
+<span class="curriculum-ref-icon">📖</span>
+<span class="curriculum-ref-text" id="curriculumRefPill">
+          الوحدة الأولى • الدرس الأول • صـ 1
+        </span>
+<button class="lesson-step-btn" id="btnNextLesson" title="الدرس التالي" type="button">▶</button>
+</div>
+</div>
+<!-- Active Game Mount Container (Where GameRouter mounts the 6 games) -->
+<div class="game-mount-container" id="gameMountContainer">
+<!-- Injected dynamically by active engine: Matching, Memory, Balloon, Seesaw, WordBuilder, PuzzleCity -->
+</div>
+</main>
+<!-- 3-STEP CLEAN KIDS NAVIGATION WIZARD OVERLAY -->
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" id="wizardOverlay" style="display: none;">
+<div class="wizard-modal-panel max-w-2xl w-full p-8 text-center select-none bg-white rounded-3xl" dir="rtl">
+<!-- Wizard Step 1: Grade Selection -->
+<div class="wizard-step-pane" id="wizardStep1">
+<div class="mb-6">
+<button type="button" class="wizard-say" data-say="wizardStep1" aria-label="اسمع الاختيارات">🔊</button>
+<span class="text-5xl">🎒</span>
+<h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">مرحباً بك يا بطل! اختر صفك الدراسي</h2>
+<p class="text-sm font-semibold text-slate-600">اختر الصف لبدء مغامرة التحديات والألعاب الممتعة</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<button class="p-6 bg-gradient-to-br from-sky-50 to-sky-100 hover:from-sky-100 hover:to-sky-200 border-3 border-sky-400 rounded-3xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center text-center" id="wizardBtnG1">
+<span class="text-5xl mb-2">🌱</span>
+<span class="text-2xl font-black text-sky-900">الصف الأول الابتدائي</span>
+<span class="text-xs font-bold text-sky-700 mt-1">أبطال البداية والتهجئة والأرقام</span>
+</button>
+<button class="p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 hover:from-emerald-100 hover:to-emerald-200 border-3 border-emerald-400 rounded-3xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center text-center" id="wizardBtnG4">
+<span class="text-5xl mb-2">🧭</span>
+<span class="text-2xl font-black text-emerald-900">الصف الرابع الابتدائي</span>
+<span class="text-xs font-bold text-emerald-700 mt-1">أبطال الاستكشاف والعلوم والمنطق</span>
+</button>
+</div>
+</div>
+<!-- Wizard Step 2: Term Selection -->
+<div class="wizard-step-pane" id="wizardStep2" style="display: none;">
+<div class="mb-6">
+<button type="button" class="wizard-say" data-say="wizardStep2" aria-label="اسمع الاختيارات">🔊</button>
+<span class="text-5xl">📅</span>
+<h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">اختر الفصل الدراسي (الترم)</h2>
+<p class="text-sm font-semibold text-slate-600">منهج وزارة التربية والتعليم المعتمد 2026–2027</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+<button class="p-6 bg-gradient-to-br from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 border-3 border-amber-400 rounded-3xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center text-center" id="wizardBtnT1">
+<span class="text-5xl mb-2">🍁</span>
+<span class="text-2xl font-black text-amber-900">الفصل الدراسي الأول</span>
+<span class="text-xs font-bold text-amber-700 mt-1">الترم الأول</span>
+</button>
+<button class="p-6 bg-gradient-to-br from-rose-50 to-rose-100 hover:from-rose-100 hover:to-rose-200 border-3 border-rose-400 rounded-3xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center text-center" id="wizardBtnT2">
+<span class="text-5xl mb-2">🌸</span>
+<span class="text-2xl font-black text-rose-900">الفصل الدراسي الثاني</span>
+<span class="text-xs font-bold text-rose-700 mt-1">الترم الثاني</span>
+</button>
+</div>
+<button class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm border border-slate-300" id="wizardBackToStep1">
+          ← العودة لاختيار الصف
+        </button>
+</div>
+<!-- Wizard Step 3: Subject Selection -->
+<div class="wizard-step-pane" id="wizardStep3" style="display: none;">
+<div class="mb-4">
+<button type="button" class="wizard-say" data-say="wizardStep3" aria-label="اسمع الاختيارات">🔊</button>
+<span class="text-4xl">📚</span>
+<h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">اختر المادة أو المغامرة</h2>
+<p class="text-sm font-extrabold text-sky-800" id="wizardStep3Info">الصف الأول • الترم الأول</p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+<button class="wizard-subject-card p-4 bg-white hover:bg-emerald-50 border-3 border-emerald-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="arabic">
+<span class="text-4xl mb-1">📖</span>
+<span class="text-lg font-black text-emerald-900">اللغة العربية</span>
+<span class="text-xs font-semibold text-slate-600">قصص، قراءة وتهجئة (2026/2027)</span>
+</button>
+<button class="wizard-subject-card p-4 bg-white hover:bg-sky-50 border-3 border-sky-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="english">
+<span class="text-4xl mb-1">🔤</span>
+<span class="text-lg font-black text-sky-900">English Connect</span>
+<span class="text-xs font-semibold text-slate-600">Connect &amp; Plus (2026/2027)</span>
+</button>
+<button class="wizard-subject-card p-4 bg-white hover:bg-amber-50 border-3 border-amber-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="mathematics">
+<span class="text-4xl mb-1">🔢</span>
+<span class="text-lg font-black text-amber-900">الرياضيات</span>
+<span class="text-xs font-semibold text-slate-600">أرقام وميزان (2026/2027)</span>
+</button>
+<button class="wizard-subject-card p-4 bg-white hover:bg-indigo-50 border-3 border-indigo-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="science">
+<span class="text-4xl mb-1">🔬</span>
+<span class="text-lg font-black text-indigo-900">العلوم الطبيعية</span>
+<span class="text-xs font-semibold text-slate-600">تجارب واكتشاف</span>
+</button>
+<button class="wizard-subject-card g4-only-subject p-4 bg-white hover:bg-orange-50 border-3 border-orange-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="social_studies" style="display: none;">
+<span class="text-4xl mb-1">🗺️</span>
+<span class="text-lg font-black text-orange-900">الدراسات الاجتماعية</span>
+<span class="text-xs font-semibold text-slate-600">سلاح التلميذ والامتحان 2026/2027</span>
+</button>
+<button class="wizard-subject-card g4-only-subject p-4 bg-white hover:bg-teal-50 border-3 border-teal-400 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="religion" style="display: none;">
+<span class="text-4xl mb-1">🕌</span>
+<span class="text-lg font-black text-teal-900">التربية الإسلامية</span>
+<span class="text-xs font-semibold text-slate-600">سلاح التلميذ 2027 • قيم وعقيدة</span>
+</button>
+<button class="wizard-subject-card col-span-2 md:col-span-3 p-4 bg-gradient-to-br from-amber-100 to-rose-50 hover:from-amber-200 hover:to-rose-100 border-3 border-amber-500 rounded-2xl shadow-sm transition-all active:scale-95 flex flex-col items-center text-center" data-subject="puzzles">
+<span class="text-4xl mb-1">🏰</span>
+<span class="text-lg font-black text-amber-950">مدينة الألغاز والمغامرات</span>
+<span class="text-xs font-bold text-amber-800">تحديات عشوائية ممتعة ⭐</span>
+</button>
+</div>
+<button class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm border border-slate-300" id="wizardBackToStep2">
+          ← العودة لاختيار الترم
+        </button>
+</div>
+</div>
+</div>
+<!-- Multi-Child Voice Settings & Child Voice Cloning Modal -->
+<div class="voice-modal-overlay" data-impeccable-ignore="nested-cards" id="voiceStudioModal" style="display: none;">
+<div class="voice-modal-content" data-impeccable-ignore="nested-cards" dir="rtl">
+<div class="voice-modal-header">
+<div class="header-title-box">
+<span class="studio-emoji">🎙️</span>
+<h2>استوديو صوت البطل واستنساخ أصوات الأطفال</h2>
+</div>
+<button class="btn-close-modal" onclick="window.closeVoiceSettingsModal()" title="إغلاق النافذة">×</button>
+</div>
+<div class="voice-modal-body">
+<div class="tts-status-badge offline" id="ttsServerStatusBadge">
+          🟡 جاري فحص الاتصال بالخادم...
+        </div>
+<!-- Section 1: Model Selector -->
+<div class="voice-setting-section">
+<label class="setting-title">🧠 اختيار نموذج الذكاء الاصطناعي (Multi-Model Selector):</label>
+<div class="model-cards-grid">
+<button class="model-card active" data-model="silma" onclick="window.selectTTSModel('silma', this)" type="button">
+<span class="card-badge">سريع وثنائي اللغة</span>
+<h3>⚡ SILMA TTS v1</h3>
+<p>عربي / إنجليزي فائق السرعة مع دعم التشكيل التام واستنساخ صوت فوري في 8 ثوانٍ.</p>
+</button>
+<button class="model-card" data-model="omnivoice" onclick="window.selectTTSModel('omnivoice', this)" type="button">
+<span class="card-badge">أصوات كرتونية</span>
+<h3>🎨 OmniVoice</h3>
+<p>تصميم أصوات أطفال كرتونية من الوصف مع وسوم المشاعر الحماسية والضحك [laughter].</p>
+</button>
+<button class="model-card" data-model="habibi" onclick="window.selectTTSModel('habibi', this)" type="button">
+<span class="card-badge">لهجات عربية</span>
+<h3>🌴 Habibi-TTS</h3>
+<p>نطق عربي طبيعي متقن باللهجة المصرية والسعودية والفصحى المعاصرة.</p>
+</button>
+</div>
+</div>
+<!-- Section 2: Mode Toggle -->
+<div class="voice-setting-section">
+<label class="setting-title">🎭 وضع الصوت (Voice Mode):</label>
+<div class="mode-toggle-group">
+<button class="mode-toggle-btn active" id="btnModePreset" onclick="window.switchVoiceMode('ai_child')">
+              👦 أصوات الأبطال الجاهزة (Preset AI Voices)
+            </button>
+<button class="mode-toggle-btn" id="btnModeClone" onclick="window.switchVoiceMode('cloned')">
+              ✨ استنساخ صوت طفلي (Record Child's Voice)
+            </button>
+</div>
+</div>
+<!-- Mode A: Presets Panel -->
+<div class="voice-subpanel" id="panelPresetVoices">
+<div class="presets-grid">
+<button class="preset-chip active" data-voice="boy_cheerful" onclick="window.selectPresetVoice('boy_cheerful', this)">
+<span class="chip-emoji">👦</span>
+<span class="chip-text">ولد مرح (بطل المعرفة)</span>
+</button>
+<button class="preset-chip" data-voice="girl_playful" onclick="window.selectPresetVoice('girl_playful', this)">
+<span class="chip-emoji">👧</span>
+<span class="chip-text">بنت ذكية (بطلة الاستكشاف)</span>
+</button>
+<button class="preset-chip" data-voice="cartoon_mascot" onclick="window.selectPresetVoice('cartoon_mascot', this)">
+<span class="chip-emoji">🦊</span>
+<span class="chip-text">المرشد الكرتوني (التميمة)</span>
+</button>
+</div>
+</div>
+<!-- Mode B: Multi-Child Voice Cloner Panel -->
+<div class="voice-subpanel" id="panelCloneVoice" style="display: none;">
+<div class="cloner-box">
+<!-- 3 Dedicated Multi-Child Slots -->
+<div class="child-picker-section">
+<label class="setting-title">👶 اختر مساحة صوت الطفل (3 Dedicated Slots):</label>
+<div class="child-number-tabs">
+<button class="child-num-btn active" data-slot="child_1" onclick="window.switchChildSlot('child_1', 1, this)" type="button">
+<span>🧒 طفل 1 (Child 1)</span>
+</button>
+<button class="child-num-btn" data-slot="child_2" onclick="window.switchChildSlot('child_2', 2, this)" type="button">
+<span>👧 طفل 2 (Child 2)</span>
+</button>
+<button class="child-num-btn" data-slot="child_3" onclick="window.switchChildSlot('child_3', 3, this)" type="button">
+<span>👶 طفل 3 (Child 3)</span>
+</button>
+</div>
+<div class="child-name-row mt-2">
+<label for="inputChildName" style="font-size: 13px; font-weight: 700; color: #334155;">الاسم المخصص:</label>
+<input aria-label="اسم الطفل" class="input-child-name" id="inputChildName" placeholder="اسم الطفل (مثال: عمر أو زينب)" type="text" value="عمر"/>
+</div>
+</div>
+<!-- Ingestion Method Tabs: Guided Recording vs Upload Files -->
+<div class="cloner-method-tabs mt-3">
+<button class="method-tab-btn active" id="btnMethodRecord" onclick="window.switchClonerMethod('record')" type="button">
+                🎙️ استوديو التسجيل المتدرج (عربي وإنجليزي - 8 جمل)
+              </button>
+<button class="method-tab-btn" id="btnMethodUpload" onclick="window.switchClonerMethod('upload')" type="button">
+                📁 رفع ملفات صوتية جاهزة (Upload Audio)
+              </button>
+</div>
+<!-- Subview 1: Guided Interactive Recording Studio -->
+<div class="cloner-subview" id="subviewRecord">
+<div class="sentence-stepper-header">
+<span class="stepper-badge" id="sentenceCounterBadge">الجملة 1 من 8</span>
+<span class="stepper-lang-badge" id="sentenceLangBadge">🇸🇦 لغة عربية</span>
+<span class="stepper-tone-badge" id="sentenceToneBadge">🌟 نبرة حماسية</span>
+</div>
+<div class="reading-prompt-bubble" id="readingPromptBubble">
+                "مرحباً! أنا بطل التعليم، ومستعد لمغامرة جديدة وممتعة!"
+              </div>
+<p class="reading-tip-text" id="readingTipText">💡 نصيحة: اجعل الطفل يقرأ بحماس وسعادة وابتسامة واضحة.</p>
+<!-- 6 Tone Coverage Bars Visualization -->
+<div class="grid grid-cols-2 md:grid-cols-3 gap-2 my-2 text-xs font-bold text-slate-700 bg-slate-50 p-2.5">
+<div>
+<div class="flex justify-between mb-0.5"><span>🇸🇦 حماسي</span><span id="pctArExcited">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-amber-500 h-full w-0 transition-all" id="barArExcited"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-0.5"><span>🇸🇦 هادئ</span><span id="pctArCalm">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-sky-500 h-full w-0 transition-all" id="barArCalm"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-0.5"><span>🇸🇦 استفهام</span><span id="pctArQuest">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full w-0 transition-all" id="barArQuest"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-0.5"><span>🇬🇧 Excited</span><span id="pctEnExcited">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-amber-500 h-full w-0 transition-all" id="barEnExcited"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-0.5"><span>🇬🇧 Narrative</span><span id="pctEnCalm">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-sky-500 h-full w-0 transition-all" id="barEnCalm"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-0.5"><span>🇬🇧 Question</span><span id="pctEnQuest">0%</span></div>
+<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full w-0 transition-all" id="barEnQuest"></div></div>
+</div>
+</div>
+<!-- Live Microphone Volume Meter -->
+<div class="mic-volume-wrapper" id="micVolumeWrapper" style="display: none;">
+<div class="mic-meter-label">مستوى صوت الميكروفون المباشر:</div>
+<div class="mic-meter-track">
+<div class="mic-meter-fill" id="micMeterFill" style="width: 0%;"></div>
+</div>
+</div>
+<!-- Guided Controls -->
+<div class="stepper-controls">
+<button class="btn-record-sentence" id="btnRecordSentence" onclick="window.toggleSentenceRecord()" type="button">
+<span class="rec-icon">🔴</span>
+<span id="recordSentenceText">بدء تسجيل هذه الجملة (تلقائي VAD)</span>
+</button>
+<button class="btn-next-sentence" id="btnNextSentence" onclick="window.skipToNextSentence()" type="button">
+<span>التالية ⏭️</span>
+</button>
+<button class="btn-finalize-clone" id="btnFinalizeClone" onclick="window.finalizeCloningSession()" type="button">
+<span>✨ اعتماد واستنساخ الصوت الآن (<span id="recordedCountSpan">0</span> جمل جاهزة)</span>
+</button>
+</div>
+<div class="record-countdown" id="recordCountdown" style="display: none;">
+                ⏳ جاري التسجيل التلقائي... سيتوقف تلقائياً عند انتهاء الطفل من الحديث! متبقي: <span id="countdownSecs">12</span>ث
+              </div>
+</div>
+<!-- Subview 2: Direct File Upload -->
+<div class="cloner-subview" id="subviewUpload" style="display: none;">
+<div class="upload-dropzone">
+<div class="dropzone-icon">📥</div>
+<p class="dropzone-title">اسحب وأفلت الملفات الصوتية هنا، أو انقر للاختيار من جهازك</p>
+<p class="dropzone-sub">يدعم ملفات WAV, MP3, M4A, WebM (مدة 5–45 ثانية للطفل)</p>
+<div class="my-2 flex items-center justify-center gap-2">
+<label class="text-xs font-bold text-slate-700">لغة التسجيلات المرفوعة:</label>
+<select class="text-xs font-bold p-1 border border-slate-300 rounded-lg" id="uploadLangSelect">
+<option value="bilingual">ثنائي اللغة (عربي + إنجليزي)</option>
+<option value="ar">لغة عربية فقط</option>
+<option value="en">English Only</option>
+</select>
+</div>
+<input accept="audio/*" class="file-input-hidden" id="directAudioFileInput" multiple="" onchange="window.handleFilesSelected(this)" type="file"/>
+<label class="btn-browse-files" for="directAudioFileInput">تصفح الملفات من الجهاز</label>
+<div class="selected-files-summary" id="selectedFilesSummary"></div>
+<button class="btn-upload-submit" id="btnUploadSubmit" onclick="window.submitDirectAudioUpload()" style="display: none;" type="button">
+<span>🚀 معالجة واستنساخ الصوت فورياً</span>
+</button>
+</div>
+</div>
+<!-- Success Message Notification -->
+<div class="cloned-success-box" id="clonedSuccessBox" style="display: none;">
+              🎉 تم استنساخ صوت الطفل بنجاح! تم اعتماد الصوت تلقائياً كراوي رسمي للعبة.
+            </div>
+<!-- Saved Children Profiles Manager List -->
+<div class="saved-profiles-section mt-3">
+<label class="setting-title">مساحات أصوات الأطفال المخصصة (Slots 1, 2, 3):</label>
+<div class="saved-profiles-list" id="savedChildProfilesContainer">
+<!-- Dynamically populated by AudioService -->
+</div>
+</div>
+</div>
+</div>
+<!-- Test & Preview Section -->
+<div class="voice-preview-footer">
+<button class="btn-preview-voice" onclick="window.testActiveVoice()">
+<span>🔊 تجربة نطق الصوت الآن</span>
+</button>
+<button class="btn-save-voice" onclick="window.closeVoiceSettingsModal()">
+<span>✅ حفظ واعتماد الصوت</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Success Celebration Toast Banner -->
+<div class="celebration-toast" id="celebrationToast">
+<span class="toast-star">🌟</span>
+<div class="toast-text">
+<div class="toast-headline">أحسنت يا بطل! إنجاز رائع ومبهر 🎉</div>
+<div class="toast-subline">حصلت على +50 XP ونجمة ذهبية جديدة!</div>
+</div>
+</div>
+
+<!-- COMPREHENSIVE CURRICULUM & LESSON INDEX MODAL -->
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-3 md:p-6" id="curriculumIndexModal" style="display: none;">
+  <div class="curriculum-modal-panel max-w-4xl w-full max-h-[90vh] flex flex-col bg-white rounded-3xl shadow-2xl border-2 border-slate-200 overflow-hidden select-none" dir="rtl">
+    <!-- Modal Header -->
+    <div class="p-4 md:p-5 bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl p-2 bg-white rounded-2xl shadow-sm border border-slate-200">📚</span>
+        <div>
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
+            فهرس المنهج الشامل والتنقل بين الدروس
+          </h2>
+          <p class="text-xs font-bold text-slate-600 mt-0.5">
+            تصفح الوحدات والفصول والدروس لجميع المناهج واضغط على أي درس للبدء فوراً
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-extrabold px-3 py-1 bg-white text-indigo-900 rounded-full border border-indigo-200 shadow-sm" id="curriculumStatsBadge">جاري الفهرسة...</span>
+        <button class="w-10 h-10 rounded-2xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 flex items-center justify-center text-lg font-black transition-all active:scale-95 shadow-sm" id="closeCurriculumModal" title="إغلاق الفهرس">✕</button>
+      </div>
+    </div>
+
+    <!-- Quick Switcher Bar (Grade, Term, Subject) -->
+    <div class="p-3 md:p-4 bg-slate-50 border-b border-slate-200 flex flex-col gap-2.5 flex-shrink-0">
+      <!-- Grade & Term Switchers Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Grade Switcher -->
+        <div class="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-black text-slate-500 px-2">الصف:</span>
+          <button class="curriculum-grade-btn px-3 py-1.5 rounded-xl text-xs font-black transition-all" data-grade="G1">🌱 الصف الأول</button>
+          <button class="curriculum-grade-btn px-3 py-1.5 rounded-xl text-xs font-black transition-all" data-grade="G4">🧭 الصف الرابع</button>
+        </div>
+
+        <!-- Term Switcher -->
+        <div class="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-black text-slate-500 px-2">الترم:</span>
+          <button class="curriculum-term-btn px-3 py-1.5 rounded-xl text-xs font-black transition-all" data-term="T1">🍂 الترم الأول</button>
+          <button class="curriculum-term-btn px-3 py-1.5 rounded-xl text-xs font-black transition-all" data-term="T2">🌸 الترم الثاني</button>
+        </div>
+
+        <!-- Live Search Box -->
+        <div class="relative flex-1 min-w-[200px]">
+          <input type="text" id="curriculumSearchInput" class="w-full pl-3 pr-9 py-1.5 text-xs font-extrabold bg-white border-2 border-slate-200 rounded-xl focus:border-sky-500 focus:outline-none transition-all placeholder:text-slate-400 placeholder:font-bold" placeholder="🔍 ابحث عن اسم درس أو رقم صفحة..." />
+        </div>
+      </div>
+
+      <!-- Subject Switcher Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 select-none scrollbar-thin">
+        <button class="curriculum-subject-chip px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="arabic">
+          <span>📖</span> <span>اللغة العربية</span>
+        </button>
+        <button class="curriculum-subject-chip px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="mathematics">
+          <span>🔢</span> <span>الرياضيات</span>
+        </button>
+        <button class="curriculum-subject-chip px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="english">
+          <span>🔤</span> <span>English Connect</span>
+        </button>
+        <button class="curriculum-subject-chip px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="science">
+          <span>🔬</span> <span>العلوم</span>
+        </button>
+        <button class="curriculum-subject-chip g4-only-subject px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="social_studies" style="display: none;">
+          <span>🗺️</span> <span>الدراسات</span>
+        </button>
+        <button class="curriculum-subject-chip g4-only-subject px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="religion" style="display: none;">
+          <span>🕌</span> <span>التربية الدينية</span>
+        </button>
+        <button class="curriculum-subject-chip px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 flex-shrink-0" data-subject="puzzles">
+          <span>🧩</span> <span>ألغاز الذكاء والمكانية</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Curriculum Units Tree Container -->
+    <div class="curriculum-tree-container flex-1 overflow-y-auto p-4 md:p-6 bg-slate-100/60" id="curriculumTreeContainer">
+      <!-- Rendered dynamically by appController.renderCurriculumIndex() -->
+    </div>
+  </div>
+</div>
+
+<!-- 100% Offline Vendor Libraries -->
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/rough.min.js"></script>
+<script src="vendor/confetti.browser.min.js"></script>
+
+<!-- 100% Offline Scripts in Strict Dependency Order -->
+<script src="data/challenges_bundle.js?v=20261230_v58"></script>
+<script src="data/lesson_pack.js?v=20261230_v58"></script>
+<script src="data/audio_manifest.js?v=20261230_v58"></script>
+  <script src="data/keepers_voice.js?v=20261230_v58"></script>
+<script src="data/lesson_semantic_pairs.js?v=20261230_v58"></script>
+<script src="js/sound_synth.js?v=20261230_v58"></script>
+<script src="js/speech_engine.js?v=20261230_v58"></script>
+<script src="js/audio_service.js?v=20261230_v58"></script>
+<script src="lib/three.min.js"></script>
+<script src="js/game_fx.js?v=20261230_v58"></script>
+<script src="js/adventure_map.js?v=20261230_v58"></script>
+<script src="js/ui_utils.js?v=20261230_v58"></script>
+<script src="js/visuals.js?v=20261230_v58"></script>
+<script src="js/content_gate.js?v=20261230_v58"></script>
+<script src="js/question_db.js?v=20261230_v58"></script>
+<script src="js/living/art.js?v=1"></script>
+<script src="js/game_router.js?v=20261230_v58"></script>
+<script src="js/engines/runner_game.js?v=20261230_v58"></script>
+<script src="js/engines/khan_duo_engine.js?v=20261230_v58"></script>
+<script src="js/engines/matching_game.js?v=20261230_v58"></script>
+<script src="js/engines/memory_game.js?v=20261230_v58"></script>
+<script src="js/engines/balloon_pop_game.js?v=20261230_v58"></script>
+<script src="js/engines/seesaw_game.js?v=20261230_v58"></script>
+<script src="js/engines/space_garden_engine.js?v=20261229_v1"></script>
+<script src="js/engines/concept_links_engine.js?v=20261229_v1"></script>
+<script src="js/engines/word_builder_game.js?v=20261230_v58"></script>
+<script src="js/engines/puzzle_city_game.js?v=20261230_v58"></script>
+<script src="js/living/quest.js?v=1"></script>
+<script src="js/living/maze.js?v=1"></script>
+<script src="js/living/mirrors.js?v=1"></script>
+<script src="js/living/sling.js?v=1"></script>
+<script src="js/edu_log.js?v=20261230_v58"></script>
+<script src="js/app_controller.js?v=20261230_v58"></script>
+<script>
+    // Force hard refresh & cache purge utility
+    window.forceHardRefresh = function() {
+      if (window.caches) {
+        caches.keys().then(names => {
+          for (let name of names) caches.delete(name);
+        });
+      }
+      // Saved stars, XP and lesson are kept: refreshing must not erase a child's progress.
+      try { sessionStorage.clear(); } catch(e) {}
+      const cleanUrl = window.location.href.split('?')[0];
+      window.location.href = cleanUrl + '?t=' + Date.now();
+    };
+
+    // Global UI Glue & Handlers
+    window.openVoiceSettingsModal = function() {
+      const modal = document.getElementById('voiceStudioModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        if (window.audioService) {
+          window.audioService.checkServerHealth();
+        }
+      }
+    };
+
+    window.closeVoiceSettingsModal = function() {
+      const modal = document.getElementById('voiceStudioModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.selectTTSModel = function(modelId, cardEl) {
+      document.querySelectorAll('.model-card').forEach(c => c.classList.remove('active'));
+      if (cardEl) cardEl.classList.add('active');
+      if (window.audioService) {
+        window.audioService.setVoiceConfig(modelId, window.audioService.mode, window.audioService.voiceId);
+      }
+    };
+
+    window.switchVoiceMode = function(mode) {
+      const btnPreset = document.getElementById('btnModePreset');
+      const btnClone = document.getElementById('btnModeClone');
+      const pPreset = document.getElementById('panelPresetVoices');
+      const pClone = document.getElementById('panelCloneVoice');
+
+      if (mode === 'ai_child') {
+        btnPreset.classList.add('active');
+        btnClone.classList.remove('active');
+        pPreset.style.display = 'block';
+        pClone.style.display = 'none';
+      } else {
+        btnClone.classList.add('active');
+        btnPreset.classList.remove('active');
+        pClone.style.display = 'block';
+        pPreset.style.display = 'none';
+        if (window.audioService) window.audioService.fetchProfiles();
+      }
+
+      if (window.audioService) {
+        window.audioService.setVoiceConfig(window.audioService.model, mode, window.audioService.voiceId);
+      }
+    };
+
+    window.selectPresetVoice = function(voiceId, chipEl) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      if (window.audioService) {
+        window.audioService.setVoiceConfig(window.audioService.model, 'ai_child', voiceId);
+      }
+    };
+
+    window.switchChildSlot = function(slotId, childNum, btn) {
+      document.querySelectorAll('.child-num-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (window.audioService) {
+        window.audioService.activeSlotId = slotId;
+        window.audioService.activeChildNumber = childNum;
+      }
+
+      const nameInput = document.getElementById('inputChildName');
+      if (nameInput) {
+        if (slotId === 'child_1') nameInput.value = "عمر";
+        else if (slotId === 'child_2') nameInput.value = "زينب";
+        else nameInput.value = "يوسف";
+      }
+    };
+
+    window.switchClonerMethod = function(method) {
+      const btnRecord = document.getElementById('btnMethodRecord');
+      const btnUpload = document.getElementById('btnMethodUpload');
+      const viewRecord = document.getElementById('subviewRecord');
+      const viewUpload = document.getElementById('subviewUpload');
+
+      if (method === 'record') {
+        btnRecord.classList.add('active');
+        btnUpload.classList.remove('active');
+        viewRecord.style.display = 'block';
+        viewUpload.style.display = 'none';
+      } else {
+        btnUpload.classList.add('active');
+        btnRecord.classList.remove('active');
+        viewUpload.style.display = 'block';
+        viewRecord.style.display = 'none';
+      }
+    };
+
+    // --- Guided 8-Sentence Calibration Deck ---
+    let currentSentenceIndex = 0;
+    const recordedBlobs = [];
+
+    function updateSentenceView() {
+      if (!window.audioService) return;
+      const sentences = window.audioService.calibrationSentences;
+      if (currentSentenceIndex >= sentences.length) {
+        currentSentenceIndex = 0;
+      }
+      const s = sentences[currentSentenceIndex];
+
+      document.getElementById('sentenceCounterBadge').innerText = `الجملة ${currentSentenceIndex + 1} من ${sentences.length}`;
+      document.getElementById('sentenceLangBadge').innerText = s.lang === 'ar' ? '🇸🇦 لغة عربية' : '🇬🇧 English';
+      document.getElementById('sentenceToneBadge').innerText = `${s.emoji} ${s.tone}`;
+      document.getElementById('readingPromptBubble').innerText = `"${s.text}"`;
+      document.getElementById('readingTipText').innerText = `💡 ${s.tip}`;
+      document.getElementById('recordedCountSpan').innerText = recordedBlobs.length;
+
+      const btnRecText = document.getElementById('recordSentenceText');
+      if (btnRecText) btnRecText.innerText = "بدء تسجيل هذه الجملة (تلقائي VAD)";
+    }
+
+    window.toggleSentenceRecord = function() {
+      if (!window.audioService) return;
+      const btn = document.getElementById('btnRecordSentence');
+      const countdownBox = document.getElementById('recordCountdown');
+      const countdownSecs = document.getElementById('countdownSecs');
+      const volumeWrapper = document.getElementById('micVolumeWrapper');
+      const volumeBar = document.getElementById('micMeterFill');
+
+      if (!window.audioService.isRecording) {
+        volumeWrapper.style.display = 'block';
+        countdownBox.style.display = 'block';
+        document.getElementById('recordSentenceText').innerText = "⏹️ إيقاف وحفظ الجملة";
+        btn.classList.add('recording-pulse');
+
+        window.audioService.startCalibrationRecording(
+          (volume) => {
+            if (volumeBar) volumeBar.style.width = `${volume}%`;
+          },
+          (secs) => {
+            if (countdownSecs) countdownSecs.innerText = secs;
+          },
+          async (blob) => {
+            recordedBlobs.push(blob);
+            volumeWrapper.style.display = 'none';
+            countdownBox.style.display = 'none';
+            btn.classList.remove('recording-pulse');
+            document.getElementById('recordSentenceText').innerText = "بدء تسجيل هذه الجملة (تلقائي VAD)";
+            
+            // Send take to backend for tone analysis
+            const slotId = window.audioService.activeSlotId || 'child_1';
+            const s = window.audioService.calibrationSentences[currentSentenceIndex];
+            await window.audioService.sendSingleTake(slotId, s.id, blob);
+
+            // Update Tone Coverage Bars
+            updateToneBar(s.id);
+
+            // Auto advance
+            currentSentenceIndex++;
+            if (currentSentenceIndex < window.audioService.calibrationSentences.length) {
+              updateSentenceView();
+            } else {
+              document.getElementById('sentenceCounterBadge').innerText = "✅ اكتملت كل الجمل!";
+              document.getElementById('readingPromptBubble').innerText = "أحسنت يا بطل! تم تسجيل جميع الجمل الـ 8 بنجاح. انقر زر 'اعتماد واستنساخ الصوت الآن'.";
+            }
+            document.getElementById('recordedCountSpan').innerText = recordedBlobs.length;
+          },
+          (err) => {
+            volumeWrapper.style.display = 'none';
+            countdownBox.style.display = 'none';
+            btn.classList.remove('recording-pulse');
+            document.getElementById('recordSentenceText').innerText = "بدء تسجيل هذه الجملة (تلقائي VAD)";
+            alert("خطأ في الميكروفون: " + err.message);
+          }
+        );
+      } else {
+        window.audioService.stopCalibrationRecording();
+      }
+    };
+
+    function updateToneBar(sentenceId) {
+      const map = {
+        'ar_excited': ['#barArExcited', '#pctArExcited'],
+        'ar_calm': ['#barArCalm', '#pctArCalm'],
+        'ar_question': ['#barArQuest', '#pctArQuest'],
+        'en_excited': ['#barEnExcited', '#pctEnExcited'],
+        'en_calm': ['#barEnCalm', '#pctEnCalm'],
+        'en_question': ['#barEnQuest', '#pctEnQuest']
+      };
+      if (map[sentenceId]) {
+        const [barId, pctId] = map[sentenceId];
+        const bar = document.querySelector(barId);
+        const pct = document.querySelector(pctId);
+        if (bar) bar.style.width = '100%';
+        if (pct) pct.innerText = '100% ✓';
+      }
+    }
+
+    window.skipToNextSentence = function() {
+      if (window.audioService && window.audioService.isRecording) {
+        window.audioService.stopCalibrationRecording();
+      }
+      currentSentenceIndex++;
+      updateSentenceView();
+    };
+
+    window.finalizeCloningSession = async function() {
+      if (recordedBlobs.length === 0) {
+        alert("يرجى تسجيل جملة واحدة على الأقل قبل الاعتماد.");
+        return;
+      }
+      const childName = document.getElementById('inputChildName').value || 'صوت الطفل';
+      const slotId = window.audioService ? window.audioService.activeSlotId : 'child_1';
+      const successBox = document.getElementById('clonedSuccessBox');
+
+      try {
+        successBox.style.display = 'block';
+        successBox.innerText = '⚙️ جاري دمج الجمل الصوتية وتوليد بصمة صوت الطفل بالذكاء الاصطناعي...';
+        const res = await window.audioService.finalizeCalibrationSession(slotId, childName);
+        successBox.innerText = `🎉 تم استنساخ صوت ${childName} (${slotId}) بنجاح! تم اعتماد صوته كراوي رسمي.`;
+        window.audioService.speak(`أهلاً بك يا ${childName}! أنا أتحدث الآن بصوتك في أبطال التعليم!`);
+      } catch (e) {
+        successBox.innerText = '❌ فشل الاستنساخ: ' + e.message;
+      }
+    };
+
+    // --- Direct File Upload Handlers ---
+    let selectedFiles = [];
+    window.handleFilesSelected = function(input) {
+      if (!input.files || input.files.length === 0) return;
+      selectedFiles = Array.from(input.files);
+      const summary = document.getElementById('selectedFilesSummary');
+      const submitBtn = document.getElementById('btnUploadSubmit');
+
+      summary.innerHTML = `تم اختيار <strong>${selectedFiles.length}</strong> ملف صوتي:<br>` +
+        selectedFiles.map(f => `• ${f.name} (${(f.size/1024).toFixed(1)} KB)`).join('<br>');
+      submitBtn.style.display = 'inline-block';
+    };
+
+    window.submitDirectAudioUpload = async function() {
+      if (selectedFiles.length === 0) return;
+      const childName = document.getElementById('inputChildName').value || 'صوت الطفل';
+      const slotId = window.audioService ? window.audioService.activeSlotId : 'child_1';
+      const lang = document.getElementById('uploadLangSelect').value || 'bilingual';
+      const successBox = document.getElementById('clonedSuccessBox');
+
+      try {
+        successBox.style.display = 'block';
+        successBox.innerText = '⚙️ جاري رفع ومعالجة الملفات الصوتية واستخراج بصمة الصوت...';
+        const res = await window.audioService.uploadDirectFiles(slotId, childName, selectedFiles, lang);
+        successBox.innerText = `🎉 تم استنساخ صوت ${childName} من الملفات بنجاح! تم تفعيل الصوت كراوي.`;
+        window.audioService.speak(`مرحباً! تم استنساخ صوت ${childName} بنجاح من الملفات المرفوعة!`);
+      } catch (e) {
+        successBox.innerText = '❌ فشل الرفع: ' + e.message;
+      }
+    };
+
+    window.selectChildVoice = function(slotId) {
+      if (window.audioService) {
+        window.audioService.setVoiceConfig(window.audioService.model, 'cloned', slotId);
+        window.audioService.renderChildProfilesList();
+        window.audioService.speak("تم تفعيل هذا الصوت المستنسخ كراوي رسمي للعبة!");
+      }
+    };
+
+    window.previewChildVoice = function(slotId, childName) {
+      if (window.audioService) {
+        window.audioService.setVoiceConfig(window.audioService.model, 'cloned', slotId);
+        window.audioService.speak(`مرحباً! أنا صوت ${childName} المستنسخ في أبطال التعليم.`);
+        window.audioService.renderChildProfilesList();
+      }
+    };
+
+    window.deleteChildVoice = async function(slotId) {
+      if (confirm(`هل أنت متأكد من رغبتك في إعادة تعيين مساحة (${slotId})؟`)) {
+        if (window.audioService) {
+          await window.audioService.resetSlot(slotId);
+        }
+      }
+    };
+
+    window.testActiveVoice = function() {
+      if (window.audioService) {
+        window.audioService.speak("مرحباً يا أبطال! هذا اختبار لجودة الصوت الطبيعي الجديد في لعبتنا التعليمية!");
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateSentenceView();
+    });
+  </script>
+</body>
+</html>

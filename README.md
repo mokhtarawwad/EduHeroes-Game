@@ -1,0 +1,36 @@
+# EduHeroes: أبطال التعليم
+
+لعبة تعليمية بالعربي للصف الأول والرابع الابتدائي (رياضيات، لغة عربية، إنجليزي، علوم، دراسات، دين). بتشتغل في المتصفح من غير إنترنت، من غير تسجيل، ومن غير إعلانات. التقدّم بيتحفظ على الجهاز بس.
+
+An Arabic learning game for grades 1 and 4 that runs in the browser with no internet, no account and no ads. Progress stays on the device.
+
+## شغّلها
+
+نزّل المشروع (Code ثم Download ZIP)، وفي الفولدر اكتب:
+
+```
+python -m http.server 4791
+```
+
+وافتح `http://localhost:4791/index.html`
+
+| الصفحة | اللعبة |
+|---|---|
+| `index.html` | خريطة الدروس والألعاب السريعة: سباق، متاهة، مرايا النور، مقلاع، بالونات، ألغاز، ميزان، ذاكرة، توصيل، كلمات |
+| `keepers.html` | حُرّاس النيل: مغامرة بمراحل ومهمات وكروت قوة |
+| `forest.html` | غابة الأسرار: علوم رابعة بتجارب وخريطة كنز |
+| `find.html` | اسمع ودوّر: صور ورق وألغاز صوتية |
+
+## النسخ
+
+كل تعديل نسخة مرقّمة (`v1`, `v2`, ...) في [CHANGELOG.md](CHANGELOG.md) وفي صفحة Tags. افتح أي رقم وحمّل النسخة زي ما كانت.
+
+## قبل ما تستخدمها مع أطفال
+
+- الأسئلة مكتوبة على مواضيع المنهج المصري بمساعدة الذكاء الاصطناعي، و**لسه ما راجعهاش مدرّس**، وخصوصًا أسئلة الدين.
+- ده مشروع شخصي، ومش تابع لوزارة التربية والتعليم. الكتب المدرسية نفسها مش موجودة هنا.
+- أصوات الكلام متسجّلة مسبقًا بصوت آلي (Microsoft Edge TTS).
+
+## Third-party parts
+
+[Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). No licence has been chosen yet for the rest of the project.

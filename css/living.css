@@ -1,0 +1,74 @@
+/* Quick games: a living picture behind, and real things in front (papyrus, carved stone, painted wood) instead of white boxes. */
+.living-back { position: absolute; z-index: 0; border-radius: 28px; pointer-events: none; }
+#studioMain { position: relative; }
+#gameMountContainer.alive { background: transparent !important; border-color: #fff3d6 !important; border-width: 4px !important; z-index: 1; box-shadow: 0 14px 34px rgba(40, 20, 5, .3), inset 0 0 0 3px rgba(120, 70, 20, .45) !important; }
+.alive .anthropic-card, .alive .khan-duo-stage > div:first-child { background: linear-gradient(#fff9e8, #f7e4b8) !important; border: 3px solid #a8672b !important; border-radius: 20px !important; box-shadow: 0 6px 0 #7a4519, 0 14px 24px rgba(40, 20, 5, .35), inset 0 0 0 4px #fff3cf !important; padding: 12px 20px !important; }
+.alive .anthropic-card h3, .alive #khanPromptText { color: #3a1f0c !important; } .alive .anthropic-card p { color: #6b3a10 !important; }
+.alive .khan-duo-stage > div:first-child > .absolute { display: none; }
+.game-level { background: linear-gradient(#ffe27a, #f0a818) !important; color: #4a2504 !important; font-weight: 800; border-radius: 14px; padding: 8px 14px; box-shadow: 0 4px 0 #a8670a; font-size: 18px; white-space: nowrap; }
+
+/* answers and pieces: glossy, thick, pressable */
+.alive :is(.khan-choice-card, .btn-builder-tile, .puzzle-key, .btn-phys-weight, .duo-word-tile, .cl-node) { background: linear-gradient(#fffdf5, #ffeec2) !important; border: 3px solid #d98a1f !important; border-radius: 18px !important; box-shadow: 0 6px 0 #a8630f, 0 12px 18px rgba(40, 20, 5, .32), inset 0 3px 0 #fff !important; color: #3a1f0c !important; transition: translate .12s, box-shadow .12s, filter .15s !important; }
+.alive :is(.khan-choice-card, .btn-builder-tile, .puzzle-key, .btn-phys-weight, .duo-word-tile, .cl-node):hover { translate: 0 -4px; filter: brightness(1.05); }
+.alive :is(.khan-choice-card, .btn-builder-tile, .puzzle-key, .btn-phys-weight, .duo-word-tile, .cl-node):active { translate: 0 5px; box-shadow: 0 1px 0 #a8630f, inset 0 3px 0 #fff !important; }
+.alive .khan-choice-card { min-height: 78px; } .alive .khan-choice-card span { color: #3a1f0c !important; }
+.alive .khan-choice-card:nth-child(1) { --k: #1482d6; } .alive .khan-choice-card:nth-child(2) { --k: #d1481f; } .alive .khan-choice-card:nth-child(3) { --k: #17864c; } .alive .khan-choice-card:nth-child(4) { --k: #8b3fe0; }
+.alive .khan-choice-card > div > span:first-child { background: var(--k) !important; color: #fff !important; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
+.alive .khan-choice-card:is(.selected, [aria-pressed=true], .border-emerald-500, .bg-emerald-50) { background: linear-gradient(#eafff0, #a9ecc0) !important; border-color: #0c7a43 !important; box-shadow: 0 6px 0 #0a5c33, 0 0 0 5px rgba(255, 244, 170, .9), 0 12px 18px rgba(40, 20, 5, .32) !important; }
+.alive .khan-duo-topbar, .alive .khan-duo-footer { border: 0 !important; } .alive .khan-duo-topbar button, .alive .khan-duo-footer > button:first-child { min-height: 52px; font-size: 16px !important; background: #fff9e8 !important; color: #4a2504 !important; border: 2px solid #a8672b !important; border-radius: 14px !important; box-shadow: 0 4px 0 #7a4519; }
+.alive #btnDuoCheck { min-height: 62px; box-shadow: 0 6px 0 #064e2b, 0 12px 20px rgba(40, 20, 5, .35) !important; background: #057a4b !important; }
+
+/* matching: a carved cedar table */
+.alive .chalkboard-stage { background: radial-gradient(ellipse at 50% 30%, #a9683533, #2c140455), repeating-linear-gradient(93deg, #8a4f22 0 9px, #96592a 9px 21px, #7f461c 21px 26px, #8f5325 26px 44px) !important; border: 10px solid #5b2f10 !important; box-shadow: 0 0 0 4px #d9a24e, inset 0 0 40px #2c1404, 0 16px 28px rgba(40, 20, 5, .45) !important; }
+.alive .chalkboard-stage > div:first-child, .alive .chalk-tray { visibility: hidden; height: 6px !important; min-height: 0 !important; padding: 0 !important; overflow: hidden; }
+.alive .btn-chalk-card { background: linear-gradient(#fffdf5, #ffe9b8) !important; border: 3px solid #d98a1f !important; border-radius: 18px !important; box-shadow: 0 6px 0 #6b3a0c, 0 12px 16px rgba(20, 8, 0, .5) !important; color: #3a1f0c !important; }
+.alive .btn-chalk-card .chalk-text { color: #3a1f0c !important; text-shadow: none !important; font-size: 24px !important; }
+
+/* memory: scarab cards */
+.alive .card-back { background: radial-gradient(circle at 50% 42%, #ffe58a 0 16%, #d9930f 17% 20%, transparent 21%), repeating-conic-gradient(from 0deg at 50% 42%, #1a6f9e 0 12deg, #135a85 12deg 24deg) !important; border: 5px solid #f3c14a !important; box-shadow: inset 0 0 0 4px #0d3f5e, inset 0 0 26px rgba(0, 0, 0, .45); }
+.alive .card-front { background: linear-gradient(#fffdf5, #ffeec2) !important; border: 5px solid #17864c !important; }
+.alive .memory-card-inner { background: transparent !important; border: 0 !important; box-shadow: 0 10px 18px rgba(0, 0, 10, .5) !important; border-radius: 18px; }
+.alive .memory-card-wrap { transition: translate .15s; } .alive .memory-card-wrap:hover { translate: 0 -6px; }
+.alive .memory-game-root > div:last-child, .alive .matching-game-root > div:last-child, .alive .balloon-target-clue { background: #fff9e8 !important; border: 2px solid #a8672b !important; color: #4a2504 !important; }
+
+/* balloons, scales, words, causes: the picture shows through */
+.alive .balloon-canvas-wrapper { background: transparent !important; border: 0 !important; }
+.alive .seesaw-stage-area, .alive .word-sockets-area, .alive .cl-board { background: rgba(255, 249, 232, .22) !important; border: 3px solid rgba(255, 249, 232, .75) !important; box-shadow: none !important; }
+.alive .cl-wrap { background: transparent !important; } .alive .cl-title { background: #fff9e8; border-radius: 14px; padding: 4px 18px; align-self: center; }
+.alive .seesaw-stage-area > div:first-child { background: #fff9e8; border-radius: 14px; }
+.alive .seesaw-beam { background: linear-gradient(#e9a04e, #a85a1c 45%, #6b3410) !important; border-color: #5b2a0a !important; box-shadow: 0 8px 16px rgba(40, 20, 5, .4), inset 0 3px 0 #ffd59a !important; }
+.alive .builder-slot { background: rgba(60, 28, 8, .55) !important; border: 3px dashed #ffe0a0 !important; box-shadow: inset 0 5px 12px rgba(0, 0, 0, .45); } .alive .builder-slot .slot-placeholder { color: #fff3d0 !important; }
+.alive .word-sockets-area > div:first-child { color: #3a1f0c !important; background: #fff9e8; border-radius: 10px; padding: 4px 12px; font-size: 16px !important; }
+.alive .word-builder-root > div:last-child, .alive .seesaw-game-root > div:last-child, .alive #puzzleDock { background: linear-gradient(#b3743a, #7a451a) !important; border: 4px solid #5b2f10 !important; box-shadow: inset 0 3px 0 #dda463, 0 8px 16px rgba(40, 20, 5, .4); }
+.alive .anthropic-card .edu-visual { max-height: 92px; }
+
+/* the race */
+.runner-root { background: #8fd8f7; } .runner-top h3 { background: linear-gradient(#fffdf4, #f9e7bd) !important; border: 3px solid #a8672b; box-shadow: 0 5px 0 #7a4519, 0 12px 20px rgba(40, 20, 5, .3) !important; color: #3a1f0c !important; }
+.runner-info { flex-wrap: wrap; justify-content: flex-start !important; } .runner-answers button { border: 4px solid #fff3cf; box-shadow: 0 7px 0 rgba(0, 0, 0, .35), inset 0 4px 0 rgba(255, 255, 255, .35) !important; text-shadow: 0 2px 3px rgba(0, 0, 0, .4); }
+.runner-visual { top: 158px; }
+
+/* castle puzzle */
+.gate-stage { background: transparent !important; border: 0 !important; padding: 0 !important; justify-content: flex-end !important; }
+.gate-art { position: relative; width: min(100%, 620px); flex: 1; min-height: 210px; } .gate-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate-art .sockets { position: absolute; left: 6%; right: 6%; bottom: 10%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.alive .my-city { background: linear-gradient(transparent 60%, #6fae45 60% 84%, #4f8a30 84%); border-radius: 14px; display: flex; align-items: flex-end; gap: 0; max-width: 100%; height: 62px; overflow-x: auto; overflow-y: hidden; padding: 0 10px; margin: 0; }
+.my-city img { height: 58px; flex: none; } .my-city .plot { width: 50px; height: 34px; flex: none; border: 3px dashed #fff3cf; border-radius: 8px; background: rgba(90, 50, 15, .5); } .my-city .built { border: 0; background: none; height: 58px; animation: rise .7s cubic-bezier(.2, 1.6, .4, 1); transform-origin: 50% 100%; }
+@keyframes rise { from { scale: 1 0; } }
+.puzzle-key.fly { z-index: 9; }
+
+/* maze, mirrors and sling share one stage */
+.quest-root { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; }
+.quest-stage { position: relative; flex: 1; min-height: 330px; width: 100%; max-width: 1000px; } .quest-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; border-radius: 18px; }
+.quest-stage canvas:focus-visible { outline: 5px solid #ffd34d; }
+.quest-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; width: 100%; } .quest-tip { background: #fff9e8; color: #4a2504; border: 2px solid #a8672b; border-radius: 14px; padding: 8px 18px; font-weight: 700; font-size: 18px; line-height: 1.45; max-width: 720px; text-align: center; } .quest-tip.good { background: #057a4b; color: #fff; border-color: #064e2b; }
+.quest-help { min-height: 56px; padding: 8px 18px; border-radius: 14px; background: #fff9e8; color: #4a2504; border: 2px solid #a8672b; font-weight: 800; font-size: 17px; box-shadow: 0 4px 0 #7a4519; }
+.quest-key { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .quest-key span { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; border-radius: 12px; background: #fff9e8; color: #3a1f0c; font-weight: 800; font-size: 19px; border: 3px solid var(--c); } .quest-key i { width: 18px; height: 18px; border-radius: 5px; background: var(--c); rotate: 45deg; } .quest-key .no { opacity: .6; text-decoration: line-through; }
+@media (max-width: 700px) { .quest-root { padding: 6px; gap: 6px; } .quest-tip { font-size: 16px; padding: 6px 12px; } .runner-visual { top: 200px; } .alive .anthropic-card { padding: 8px 12px !important; gap: 8px !important; } }
+@media (prefers-reduced-motion: reduce) { .my-city .built { animation: none; } }
+/* All the games fit: the buttons take a second row instead of hiding behind the edge. */
+.hud-game-pills, #gamePickerPills { overflow: visible !important; height: auto !important; max-height: none !important; } .game-picker-group { flex-wrap: wrap !important; justify-content: center !important; gap: 6px !important; overflow: visible !important; }
+#studioNav { height: auto !important; min-height: 68px; } #studioMain { min-height: 0; }
+.alive .khan-duo-stage > div:nth-child(2) > div { background: rgba(255, 249, 232, .88) !important; border-color: #a8672b !important; }
+.alive .seesaw-fulcrum { border-bottom-color: #c98b45 !important; filter: drop-shadow(0 6px 5px rgba(40, 20, 5, .45)); } .alive .seesaw-fulcrum-base { background: linear-gradient(#f0cf94, #94602a) !important; height: 16px !important; box-shadow: 0 5px 8px rgba(40, 20, 5, .4); }
+.alive .placed-loads-stack > * { background: linear-gradient(100deg, #f7d27a, #c98412 55%, #8a5208) !important; border: 2px solid #6b3f05 !important; border-radius: 14px 14px 8px 8px !important; color: #2b1606 !important; box-shadow: 0 5px 8px rgba(40, 20, 5, .45), inset 0 3px 0 rgba(255, 255, 255, .6) !important; }
+.alive .cl-msg { background: #fff9e8 !important; }

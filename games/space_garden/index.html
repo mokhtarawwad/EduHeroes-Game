@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حديقة الفضاء - نسخة تجريبية</title>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#070518;font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#fff;overflow:hidden}
+  .app{width:420px;max-width:100vw;height:880px;max-height:100vh;border-radius:44px;overflow:hidden;border:12px solid #1b1340;position:relative;display:flex;flex-direction:column;
+    background:radial-gradient(ellipse at 75% 0%,#4b35b8 0%,#241a66 45%,#0e0a2e 100%)}
+  .twinkle{position:absolute;inset:0;pointer-events:none}
+  .twinkle i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.4s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+  .top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px}
+  .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-weight:bold;font-size:15px;box-shadow:0 4px 12px #0004}
+  .gold{color:#FFD54F}
+  .pop{animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+  h1{position:relative;font-size:24px;margin:6px 18px 2px}
+  .sub{position:relative;margin:0 18px;font-size:14px;opacity:.85}
+  .tabs{position:relative;display:flex;gap:8px;margin:14px 18px}
+  .tab{flex:1;border:none;border-radius:18px;padding:11px 2px;font-size:12.5px;font-weight:bold;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .15s}
+  .tab:active{transform:translateY(3px)}
+  .tab.on{background:linear-gradient(#5ff0ea,#00b5b0);color:#063;box-shadow:0 4px 0 #007a77}
+  .stage{position:relative;flex:1;margin:0 18px;display:none;flex-direction:column}
+  .stage.on{display:flex}
+  .stage{overflow-y:auto;scrollbar-width:none;padding-bottom:20px}
+  .stage::-webkit-scrollbar{display:none}
+  .stage > *{flex-shrink:0}
+  .sub-g{display:flex;flex-direction:column}
+  .pair{display:flex;gap:14px;justify-content:center;margin:6px 0}
+  .flip{width:150px;height:170px;perspective:900px;cursor:pointer}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+  .flip.open .in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:bold;font-size:15px;color:#1b1340;box-shadow:0 8px 0 #0003}
+  .face.front{background:radial-gradient(ellipse at 40% 35%,#b8f08a,#4f9a2e)}
+  .face.back{background:#fff;transform:rotateY(180deg)}
+  .big{font-size:44px;margin-bottom:4px}
+  .path{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .pathrow{display:flex;align-items:center;gap:10px}
+  .pathrow button{flex:0 0 120px;border:none;border-radius:16px;padding:12px 6px;font-weight:bold;font-size:14px;color:#1b1340;background:#fff;box-shadow:0 5px 0 #0003;cursor:pointer}
+  .bar{flex:1;height:20px;border-radius:10px;background:#ffffff33;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFF59D,#00E5A0);transition:width 1.1s cubic-bezier(.3,1,.4,1);border-radius:10px}
+  .plant{height:150px;display:flex;align-items:flex-end;justify-content:center;font-size:90px;transition:transform .6s cubic-bezier(.3,1.5,.5,1);transform-origin:bottom}
+  .slots3{display:flex;gap:12px;justify-content:center;margin:8px 0}
+  .slot3{width:82px;height:82px;border-radius:50%;border:3px dashed #ffffff88;display:flex;align-items:center;justify-content:center;font-size:36px;background:#ffffff18}
+  .slot3.ok{border:none;background:radial-gradient(#fff3a0,#ffb300);box-shadow:0 0 22px #ffd54f}
+  .tray{display:flex;gap:12px;justify-content:center;margin-top:12px}
+  .tray button{width:78px;height:78px;border:none;border-radius:24px;font-size:36px;background:#fff;box-shadow:0 6px 0 #0003;cursor:pointer;transition:transform .15s}
+  .tray button:active{transform:translateY(4px)}
+  .shake{animation:shk .4s}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .btns{display:flex;gap:10px;margin-top:4px}
+  .planets{display:flex;justify-content:center;gap:10px;margin:8px 18px 4px}
+  .planets img{width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 2px #ffffff33,0 6px 14px #0006;transition:filter .6s,transform .4s}
+  .planets img.locked{filter:grayscale(1) brightness(.4);opacity:.6}
+  .planets img.now{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 22px #ffd54f}
+  .moon-img{position:absolute;right:20px;top:18px;width:78px;height:78px;filter:drop-shadow(0 0 18px #fff6a0)}
+  .goal-img{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:64px;height:64px;filter:drop-shadow(0 0 12px #ffd54f)}
+  .btns .btn{margin-top:0}
+  .planet{position:absolute;border-radius:50%;pointer-events:none;opacity:.55}
+  .p1{width:120px;height:120px;right:-30px;top:120px;background:radial-gradient(circle at 35% 30%,#ffd39a,#e0733a 60%,#7a2e12);box-shadow:inset -14px -10px 0 #0003}
+  .p2{width:70px;height:70px;left:-20px;top:520px;background:radial-gradient(circle at 35% 30%,#b9f5ff,#2a8fd1 60%,#0d3d66);box-shadow:inset -8px -6px 0 #0003}
+  .p1::after{content:"";position:absolute;left:-40px;top:44px;width:200px;height:26px;border-radius:50%;border:4px solid #ffd39a66;transform:rotate(-14deg)}
+  .msg{margin-top:12px;min-height:56px;background:#fff;color:#1b1340;border-radius:22px;padding:12px 16px;font-size:16px;line-height:1.6;text-align:center;font-weight:bold;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+  .btn{margin-top:12px;border:none;border-radius:20px;padding:13px 18px;font-size:16px;font-weight:bold;color:#1b1340;background:linear-gradient(#FFE082,#FFB300);box-shadow:0 6px 0 #b07c00;cursor:pointer;width:100%;transition:transform .1s}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b07c00}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  .btn.alt{background:linear-gradient(#7CFFE0,#00B894);color:#042;box-shadow:0 6px 0 #00604a}
+
+  /* Searchlight */
+  #night{position:relative;height:420px;border-radius:28px;overflow:hidden;cursor:none;touch-action:none;
+    background:linear-gradient(#0a1030,#16235a 58%,#1d4a33 58%,#0f3324);box-shadow:inset 0 0 40px #000a}
+  #night .moon{position:absolute;right:24px;top:22px;width:54px;height:54px;border-radius:50%;background:#fff6c9;box-shadow:0 0 30px #fff8a0}
+  #night .ground{position:absolute;left:-10%;right:-10%;bottom:-40px;height:150px;border-radius:50%;background:#0f3324}
+  .shade{position:absolute;inset:0;background:rgba(3,4,14,.93);pointer-events:none;
+    -webkit-mask:radial-gradient(circle 110px at var(--x,50%) var(--y,50%),transparent 0,transparent 55%,#000 100%);
+    mask:radial-gradient(circle 110px at var(--x,50%) var(--y,50%),transparent 0,transparent 55%,#000 100%)}
+  .lamp{position:absolute;left:0;top:0;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,240,170,.45) 0,rgba(255,240,170,.12) 45%,transparent 70%)}
+  .lamp::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#FFF3B0;box-shadow:0 0 16px 6px #ffe98a}
+  .clue{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff2;transition:transform .3s}
+  .clue.near{transform:scale(1.15)}
+  .clue.found{background:#00B89466;box-shadow:0 0 0 3px #00E5A0,0 0 24px #00E5A0;animation:pop .6s ease}
+  .counter{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-weight:bold}
+
+  /* Lily pad crossing */
+  #pond{position:relative;height:420px;border-radius:28px;overflow:hidden;background:linear-gradient(#7fd6ff,#2a9d8f 45%,#1b6b5f);box-shadow:inset 0 -20px 40px #0005}
+  .row{position:absolute;left:0;right:0;height:0}
+  .lane{position:absolute;left:0;top:0;height:50px;width:100%;transform:translateY(-50%)}
+  .lily{position:absolute;top:0;width:86px;height:46px;margin-top:-23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;
+    background:radial-gradient(ellipse at 40% 35%,#b8f08a,#4f9a2e);box-shadow:0 6px 0 #2e6119,0 10px 14px #0004;transition:transform .15s}
+  .lily:hover{transform:scale(1.06)}
+  .lily.sun{background:radial-gradient(ellipse at 40% 35%,#fff6b0,#ffc83d);box-shadow:0 6px 0 #a7740b,0 0 22px #ffd54f}
+  .lily.shade{background:radial-gradient(ellipse at 40% 35%,#8a8fb0,#3b3f63);box-shadow:0 6px 0 #1e2140}
+  .lily.sink{transform:translateY(40px) scale(.7);opacity:0;transition:all .6s}
+  .goal{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:13px;font-weight:bold;background:rgba(255,255,255,.9);color:#1b1340;border-radius:14px;padding:4px 12px}
+  #frog{position:absolute;font-size:40px;transform:translate(-50%,-70%);transition:left .45s cubic-bezier(.3,1.5,.5,1),top .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none;filter:drop-shadow(0 6px 4px #0006);z-index:5}
+  .splash{position:absolute;font-size:30px;transform:translate(-50%,-50%) scale(.4);opacity:1;animation:spl .7s ease-out forwards;pointer-events:none;z-index:6}
+  @keyframes spl{to{transform:translate(-50%,-150%) scale(1.4);opacity:0}}
+  .hud{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-weight:bold}
+
+  /* Line up */
+  .lab{font-size:15px;font-weight:bold;margin:2px 0 8px}
+  .slots{display:flex;flex-direction:column;gap:9px}
+  .slot{position:relative;height:52px;border-radius:20px;border:2px dashed #ffffff55;background:#ffffff0d;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;font-weight:bold;transition:background .2s,border-color .2s}
+  .slot.over{border-color:#00E5A0;background:#00e5a01f}
+  .slot .n{width:30px;height:30px;border-radius:50%;background:#ffffff22;display:flex;align-items:center;justify-content:center;flex:none}
+  .slot.filled{border:none;background:linear-gradient(#8e7dff,#5b49e0);box-shadow:0 5px 0 #3a2ea8}
+  .pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;min-height:110px}
+  .card{touch-action:none;cursor:grab;background:#fff;color:#1b1340;border-radius:18px;padding:11px 14px;font-size:14px;font-weight:bold;box-shadow:0 6px 0 #0003;transition:transform .2s,box-shadow .2s;position:relative}
+  .card:hover{transform:translateY(-3px)}
+  .card.drag{position:fixed;z-index:50;pointer-events:none;transform:rotate(-3deg) scale(1.06);box-shadow:0 18px 30px #0008;transition:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="twinkle" id="tw"></div>
+  <div class="planet p1"></div>
+  <div class="planet p2"></div>
+
+  <div class="top">
+    <div class="pill">⭐ <span class="gold" id="stars">0</span></div>
+    <div class="pill">العالم ١ · البذرة</div>
+  </div>
+  <h1>حديقة الفضاء</h1>
+  <p class="sub">ليه النبتة بتكبر؟ اكتشفها بنفسك</p>
+  <div class="planets" id="planets">
+    <img src="assets/planets/own1.png" alt="كوكب ١" class="locked">
+    <img src="assets/planets/own2.png" alt="كوكب ٢" class="locked">
+    <img src="assets/planets/own3.png" alt="كوكب ٣" class="locked">
+    <img src="assets/planets/own4.png" alt="كوكب ٤" class="locked">
+    <img src="assets/planets/own5.png" alt="كوكب ٥" class="locked">
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="0">🔦 الكشاف</button>
+    <button class="tab" data-t="1">🐸 عبور البركة</button>
+    <button class="tab" data-t="2">🧩 الترتيب</button>
+    <button class="tab" data-t="3">🌱 العالم ٢</button>
+    <button class="tab" data-t="4">🌍 العالم ٣</button>
+  </div>
+
+  <!-- Game 1: Searchlight -->
+  <section class="stage on" id="s0">
+    <div id="night">
+      <img class="moon-img" src="assets/planets/own3.png" alt="">
+      <div class="moon" style="display:none"></div>
+      <div class="ground"></div>
+      <div class="clue" style="left:22%;top:34%" data-id="water">💧</div>
+      <div class="clue" style="left:72%;top:44%" data-id="sun">☀️</div>
+      <div class="clue" style="left:46%;top:76%" data-id="air">🌬️</div>
+      <div class="shade" id="shade"></div>
+      <div class="lamp" id="lamp"></div>
+    </div>
+    <div class="counter"><span id="cnt">أدلة: ٠ / ٣</span><span>حرّك الكشاف على الحديقة</span></div>
+    <div class="msg" id="m0">ادوّر بالكشاف على الأدلة: الماء والضوء والهواء. النبتة محتاجاهم.</div>
+    <button class="btn" id="b0" disabled>اكتشفت الكل ← اسمع السبب</button>
+  </section>
+
+  <!-- Game 2: Lily pad crossing -->
+  <section class="stage" id="s1">
+    <div id="pond"><img class="goal-img" src="assets/planets/own4.png" alt="الكوكب الجديد"></div>
+    <div class="hud"><span id="hop">القفزات: ٠</span><span>اقفز على الورق المضيء ☀️ بس</span></div>
+    <div class="msg" id="m1">عبّر البركة: كل ورقة مضيئة بتشيل ضوء، والورقة الظليلة بتغرق. اضغط ورقة في الصف اللي فوقك.</div>
+    <button class="btn" id="b1">ابدأ من أول</button>
+  </section>
+
+  <!-- World 2 -->
+  <section class="stage" id="s3">
+    <div class="sub-g" id="w2a">
+      <p class="lab">العالم ٢: الغذاء. اقلب الورقتين وشوف الفرق:</p>
+      <div class="pair">
+        <div class="flip" id="fA1"><div class="in">
+          <div class="face front"><div class="big">🍃</div>مغطاة بورق أسود</div>
+          <div class="face back" id="bA1">بعد اختبار اليود: ما اتلونتش</div>
+        </div></div>
+        <div class="flip" id="fA2"><div class="in">
+          <div class="face front"><div class="big">🍃</div>مكشوفة للضوء</div>
+          <div class="face back" id="bA2">بعد اختبار اليود: اتلونت باللون الأزرق الغامق</div>
+        </div></div>
+      </div>
+      <div class="msg" id="mA">اضغط كل ورقة عشان تقلبها وتشوف النتيجة.</div>
+      <button class="btn" id="bA" disabled>التالي ←</button>
+    </div>
+
+    <div class="sub-g" id="w2b" style="display:none">
+      <p class="lab">اختار الضوء، وشوف النبتة هتكبر إزاي:</p>
+      <div class="path">
+        <div class="pathrow"><button data-l="100">☀️ ضوء قوي</button><div class="bar"><i id="pb1"></i></div></div>
+        <div class="pathrow"><button data-l="40">🌤️ ضوء خفيف</button><div class="bar"><i id="pb2"></i></div></div>
+        <div class="pathrow"><button data-l="5">🌑 ضلمة</button><div class="bar"><i id="pb3"></i></div></div>
+      </div>
+      <div class="msg" id="mB">جرّب الثلاثة. كل مستوى ضوء بيعمل نتيجة مختلفة.</div>
+      <button class="btn" id="bB" disabled>التالي ←</button>
+    </div>
+
+    <div class="sub-g" id="w2c" style="display:none">
+      <p class="lab">النبتة ناقصها مكوّن. اختار الصح عشان تكبر:</p>
+      <div class="plant" id="plantC">🌱</div>
+      <div class="slots3" id="slotsC"></div>
+      <div class="tray" id="trayC"></div>
+      <div class="msg" id="mC">كل نبتة محتاجة ماء وضوء وهواء عشان تصنع غذاءها.</div>
+    </div>
+  </section>
+
+  <!-- World 3 -->
+  <section class="stage" id="s4">
+    <div class="sub-g" id="w3a">
+      <p class="lab">العالم ٣: الكوكب. رتّب دورة حياة النبتة بالترتيب:</p>
+      <div class="pool" id="tlPool" style="justify-content:center"></div>
+      <div class="slots" id="tlSlots" style="margin-top:12px"></div>
+      <div class="msg" id="mT">اضغط المراحل بالترتيب من أول البذرة.</div>
+      <button class="btn" id="bT" disabled>التالي ←</button>
+    </div>
+
+    <div class="sub-g" id="w3b" style="display:none">
+      <p class="lab">بوابة الكوكب الأخير مقفولة. كل مفتاح بتفتح بعبارة صح:</p>
+      <div class="slots" id="keyList"></div>
+      <div class="msg" id="mK">اختار ✓ أو ✗ لكل عبارة.</div>
+      <button class="btn" id="bK" disabled>افتح البوابة</button>
+    </div>
+
+    <div class="sub-g" id="w3c" style="display:none;text-align:center">
+      <div class="plant" style="font-size:110px;height:160px">🌳</div>
+      <h2 style="margin:4px 0 6px;font-size:22px">رحلة مكتملة!</h2>
+      <div class="msg" id="mE">النبتة بتصنع غذاءها من الضوء والماء والهواء، وبتدي الأكسجين للناس. ده اللي خلى الحياة على الكوكب ممكنة.</div>
+      <div class="msg" style="margin-top:10px">مجموع نجومك: <span class="gold" id="finalStars">0</span> ⭐</div>
+      <button class="btn alt" onclick="location.reload()">ابدأ من جديد</button>
+    </div>
+  </section>
+
+  <!-- Game 3: Line up with live drag -->
+  <section class="stage" id="s2">
+    <p class="lab">اسحب كل خطوة للمكان الصح بالترتيب:</p>
+    <div class="slots" id="slots"></div>
+    <div class="pool" id="pool"></div>
+    <div class="msg" id="m2">اسحب الخطوة الأولى لأول مربع.</div>
+    <div class="btns">
+      <button class="btn alt" id="b2c">تحقق</button>
+      <button class="btn" id="b2r" style="background:#fff;color:#1b1340;box-shadow:0 6px 0 #0003">إعادة</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  var stars = 0;
+  function addStar(n){
+    stars += n;
+    var el = document.getElementById('stars');
+    el.textContent = stars; el.parentNode.classList.remove('pop'); void el.parentNode.offsetWidth; el.parentNode.classList.add('pop');
+  }
+  function setMsg(id, t){ document.getElementById(id).textContent = t; }
+
+  // Twinkling stars
+  var tw = document.getElementById('tw');
+  for (var i = 0; i < 50; i++) {
+    var s = document.createElement('i');
+    s.style.left = Math.random()*100 + '%'; s.style.top = Math.random()*60 + '%';
+    s.style.animationDelay = (Math.random()*2.4) + 's';
+    tw.appendChild(s);
+  }
+
+  // Tabs
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      document.querySelectorAll('.stage').forEach(function(s){ s.classList.remove('on'); });
+      document.getElementById('s' + t.dataset.t).classList.add('on');
+    });
+  });
+
+  // ---- Game 1: Searchlight ----
+  var night = document.getElementById('night'), shade = document.getElementById('shade'), lamp = document.getElementById('lamp');
+  var clues = document.querySelectorAll('.clue'), found = {};
+  var names = {water:'الماء', sun:'الضوء', air:'الهواء'};
+  var facts = {
+    water:'الجذر بيسحب الماء من التربة لأوراق النبتة.',
+    sun:'الورقة بتلقط ضوء الشمس عشان تصنع غذاءها.',
+    air:'الورقة بتاخد ثاني أكسيد الكربون من الهواء.'
+  };
+  var target = {x:200, y:200}, cur = {x:200, y:200}, pointerIn = false;
+  night.addEventListener('pointermove', function(e){
+    var r = night.getBoundingClientRect();
+    target.x = e.clientX - r.left; target.y = e.clientY - r.top; pointerIn = true;
+  });
+  night.addEventListener('pointerleave', function(){ pointerIn = false; });
+  function animateLight(){
+    cur.x += (target.x - cur.x) * 0.22;
+    cur.y += (target.y - cur.y) * 0.22;
+    var x = cur.x + 'px', y = cur.y + 'px';
+    lamp.style.left = x; lamp.style.top = y;
+    shade.style.setProperty('--x', x); shade.style.setProperty('--y', y);
+    clues.forEach(function(c){
+      if (found[c.dataset.id]) return;
+      var cx = c.offsetLeft + c.offsetWidth/2, cy = c.offsetTop + c.offsetHeight/2;
+      var d = Math.hypot(cx - cur.x, cy - cur.y);
+      c.classList.toggle('near', d < 150);
+      if (d < 70 && pointerIn) {
+        found[c.dataset.id] = true; c.classList.add('found'); c.classList.remove('near');
+        addStar(1);
+        setMsg('m0', 'وجدت ' + names[c.dataset.id] + '! ' + facts[c.dataset.id]);
+        var n = Object.keys(found).length;
+        document.getElementById('cnt').textContent = 'أدلة: ' + n + ' / ٣';
+        if (n === 3) document.getElementById('b0').disabled = false;
+      }
+    });
+    requestAnimationFrame(animateLight);
+  }
+  animateLight();
+  // ---- Planet unlocks ----
+  var planetEls = document.querySelectorAll('#planets img');
+  var unlocked = 0;
+  function unlockPlanet(){
+    if (unlocked < planetEls.length) {
+      planetEls[unlocked].classList.remove('locked');
+      unlocked++;
+      planetEls.forEach(function(p){ p.classList.remove('now'); });
+      planetEls[unlocked - 1].classList.add('now');
+    }
+  }
+  document.getElementById('b0').addEventListener('click', function(){
+    setMsg('m0', 'عظيم! النبتة بتحتاج ماء وضوء وهواء عشان تكبر. كده فتحت الكوكب الأول.');
+    addStar(2); this.disabled = true; unlockPlanet();
+  });
+
+  // ---- Game 2: Lily pad crossing (live) ----
+  var pond = document.getElementById('pond');
+  var LANES = 4;                 // rows of pads above the frog
+  var lanes = [];                // each: {el, pads:[{el,type,x,dir}]}
+  var frogRow = 0;               // 0 = bottom start, LANES+1 = goal
+  var hops = 0, busy = false, frogEl = document.createElement('span');
+  frogEl.id = 'frog'; frogEl.textContent = '🐸'; pond.appendChild(frogEl);
+  var ROW_Y = [90, 72, 54, 36, 18];   // % from top, index 0 = start shore (bottom row)
+
+  function rowY(r){ return ROW_Y[r]; }
+
+  function buildPond(){
+    pond.querySelectorAll('.lily, .splash').forEach(function(n){ n.remove(); });
+    lanes = [];
+    for (var r = 1; r <= LANES; r++) {
+      var pads = [];
+      var count = 3;
+      for (var k = 0; k < count; k++) {
+        var el = document.createElement('div');
+        var type = Math.random() < 0.55 ? 'sun' : 'shade';
+        if (k === 0 && lanes.length === 0) type = 'sun';
+        el.className = 'lily ' + type;
+        el.textContent = type === 'sun' ? '☀️' : '☁️';
+        pond.appendChild(el);
+        var p = {el: el, type: type, x: (k * 33 + 8) % 100, dir: (r % 2 ? 1 : -1) * (0.04 + Math.random()*0.03)};
+        el.style.top = rowY(r) + '%';
+        pads.push(p);
+        (function(pp, rr){
+          pp.el.addEventListener('click', function(){ tryHop(rr, pp); });
+        })(p, r);
+      }
+      lanes.push({row: r, pads: pads});
+    }
+    // guarantee a sun pad in every lane
+    lanes.forEach(function(l){
+      if (!l.pads.some(function(p){ return p.type === 'sun'; })) {
+        l.pads[0].type = 'sun'; l.pads[0].el.className = 'lily sun'; l.pads[0].el.textContent = '☀️';
+      }
+    });
+    frogRow = 0; hops = 0; busy = false;
+    placeFrog(false);
+    document.getElementById('hop').textContent = 'القفزات: ٠';
+    setMsg('m1', 'عبّر البركة: كل ورقة مضيئة بتشيل ضوء، والورقة الظليلة بتغرق. اضغط ورقة في الصف اللي فوقك.');
+  }
+
+  function placeFrog(animate){
+    var x = frogX, y = rowY(frogRow);
+    frogEl.style.left = x + '%';
+    frogEl.style.top = y + '%';
+  }
+  var frogX = 50;
+
+  // pads drift; wrap around edges
+  function drift(){
+    lanes.forEach(function(l){
+      l.pads.forEach(function(p){
+        if (p.el.classList.contains('sink')) return;
+        p.x += p.dir * 1.2;
+        if (p.x > 96) p.x = -6;
+        if (p.x < -6) p.x = 96;
+        p.el.style.left = p.x + '%';
+      });
+    });
+    if (!busy) {
+      // frog rides on the pad it's standing on (if sun) — keep it visible
+    }
+    requestAnimationFrame(drift);
+  }
+
+  function splash(xPct, yPct){
+    var s = document.createElement('span');
+    s.className = 'splash'; s.textContent = '💦';
+    s.style.left = xPct + '%'; s.style.top = yPct + '%';
+    pond.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 800);
+  }
+
+  function tryHop(row, pad){
+    if (busy) return;
+    if (row !== frogRow + 1) { setMsg('m1', 'اقفز للصف اللي فوقك بس.'); return; }
+    busy = true;
+    var padX = pad.x;
+    // hop to the pad
+    frogX = padX + 3;
+    frogEl.style.left = frogX + '%';
+    frogEl.style.top = rowY(row) + '%';
+    setTimeout(function(){
+      hops++;
+      document.getElementById('hop').textContent = 'القفزات: ' + hops;
+      if (pad.type === 'sun') {
+        frogRow = row;
+        addStar(1);
+        setMsg('m1', frogRow === LANES ? 'وصلت للكوكب الجديد! ' : 'ورقة مضيئة! الورقة بتلقط الضوء وتصنع غذاءها. كمّل.');
+        if (frogRow === LANES) { finish(); busy = false; return; }
+        busy = false;
+      } else {
+        // shade pad sinks: frog falls back
+        pad.el.classList.add('sink');
+        splash(padX, rowY(row));
+        setMsg('m1', 'الورقة دي في الضل، والنبتة بتضعف من غير ضوء. الضفدع رجع لأول البركة. جرّب ورقة مضيئة.');
+        setTimeout(function(){
+          frogRow = 0; frogX = 50;
+          placeFrog(true);
+          // respawn sunk pad so the lane is playable again
+          setTimeout(function(){
+            pad.el.classList.remove('sink');
+            pad.el.className = 'lily sun'; pad.el.textContent = '☀️'; pad.type = 'sun';
+          }, 900);
+          busy = false;
+        }, 500);
+      }
+      placeFrog(false);
+    }, 480);
+  }
+
+  function finish(){
+    addStar(5);
+    setMsg('m1', 'ممتاز! النبتة محتاجة ضوء عشان تصنع غذاءها، وده بيخليها تكبر. كده فتحت الكوكب التاني.');
+    frogEl.textContent = '🐸✨';
+    unlockPlanet();
+  }
+
+  document.getElementById('b1').addEventListener('click', buildPond);
+  // Build when the tab opens for the first time
+  tabs[1].addEventListener('click', function(){ if (!lanes.length) buildPond(); });
+  buildPond();
+  drift();
+
+  // ---- World 2 ----
+  (function(){
+    var flipped = {A1:false, A2:false};
+    function flipLeaf(id, key){
+      var el = document.getElementById(id);
+      el.addEventListener('click', function(){
+        if (flipped[key]) return;
+        flipped[key] = true; el.classList.add('open');
+        if (flipped.A1 && flipped.A2) {
+          setMsg('mA', 'الورقة اللي اتعرضت للضوء صنعت نشا، لأن الضوء ضروري عشان النبتة تصنع غذاءها.');
+          document.getElementById('bA').disabled = false; addStar(2);
+        }
+      });
+    }
+    flipLeaf('fA1', 'A1'); flipLeaf('fA2', 'A2');
+    document.getElementById('bA').addEventListener('click', function(){
+      document.getElementById('w2a').style.display = 'none';
+      document.getElementById('w2b').style.display = 'flex';
+      unlockPlanet();
+    });
+
+    // Path choice
+    var pathDone = {}, bars = {100:'pb1', 40:'pb2', 5:'pb3'};
+    var pathMsgs = {
+      100:'الضوء القوي بيخلي النبتة تصنع غذاء كتير وتكبر بسرعة.',
+      40:'الضوء الخفيف بيكفي بس بيتصنع غذاء أقل، فالنبتة بتكبر ببطء.',
+      5:'من غير ضوء تقريباً، النبتة مش بتصنع غذاء وبتضعف.'
+    };
+    document.querySelectorAll('#w2b .pathrow button').forEach(function(b){
+      b.addEventListener('click', function(){
+        var v = b.dataset.l;
+        document.getElementById(bars[v]).style.width = v + '%';
+        setMsg('mB', pathMsgs[v]);
+        pathDone[v] = true;
+        if (Object.keys(pathDone).length === 3) {
+          document.getElementById('bB').disabled = false;
+          setMsg('mB', 'الاستنتاج: كل ما الضوء أقوى، الغذاء اللي بتصنعه النبتة أكتر.');
+          addStar(2);
+        }
+      });
+    });
+    document.getElementById('bB').addEventListener('click', function(){
+      document.getElementById('w2b').style.display = 'none';
+      document.getElementById('w2c').style.display = 'flex';
+      unlockPlanet();
+      startMissing();
+    });
+
+    // Missing ingredient, 3 rounds
+    var ING = [{k:'water', e:'💧'}, {k:'sun', e:'☀️'}, {k:'air', e:'🌬️'}];
+    var round = 0, missing = null;
+    function startMissing(){
+      round = 0; nextRound();
+    }
+    function nextRound(){
+      var slots = document.getElementById('slotsC'), tray = document.getElementById('trayC');
+      slots.innerHTML = ''; tray.innerHTML = '';
+      missing = ING[Math.floor(Math.random() * 3)];
+      ING.forEach(function(it){
+        var s = document.createElement('div'); s.className = 'slot3';
+        if (it === missing) { s.dataset.missing = '1'; s.textContent = '?'; }
+        else { s.classList.add('ok'); s.textContent = it.e; }
+        slots.appendChild(s);
+      });
+      ING.slice().sort(function(){ return Math.random() - .5; }).forEach(function(it){
+        var b = document.createElement('button'); b.textContent = it.e;
+        b.addEventListener('click', function(){ pick(it, b); });
+        tray.appendChild(b);
+      });
+      setMsg('mC', 'راحل: أي مكوّن ناقص؟ اختاره من الأسفل.');
+    }
+    function pick(it, btn){
+      if (it === missing) {
+        var s = document.querySelector('#slotsC [data-missing]');
+        s.dataset.missing = ''; s.textContent = it.e; s.classList.add('ok');
+        round++;
+        document.getElementById('plantC').style.transform = 'scale(' + (1 + round * 0.12) + ')';
+        document.getElementById('plantC').textContent = round === 3 ? '🌳' : '🌿';
+        addStar(2);
+        setMsg('mC', 'صح! النبتة كبرت. ' + (round < 3 ? 'كمّل، فيه جولة تانية.' : 'النبتة محتاجة ماء وضوء وهواء كلهم عشان تصنع الغذاء.'));
+        if (round < 3) setTimeout(nextRound, 1100);
+        else { addStar(4); unlockPlanet(); }
+      } else {
+        btn.classList.add('shake');
+        setTimeout(function(){ btn.classList.remove('shake'); }, 400);
+        setMsg('mC', 'لأ. ده مش المكوّن الناقص، جرّب تاني.');
+      }
+    }
+  })();
+
+  // ---- World 3 ----
+  (function(){
+    // Timeline: tap stages in life-cycle order
+    var stagesT = [
+      {k:0, t:'🌰 بذرة'}, {k:1, t:'🌱 نبتة صغيرة'}, {k:2, t:'🌿 نبتة كبيرة'},
+      {k:3, t:'🌸 زهرة'}, {k:4, t:'🌰 بذور جديدة'}
+    ];
+    var order = [], tlPool = document.getElementById('tlPool'), tlSlots = document.getElementById('tlSlots');
+    function renderT(){
+      tlPool.innerHTML = ''; tlSlots.innerHTML = '';
+      order.forEach(function(k, i){
+        var d = document.createElement('div'); d.className = 'slot filled';
+        d.innerHTML = '<span class="n">' + (i+1) + '</span><span>' + stagesT[k].t + '</span>';
+        tlSlots.appendChild(d);
+      });
+      var left = stagesT.filter(function(s){ return order.indexOf(s.k) === -1; });
+      left.sort(function(){ return Math.random() - .5; }).forEach(function(s){
+        var b = document.createElement('button'); b.className = 'card'; b.textContent = s.t;
+        b.addEventListener('click', function(){ tapT(s.k); });
+        tlPool.appendChild(b);
+      });
+    }
+    function tapT(k){
+      if (k === order.length) {
+        order.push(k); addStar(1);
+        if (order.length === 5) {
+          setMsg('mT', 'صح! دورة الحياة كاملة. النبتة بتكمل دورتها وتنتج بذور تبدأ من جديد.');
+          document.getElementById('bT').disabled = false; addStar(3);
+        } else setMsg('mT', 'تمام، المرحلة اللي بعدها.');
+      } else {
+        order = []; setMsg('mT', 'مش بالترتيب، ابدأ من البذرة من تاني.');
+      }
+      renderT();
+    }
+    renderT();
+    document.getElementById('bT').addEventListener('click', function(){
+      document.getElementById('w3a').style.display = 'none';
+      document.getElementById('w3b').style.display = 'flex';
+      renderKeys();
+    });
+
+    // Keys: true/false statements
+    var keys = [
+      {q:'النبتة بتاخد ثاني أكسيد الكربون من الهواء وتطلع أكسجين.', a:true},
+      {q:'النبتة بتاخد الأكسجين من التربة عشان تصنع غذاءها.', a:false},
+      {q:'الغابات بتوازن الهواء اللي بنتنفسه.', a:true}
+    ];
+    var answers = [null, null, null];
+    function renderKeys(){
+      var box = document.getElementById('keyList'); box.innerHTML = '';
+      keys.forEach(function(k, i){
+        var row = document.createElement('div'); row.className = 'slot';
+        row.style.height = 'auto'; row.style.padding = '10px';
+        row.style.flexDirection = 'column'; row.style.alignItems = 'stretch'; row.style.gap = '8px';
+        var txt = document.createElement('span'); txt.textContent = (i+1) + '. ' + k.q;
+        var btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '8px';
+        [true, false].forEach(function(v){
+          var b = document.createElement('button'); b.className = 'card';
+          b.style.flex = '1'; b.textContent = v ? '✓ صح' : '✗ غلط';
+          if (answers[i] === v) b.style.background = v === k.a ? '#00E5A0' : '#FF8A80';
+          b.addEventListener('click', function(){ answerKey(i, v); });
+          btns.appendChild(b);
+        });
+        row.appendChild(txt); row.appendChild(btns); box.appendChild(row);
+      });
+    }
+    function answerKey(i, v){
+      answers[i] = v;
+      if (v === keys[i].a) addStar(1);
+      renderKeys();
+      if (answers.every(function(x){ return x !== null; })) {
+        var allOk = answers.every(function(x, j){ return x === keys[j].a; });
+        if (allOk) { setMsg('mK', 'البوابة اتفتحت! كل العبارات صح.'); document.getElementById('bK').disabled = false; addStar(3); }
+        else { setMsg('mK', 'فيه عبارة غلط. راجع اختيارك واختار من جديد.'); answers = [null, null, null]; renderKeys(); }
+      } else setMsg('mK', 'كمّل باقي العبارات.');
+    }
+    document.getElementById('bK').addEventListener('click', function(){
+      document.getElementById('w3b').style.display = 'none';
+      document.getElementById('w3c').style.display = 'block';
+      document.getElementById('finalStars').textContent = stars;
+      // Tell the EduHeroes host that the garden journey is complete.
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'space-garden-complete', stars: stars }, '*');
+      }
+    });
+  })();
+
+  // ---- Game 3: Line up with live drag ----
+  var steps = [
+    '☀️ الورقة تلتقط ضوء الشمس',
+    '💧 الماء يصل للورقة من الجذر',
+    '🌬️ ثاني أكسيد الكربون يدخل من الهواء',
+    '🍬 تتكون النشا (الغذاء) ويطلع أكسجين'
+  ];
+  var correct = [0,1,2,3];
+  var placed = [null,null,null,null];
+  var slotsEl = document.getElementById('slots'), poolEl = document.getElementById('pool');
+
+  function build3(){
+    slotsEl.innerHTML = ''; poolEl.innerHTML = '';
+    for (var s = 0; s < 4; s++) {
+      var d = document.createElement('div');
+      d.className = 'slot' + (placed[s] !== null ? ' filled' : '');
+      d.dataset.slot = s;
+      d.innerHTML = '<span class="n">' + (s+1) + '</span><span>' + (placed[s] !== null ? steps[placed[s]] : '...') + '</span>';
+      slotsEl.appendChild(d);
+    }
+    var inSlot = placed.filter(function(v){ return v !== null; });
+    steps.forEach(function(text, idx){
+      if (inSlot.indexOf(idx) !== -1) return;
+      var c = document.createElement('div');
+      c.className = 'card'; c.textContent = text; c.dataset.idx = idx;
+      attachDrag(c);
+      poolEl.appendChild(c);
+    });
+  }
+
+  function attachDrag(card){
+    card.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      var rect = card.getBoundingClientRect();
+      var offX = e.clientX - rect.left, offY = e.clientY - rect.top;
+      var ghost = card.cloneNode(true);
+      ghost.classList.add('drag');
+      ghost.style.width = rect.width + 'px';
+      ghost.style.left = rect.left + 'px'; ghost.style.top = rect.top + 'px';
+      document.querySelector('.app').appendChild(ghost);
+      card.style.opacity = '.25';
+      function move(ev){
+        ghost.style.left = (ev.clientX - offX) + 'px';
+        ghost.style.top = (ev.clientY - offY) + 'px';
+        slotsEl.querySelectorAll('.slot').forEach(function(sl){
+          var r = sl.getBoundingClientRect();
+          sl.classList.toggle('over', ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        });
+      }
+      function up(ev){
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        var dropped = false;
+        slotsEl.querySelectorAll('.slot').forEach(function(sl){
+          var r = sl.getBoundingClientRect();
+          if (ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) {
+            var s = parseInt(sl.dataset.slot, 10);
+            if (placed[s] === null) { placed[s] = parseInt(card.dataset.idx, 10); dropped = true; }
+          }
+        });
+        ghost.remove();
+        slotsEl.querySelectorAll('.slot').forEach(function(sl){ sl.classList.remove('over'); });
+        if (dropped) { build3(); setMsg('m2', 'حطيت الخطوة في مكانها. كمّل بالترتيب.'); }
+        else { card.style.opacity = '1'; }
+      }
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  }
+
+  slotsEl.addEventListener('click', function(e){
+    var sl = e.target.closest('.slot');
+    if (!sl) return;
+    var s = parseInt(sl.dataset.slot, 10);
+    if (placed[s] !== null) { placed[s] = null; build3(); }
+  });
+  document.getElementById('b2c').addEventListener('click', function(){
+    if (placed.indexOf(null) !== -1) { setMsg('m2', 'رتّب الأربع خطوات الأول.'); return; }
+    var ok = placed.every(function(v, i){ return v === correct[i]; });
+    if (ok) { setMsg('m2', 'ممتاز! الترتيب صح. النبتة بتكبر بالتتابع ده.'); addStar(3); unlockPlanet(); }
+    else { setMsg('m2', 'قريب! فكّر: من غير ضوء، هل الورقة تقدر تصنع الغذاء؟ جرّب ترتيب تاني.'); }
+  });
+  document.getElementById('b2r').addEventListener('click', function(){
+    placed = [null,null,null,null]; setMsg('m2', 'اسحب الخطوة الأولى لأول مربع.'); build3();
+  });
+  build3();
+</script>
+</body>
+</html>
