@@ -186,7 +186,9 @@
       if (!targetElement) return;
 
       const q = this.currentQuestion;
-      const allowed = this.compatibleGames(q);
+      // From the island every game is one tap away: the pills open another game with its own questions.
+      const app = window.eduHeroesApp; const station = app && app.station;
+      const allowed = station ? this.gameCatalog.map((g) => g.id) : this.compatibleGames(q);
 
       let html = `
         <div class="game-picker-group" role="group" aria-label="اختيار نوع اللعبة">
@@ -229,6 +231,7 @@
             return;
           }
           const gameId = pill.getAttribute('data-game-id');
+          if (station) { try { history.replaceState(null, '', `?play=${gameId}`); } catch (e) { /* opened from a file */ } app.startStation(gameId); return; }
           this.setAutoVariety(false);
           this.switchEngine(gameId, this.currentQuestion);
         };

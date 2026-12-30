@@ -170,7 +170,7 @@
         return;
       }
       if (!stop) return;
-      const key = stop.dataset.key;
+      const key = stop.dataset.key; try { sessionStorage.setItem('eduheroes_from', 'lessons'); } catch (e) { /* private mode */ }
       if (window.soundSynth) window.soundSynth.playPop();
       // Grade 4 science is one long journey: the Forest of Secrets.
       if (app.selectedSubject === 'science' && app.selectedGrade === 'G4' && !key.startsWith('BOSS|')) { location.href = `forest.html?lesson=${encodeURIComponent(key)}`; return; }

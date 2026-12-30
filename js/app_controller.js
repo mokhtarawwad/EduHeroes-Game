@@ -49,6 +49,10 @@ class EduHeroesApp {
     const savedTerm = localStorage.getItem('eduheroes_term');
     const savedSubj = localStorage.getItem('eduheroes_subj');
 
+    // index.html?play=maze opens one game of the island for a short round.
+    const play = new URLSearchParams(location.search).get('play');
+    if (play && this.startStation(play)) return;
+
     // index.html?games=G1_AR_T1 opens a short round of the quick games for that book.
     const want = (new URLSearchParams(location.search).get('games') || '').match(/^(G[14])_(MA|AR|EN|SCI|SOC|REL)_(T[12])$/);
     if (want) {
@@ -333,8 +337,32 @@ class EduHeroesApp {
     }
   }
 
+  leaveStation() { this.station = null; document.body.classList.remove('station'); }
+
+  /** One game of the island: three questions from all subjects of the class, the ones not met lately first. */
+  startStation(id) {
+    const DB = window.QuestionDB; const R = window.GameRouter;
+    if (!DB || !window.Hunt || !R.gameCatalog.some((g) => g.id === id)) return false;
+    this.selectedGrade = window.Hunt.grade() || 'G1';
+    this.selectedTerm = localStorage.getItem('eduheroes_term') === 'T2' ? 'T2' : 'T1';
+    const from = (term) => ['arabic', 'mathematics', 'english', 'science', 'social_studies', 'religion'].flatMap((subject) => DB.getQuestions({ grade: this.selectedGrade, term, subject, limit: 9999 }))
+      .filter((q) => R.compatibleGames(q).includes(id));
+    let pool = from(this.selectedTerm);
+    if (pool.length < 3) pool = pool.concat(from(this.selectedTerm === 'T1' ? 'T2' : 'T1'));
+    if (!pool.length) return false;
+    const seen = window.Hunt.load().seen; pool = DB.shuffleArray(pool).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id));
+    const fresh = pool.filter((q) => !seen.includes(q.id)); const list = fresh.length >= 3 ? fresh : pool; const pick = [];
+    for (const q of list) if (pick.length < 3 && !pick.some((p) => p.subjectNameAr === q.subjectNameAr)) pick.push(q);
+    for (const q of list) if (pick.length < 3 && !pick.includes(q)) pick.push(q);
+    window.Hunt.saw(pick.map((q) => q.id));
+    this.station = id; this.activeLessonKey = null; this.activeQuestions = pick;
+    document.body.classList.add('station'); this.hideWizard(); R.setAutoVariety(false); this.startRound();
+    return true;
+  }
+
   loadActiveSubjectQuestions() {
     if (!window.QuestionDB) return;
+    this.leaveStation();
 
     if (window.GameRouter) {
       window.GameRouter.setAutoVariety(true);
@@ -370,6 +398,7 @@ class EduHeroesApp {
 
   /** End of a map region: a mixed round from all its lessons. */
   startUnitChallenge(unit, key) {
+    this.leaveStation();
     const qs = unit.lessons.flatMap((l) => window.QuestionDB.shuffleArray(
       window.QuestionDB.getQuestionsByLesson(l.lessonKey, { grade: this.selectedGrade, term: this.selectedTerm, subject: this.selectedSubject })).slice(0, 2));
     this.activeLessonKey = key;
@@ -422,6 +451,13 @@ class EduHeroesApp {
     const { total, firstTry } = this.round;
     if (window.EduLog) window.EduLog.sessionEnded({ total, firstTry });
     if (window.soundSynth) window.soundSynth.playFanfare();
+    if (this.station) {
+      const id = this.station; const hit = window.Hunt.played(id); const g1 = this.selectedGrade === 'G1'; const n = (x) => x.toLocaleString(g1 ? 'ar-EG' : 'en-US');
+      this.showCard(hit ? '🧩' : '🏆', hit ? 'خدت قطعة من خريطة الكنز!' : 'خلّصت اللعبة يا بطل!', `جاوبت من أول محاولة على ${n(firstTry)} من ${n(total)}`,
+        [{ label: hit ? 'رجّع القطعة للجزيرة' : 'الجزيرة', run: () => { location.href = 'map.html'; } }, { label: 'العب تاني', run: () => this.startStation(id) }]);
+      return;
+    }
+    if (this.activeLessonKey && window.Hunt) window.Hunt.played('lessons');
     const again = { label: '🔁 العب مرة أخرى', run: () => {
       if (!this.activeLessonKey) { this.loadActiveSubjectQuestions(); return; }
       if (this.activeLessonKey.startsWith('BOSS|')) { this.startUnitChallenge(this.unitChallenge, this.activeLessonKey); return; }
@@ -503,7 +539,7 @@ class EduHeroesApp {
 
     // Render picker pills and load into GameRouter
     if (window.GameRouter) {
-      window.GameRouter.loadQuestion(q);
+      window.GameRouter.loadQuestion(q, this.station || null);
       window.GameRouter.updatePillsUI();
     }
   }

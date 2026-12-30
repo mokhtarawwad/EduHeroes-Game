@@ -73,7 +73,7 @@
   }
   function spark(o) { for (let i = 0; i < (still ? 0 : 12); i++) { const a = i / 12 * Math.PI * 2; const p = mk('path', { d: 'M0-16l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z', class: 'spark', transform: `translate(${o.x} ${o.y})`, style: `--dx:${Math.cos(a) * 190}px;--dy:${Math.sin(a) * 190}px` }, stage); const inner = mk('g', {}, stage); inner.setAttribute('transform', `translate(${o.x} ${o.y})`); p.removeAttribute('transform'); inner.appendChild(p); setTimeout(() => inner.remove(), 900); } }
   function finish() {
-    target = null; playing = false; cheerTo = performance.now() + 5000; S.big(); hud(); say(DONE); const more = SCENES.findIndex((s, i) => i !== st.scene && got(`${st.mode}|${s.id}`).length < s.things.length);
+    target = null; playing = false; if (window.Hunt) window.Hunt.played('find'); cheerTo = performance.now() + 5000; S.big(); hud(); say(DONE); const more = SCENES.findIndex((s, i) => i !== st.scene && got(`${st.mode}|${s.id}`).length < s.things.length);
     panel(`<h1>لقيت كل الحاجات!</h1><p>${SCENES[st.scene].name}: ${ar(SCENES[st.scene].things.length)} حاجات في الألبوم.</p>${more >= 0 ? `<button type="button" class="go" data-scene="${more}">يلا على «${SCENES[more].name}»</button>` : '<p>خلّصت كل الصور في اللعبة دي. جرّب نوع تاني!</p>'}<div class="row"><button type="button" data-again>العب الصورة دي تاني</button><button type="button" data-home>كل الصور</button></div>`);
   }
   const panel = (h) => { $('#panel').innerHTML = `<div class="card">${h}</div>`; $('#panel').hidden = false; const b = $('#panel .go') || $('#panel button'); if (b) b.focus(); };
@@ -81,7 +81,7 @@
   function home() {
     V.stop(); turn++; talking = false; playing = false; busy = false; target = null; hud();
     panel(`<h1>اسمع ودوّر</h1><div class="modes" role="group" aria-label="نوع اللعبة">${Object.entries(MODES).map(([m, x]) => `<button type="button" data-mode="${m}" aria-pressed="${m === st.mode}">${x.name}</button>`).join('')}</div><p>${MODES[st.mode].tip}</p>
-      <div class="scenes">${SCENES.map((s, i) => { const n = got(`${st.mode}|${s.id}`).length; return `<button type="button" class="scene-b s-${s.id}" data-scene="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${s.things[1].svg}</svg><b>${s.name}</b><small>${n === s.things.length ? 'كاملة ⭐' : `${ar(n)} من ${ar(s.things.length)}`}</small></button>`; }).join('')}</div><div class="row"><a href="keepers.html">حُرّاس النيل</a></div>`);
+      <div class="scenes">${SCENES.map((s, i) => { const n = got(`${st.mode}|${s.id}`).length; return `<button type="button" class="scene-b s-${s.id}" data-scene="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${s.things[1].svg}</svg><b>${s.name}</b><small>${n === s.things.length ? 'كاملة ⭐' : `${ar(n)} من ${ar(s.things.length)}`}</small></button>`; }).join('')}</div><div class="row"><a href="map.html">جزيرة الكنز</a></div>`);
   }
   $('#panel').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.wake(); const d = b.dataset; if (d.mode) { st.mode = d.mode; save(); home(); say(MODES[st.mode].tip); } else if (d.scene !== undefined) { const i = Number(d.scene); if (got(`${st.mode}|${SCENES[i].id}`).length >= SCENES[i].things.length) st.found[`${st.mode}|${SCENES[i].id}`] = []; start(i); } else if (d.again !== undefined) { st.found[k()] = []; start(st.scene); } else home(); };
   stage.addEventListener('click', (e) => { const g = e.target.closest('.thing'); if (g) touch(things.find((o) => o.g === g)); });

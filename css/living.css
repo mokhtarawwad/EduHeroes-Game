@@ -72,3 +72,10 @@
 .alive .seesaw-fulcrum { border-bottom-color: #c98b45 !important; filter: drop-shadow(0 6px 5px rgba(40, 20, 5, .45)); } .alive .seesaw-fulcrum-base { background: linear-gradient(#f0cf94, #94602a) !important; height: 16px !important; box-shadow: 0 5px 8px rgba(40, 20, 5, .4); }
 .alive .placed-loads-stack > * { background: linear-gradient(100deg, #f7d27a, #c98412 55%, #8a5208) !important; border: 2px solid #6b3f05 !important; border-radius: 14px 14px 8px 8px !important; color: #2b1606 !important; box-shadow: 0 5px 8px rgba(40, 20, 5, .45), inset 0 3px 0 rgba(255, 255, 255, .6) !important; }
 .alive .cl-msg { background: #fff9e8 !important; }
+
+/* Opened from the island: one way back, and every quick game one tap away. */
+.btn-hub { display: inline-flex; align-items: center; text-decoration: none; background: #1fa3c4 !important; border-color: #0d4a6b !important; color: #06202e !important; box-shadow: 0 5px 0 #0d4a6b !important; }
+body.station :is(#btnMap, #btnAutoVariety, #hudParents, #btnNextQuestion, #hudXP, .brand-section, .stage-meta-strip) { display: none !important; }
+body.station .studio-nav { gap: 10px; } body.station .btn-game-pill { min-width: 56px; padding: 4px 8px !important; justify-content: center; font-size: 17px; } body.station .btn-game-pill span:first-child { font-size: 26px; }
+body.station .btn-game-pill:not(.current) span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) { body.station #gamePickerPills { display: none !important; } }

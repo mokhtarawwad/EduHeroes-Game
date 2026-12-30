@@ -1,0 +1,32 @@
+/**
+ * The treasure hunt that ties all games together. Shared by every page: a game calls Hunt.played(id) when a round is finished.
+ * A hunt is a few riddles; each riddle names one game, and playing it gives a piece of the map. Nothing is ever lost and nothing is random luck.
+ */
+(function () {
+  const KEY = 'eduheroes_hunt'; const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const QUICK = ['runner', 'maze', 'mirrors', 'sling', 'khan_duo', 'matching', 'memory', 'balloon', 'seesaw', 'word_builder', 'puzzle_city', 'concept_links'];
+  const FIRST = { G1: ['balloon', 'runner', 'memory'], G4: ['maze', 'mirrors', 'sling', 'runner'] };
+  const load = () => ({ n: 0, step: 0, path: [], plays: {}, seen: [], got: 0, at: '', news: '', ...read(KEY) });
+  const save = (h) => { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode: play on */ } return h; };
+  const mix = (n, id) => { let h = n * 7919 + 17; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
+  const Hunt = window.Hunt = {
+    load, save,
+    /** The active player's class, or the class chosen on the map. */
+    grade() { const p = read('eduheroes_players'); const me = (p.list || []).find((x) => x.id === p.active); if (me && me.book) return me.book.startsWith('G1') ? 'G1' : 'G4'; const g = load().grade || localStorage.getItem('eduheroes_grade'); return g === 'G1' || g === 'G4' ? g : null; },
+    /** Chooses the games of this hunt once: the least played come first, and every second hunt ends in one of the big worlds. */
+    begin() {
+      const h = load(); const g = this.grade(); if (!g || (h.path.length && h.pathGrade === g)) return h;
+      if (!h.n) h.path = FIRST[g].slice(); else {
+        const by = (a, b) => (h.plays[a] || 0) - (h.plays[b] || 0) || mix(h.n, a) - mix(h.n, b); const worlds = (g === 'G1' ? ['find', 'keepers'] : ['find', 'keepers', 'forest']).sort(by); const big = h.n % 2 === 1; const k = g === 'G1' ? 3 : 4;
+        h.path = QUICK.slice().sort(by).slice(0, big ? k - 1 : k); if (big) h.path.push(worlds[0]);
+      }
+      h.pathGrade = g; h.step = 0; h.news = ''; return save(h);
+    },
+    target() { const h = load(); return h.path[h.step] || null; },
+    /** A round was finished. Returns true when it was the game of the riddle. */
+    played(id) { const h = load(); h.plays[id] = (h.plays[id] || 0) + 1; h.at = id; const hit = h.path.length > h.step && h.path[h.step] === id; if (hit) { h.step++; h.news = id; } save(h); return hit; },
+    saw(ids) { const h = load(); h.seen = h.seen.filter((x) => !ids.includes(x)).concat(ids).slice(-150); save(h); },
+    /** The treasure was dug up: the next hunt starts. */
+    dug(max) { const h = load(); h.got = Math.min(max, h.got + 1); h.n++; h.step = 0; h.path = []; h.news = ''; save(h); return h; }
+  };
+})();
