@@ -85,6 +85,7 @@ def into_game(old, new):
     print(f"{n} files changed in the game" + (f"; {len(gone)} newer files were left in place, unused" if gone else ""))
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
     if a[:1] == ["--list"]: print(git("log", "--tags", "--no-walk", "--format=%D  %cs  %s"))
     elif a[:1] == ["--restore"] and len(a) == 2:
