@@ -1,7 +1,7 @@
 /** Nile Keepers: screens, questions, powers and progress for one whole book. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc;
-  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const MOD = url.get('m') || (P.active || {}).book || 'G4_MA_T1';
+  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const MOD = url.get('m') || (P.active || {}).book || (window.Hunt && window.Hunt.grade() === 'G1' ? 'G1_MA_T1' : 'G4_MA_T1');
   const book = window.LESSON_PACK[MOD]; const map = window.AdventureMap; const A = window.KeepersSound; const POWERS = window.KeepersWorld.POWERS;
   const young = MOD.startsWith('G1'); document.body.classList.toggle('young', young); const icon = (k) => window.KeepersArt.icon(k);
   const DRY = ['#f6d78f', '#f3c987', '#f7d3a0', '#ecd9a2', '#e6dcb0', '#ecdfa6', '#f8dc97', '#dcdccb', '#e2dfb6', '#dfe6d2'];
@@ -126,7 +126,7 @@
         <div class="stone-q" id="stoneQ" role="status" aria-live="polite" ${w.stones ? '' : 'hidden'}></div>
         <div class="h-btns"><button type="button" class="k-round" data-act="mute" aria-label="الصوت">${localStorage.getItem('eduheroes_muted') === 'true' ? '🔇' : '🔊'}</button><button type="button" class="k-round" data-act="pause" aria-label="وقفة">⏸</button></div></div>
       <div class="tools" aria-label="أدواتك">${tools.map((k) => `<span class="${w.big[k] ? 'big' : ''}">${icon(POWERS[k].icon)}<u>${w.big[k] ? '★' : '●'.repeat(w.powers[k])}</u></span>`).join('')}</div>`, 'hud');
-    paintGoals(); if (!w.moved && w.lesson === stops[0]) ui.insertAdjacentHTML('beforeend', '<div class="hand" aria-hidden="true"><i></i><b>👆</b></div>');
+    paintGoals(); if (!w.moved && w.lesson === stops[0]) ui.insertAdjacentHTML('beforeend', '<div class="drag-hand" aria-hidden="true"><i></i><b>👆</b></div>');
     if (w.stones) stoneBar(w.stoneQ); else tipBar(w.tipText);
     ui.onclick = (e) => { if (e.target.closest('[data-say]')) return speak(...(world.stoneQ.speech || [world.stoneQ.prompt])); const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'mute') { localStorage.setItem('eduheroes_muted', A.muted() ? 'false' : 'true'); hud(w); } else pause(w); };
   }
@@ -151,7 +151,7 @@
     if (world) world.destroy();
     world = new window.KeepersWorld(cv, { place: place(s.ui), mission: type, young, hard: back ? back.snap.hard : at / Math.max(1, stops.length - 1) + (map.data.done[keyOf(s)] === 3 ? 0.2 : 0), nextQuestion, onTip: tipBar, cards: window.KeepersCards.list.filter((k) => { const t = window.KeepersCards.info(k, MOD)[0]; const n = stops.findIndex((x) => x.l && x.l.title === t); return n >= 0 && n <= at; }),
       onLevel: (w) => ask('نجومك اكتملت! جاوب وخذ قوة').then((ok) => { w.rain(ok ? 6 : 3); choosePower(w); }),
-      onMove: () => { const e = $('.hand'); if (e) e.remove(); },
+      onMove: () => { const e = $('.drag-hand'); if (e) e.remove(); },
       onChest: (w) => {
         // The first stage keeps one simple gift; later chests hold the friends' board.
         if (s === stops[0] || !MATH) { if (!MATH) w.addFriends(window.KeepersBoard.team(1 + at % 3)); return choosePower(w, true); }

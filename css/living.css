@@ -79,3 +79,14 @@ body.station :is(#btnMap, #btnAutoVariety, #hudParents, #btnNextQuestion, #hudXP
 body.station .studio-nav { gap: 10px; } body.station .btn-game-pill { min-width: 56px; padding: 4px 8px !important; justify-content: center; font-size: 17px; } body.station .btn-game-pill span:first-child { font-size: 26px; }
 body.station .btn-game-pill:not(.current) span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) { body.station #gamePickerPills { display: none !important; } }
+
+/* ---------- after the play test of 2026-12-31 ---------- */
+.alive .khan-choice-card.is-wrong { background: linear-gradient(#fff6dc, #ffd98a) !important; border-color: #b45309 !important; box-shadow: 0 6px 0 #8a3f06 !important; }
+.alive :is(#btnQuestAudio, #btnSeesawAudio, .anthropic-card button, .khan-duo-topbar button, .khan-duo-footer button, #btnResetWord), .hud-action-btn, [data-card-count] { min-height: 56px !important; min-width: 56px; font-size: 17px !important; }
+[data-card-count] { padding: 4px 14px !important; } #duoFeedbackDrawer button { min-height: 60px; }
+body.station .btn-game-pill { min-height: 56px; }
+.word-pic { font-size: 84px; line-height: 1.1; }
+.island-link { display: inline-flex; align-items: center; min-height: 56px; padding: 6px 20px; margin-bottom: 10px; border-radius: 16px; background: #fff9e8; border: 3px solid #a8672b; color: #4a2504; font-weight: 800; font-size: 18px; }
+/* The help button always stays on screen, however tall the picture or the hint is. */
+.quest-stage { min-height: 220px; } .quest-root { overflow-y: auto; } .quest-bar { flex-shrink: 0; position: sticky; bottom: 0; z-index: 3; flex-wrap: nowrap; } .quest-tip { flex: 1 1 auto; min-width: 0; max-height: 88px; overflow-y: auto; } .quest-help { flex-shrink: 0; white-space: nowrap; }
+.quest-root .edu-visual { max-height: 84px; }

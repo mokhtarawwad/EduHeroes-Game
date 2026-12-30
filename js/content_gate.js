@@ -186,6 +186,7 @@
     [/^G4_AR_T2_L01_Q02$/, 'duplicate'],
     [/^G4_MA_T2_U11_L01_Q03$/, 'two_correct_answers'],
     [/^G4_MA_T2_U12_L07_Q03$/, 'two_correct_answers'], // an equilateral triangle is also isosceles
+    [/^ADV_P4_(062|063|067|068|142|143|146|147|148|18[1-5]|22[1-5])_G1_/, 'above_grade_level'],
     [/^ADV_P4_061_/, 'missing_figure'],
     [/^ADV_P4_(109|110|111|156|157)_/, 'duplicate'],
     [/^ADV_P4_(13[3-9]|140)_/, 'repeated_drill'],

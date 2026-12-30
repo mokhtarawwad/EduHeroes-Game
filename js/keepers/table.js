@@ -82,7 +82,7 @@
       for (let i = 0; i < v.vals.length; i++) { sum += v.vals[i]; box.innerHTML = `<span class="chips pop">${sum}</span>`; this.A.card(4 + i * 2); await wait(260); }
       box.innerHTML = `<span class="chips">${v.sum}</span><span class="times pop">× ${v.x}</span>`; this.A.card(14); await wait(420);
       const bonus = guess && v.x > 1 ? v.sum : 0; // the right sum is worth one more multiplier
-      box.innerHTML = `<span class="total pop">${n(v.total)}</span>${bonus ? '<span class="bonus pop">+${v.sum} للحساب الصحيح</span>' : ''}`; this.A.right(); await wait(800);
+      box.innerHTML = `<span class="total pop">${n(v.total)}</span>${bonus ? `<span class="bonus pop">+${n(bonus)} للحساب الصحيح</span>` : ''}`; this.A.right(); await wait(800);
       this.score += v.total + bonus; this.refill(); this.busy = false;
       if (this.score >= this.targets[this.round]) return this.won();
       if (!this.hands) { this.hands = 2; this.swaps += 1; this.targets[this.round] = Math.max(this.score + 20, Math.round(this.targets[this.round] * 0.8 / 10) * 10); return this.render('العاصفة تعبت فصغر الهدف، ومعك محاولتان!'); }

@@ -411,7 +411,7 @@
         const isEn = (this.question.subject === 'english');
         this.onPlayAudio(isEn ? 'Try again!' : 'حاول مرة أخرى!');
         const feedback = this.container.querySelector('#matchFeedback');
-        if (feedback) feedback.innerText = isEn ? 'Try again, Hero!' : 'حاول مرة أخرى يا بطل!';
+        if (feedback) feedback.innerText = this.notPair(firstCard, card, isEn);
         setTimeout(() => {
           card.classList.remove('animate-shake', 'ring-4', 'ring-rose-500');
         }, 600);
@@ -481,12 +481,20 @@
       }
     }
 
+    /** Says which two cards do not belong together; after two misses the partner shines for a moment. */
+    notPair(a, b, en) {
+      const text = (c) => ((c && c.getAttribute('data-text')) || '').trim(); if (!a) return en ? 'Try again!' : 'جرّب تاني.';
+      const id = a.getAttribute('data-id'); this.missed = this.missed || {}; this.missed[id] = (this.missed[id] || 0) + 1;
+      if (this.missed[id] >= 2) { const mate = [...this.container.querySelectorAll('.btn-chalk-card')].find((c) => c !== a && c.getAttribute('data-pair') === a.getAttribute('data-pair') && c.getAttribute('data-side') !== a.getAttribute('data-side')); if (mate) { mate.classList.add('ring-4', 'ring-amber-500'); setTimeout(() => mate.classList.remove('ring-4', 'ring-amber-500'), 2500); } return en ? `Look at the shining card. It goes with "${text(a)}".` : `بص على الكارت المنوّر: ده اللي مع «${text(a)}».`; }
+      return en ? `"${text(b)}" does not go with "${text(a)}". Look again.` : `«${text(b)}» مش مع «${text(a)}». بص تاني.`;
+    }
+
     handleMismatch(wrongCard, linePath, originX, originY) {
       this.mistakes = (this.mistakes || 0) + 1;
       wrongCard.classList.add('ring-4', 'ring-rose-500', 'animate-shake');
       const isEn = (this.question.subject === 'english');
       const feedback = this.container.querySelector('#matchFeedback');
-      if (feedback) feedback.innerText = isEn ? 'Try again, Hero!' : 'حاول مرة أخرى يا بطل!';
+      if (feedback) feedback.innerText = this.notPair(this.dragStartCard, wrongCard, isEn);
 
       this.onPlayAudio(isEn ? 'Try again!' : 'حاول مرة أخرى!');
 

@@ -23,7 +23,7 @@
         {a: 0, b: 1, why: 'الضوء هو اللي الورقة بتلقطه، من غيره ما تقدرش تشتغل.'},
         {a: 1, b: 2, why: 'الورقة بتستخدم الضوء والماء والهواء عشان تصنع غذاء.'},
         {a: 2, b: 3, why: 'الغذاء هو الطاقة اللي بتخلي النبتة تكبر.'},
-        {a: 2, b: 4, why: 'وإنتا بتصنع الغذاء، الورقة بتطلع أكسجين للهواء.'}
+        {a: 2, b: 4, why: 'وهي بتصنع الغذاء، الورقة بتطلّع أكسجين للهواء.'}
       ]
     },
     {
@@ -116,6 +116,7 @@
     }
 
     startTopic() {
+      clearTimeout(this.litTimer);
       const t = TOPICS[this.topicIdx];
       this.found = [];
       this.sel = null;
@@ -193,12 +194,15 @@
       const a = this.sel, b = i;
       this.clearSel();
       const link = this.topic.links.find(l =>
-        (l.a === a && l.b === b) || (l.a === b && l.b === a));
+        l.a === a && l.b === b);
+      const back = !link && this.topic.links.some(l => l.a === b && l.b === a);
       const already = this.found.includes(link);
       if (link && !already) {
         this.acceptLink(link);
       } else if (already) {
         this.setMsg('الربط ده موجود أصلاً. جرّب ربط جديد.');
+      } else if (back) {
+        this.setMsg('قريب جداً! المكانين صح، بس ابدأ بالسبب، وبعده اللي بيحصل بسببه.');
       } else {
         this.mistakes++;
         this.setMsg('مش الربط الصح. فكّر: مين اللي بيسبب التاني؟ وجرّب تاني.');
@@ -239,11 +243,12 @@
       this.hintsUsed++;
       this.nodeEls[next.a].classList.add('sel');
       this.nodeEls[next.b].classList.add('sel');
-      this.setMsg('التلميح: ابدأ بالعنصر اللي مضوي، واربطه بالنتيجة اللي بعده.');
-      setTimeout(() => {
+      this.setMsg('التلميح: الاتنين المنوّرين مربوطين. مين السبب؟ اضغطه الأول.');
+      clearTimeout(this.litTimer); this.litTimer = setTimeout(() => {
+        if (this.finished) return;
         this.nodeEls[next.a].classList.remove('sel');
         this.nodeEls[next.b].classList.remove('sel');
-      }, 1600);
+      }, 6000);
     }
 
     clearSel() {
@@ -259,7 +264,7 @@
       if (this.finished) return;
       this.finished = true;
       this.setMsg('ممتاز! ربطت كل الأسباب بنتايجها. كده فهمت العلاقات، مش بس الكلمات.');
-      this.onComplete({correct: true, gameId: 'concept_links'});
+      setTimeout(() => this.onComplete({success: true, correct: true, gameId: 'concept_links'}), 1200);
     }
 
     destroy() {

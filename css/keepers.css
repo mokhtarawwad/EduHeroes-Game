@@ -59,7 +59,7 @@ svg { display: block; width: 100%; height: 100%; }
 .tools .big { background: var(--gold); }
 
 /* a finger shows the only move there is, until the hero walks */
-.hand { position: absolute; left: 50%; top: 66%; width: 200px; height: 90px; margin-left: -100px; } .hand i { position: absolute; left: 20px; right: 20px; top: 14px; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .75); } .hand b { position: absolute; left: 0; top: 6px; font-size: 58px; line-height: 1; animation: drag 1.8s ease-in-out infinite; }
+.drag-hand { position: absolute; left: 50%; top: 66%; width: 200px; height: 90px; margin-left: -100px; } .drag-hand i { position: absolute; left: 20px; right: 20px; top: 14px; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .75); } .drag-hand b { position: absolute; left: 0; top: 6px; font-size: 58px; line-height: 1; animation: drag 1.8s ease-in-out infinite; }
 @keyframes drag { 0%, 12% { transform: none; } 60%, 80% { transform: translateX(140px); } 100% { transform: none; } }
 .ask { width: min(760px, 100%); padding: 20px 26px 24px; border-radius: 30px; background: #fff; border: 6px solid var(--river); display: grid; gap: 16px; justify-items: center; animation: rise .3s cubic-bezier(.2, .8, .3, 1.15); }
 .ask header { width: 100%; display: flex; align-items: center; gap: 12px; font-size: 20px; }

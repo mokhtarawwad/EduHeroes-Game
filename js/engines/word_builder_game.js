@@ -77,6 +77,7 @@
         ? (this.isWordMode ? `Build the phrase: "${this.rawTarget}"` : `Spell the word: "${this.rawTarget}"`)
         : (this.isWordMode ? `رتّب الكلمات لتكوين العبارة: "${this.rawTarget}"` : `اسحب ورتّب الحروف لتكوين الكلمة: "${this.rawTarget}"`);
 
+      const own = !!(this.question.picture || this.question.clue); // asked by a picture or a clue, so the word itself stays hidden
       const clueLabel = isEn ? (this.isWordMode ? 'Sentence' : 'Word') : (this.isWordMode ? 'الجملة' : 'الكلمة');
 
       const html = `
@@ -85,10 +86,10 @@
           <!-- Question Header in Anthropic Warm Editorial Card -->
           <div class="anthropic-card w-full max-w-3xl p-4 flex items-center justify-between gap-4 mb-2">
             <div class="flex items-center gap-3">
-              <span class="text-3xl">🧱</span>
+              <span class="${this.question.picture ? 'word-pic' : 'text-3xl'}">${this.question.picture || '🧱'}</span>
               <div>
-                <h3 class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">${window.EduUI.esc(promptTitle)}</h3>
-                <p class="text-sm font-semibold text-sky-800">${clueLabel}: <strong id="wordPeek" class="text-emerald-700 font-extrabold text-xl">${window.EduUI.esc(this.rawTarget)}</strong>
+                <h3 class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">${window.EduUI.esc(own ? (this.question.clue || this.question.prompt) : promptTitle)}</h3>
+                <p class="text-sm font-semibold text-sky-800"${own ? ' hidden' : ''}>${clueLabel}: <strong id="wordPeek" class="text-emerald-700 font-extrabold text-xl">${window.EduUI.esc(this.rawTarget)}</strong>
                 <button type="button" id="btnPeek" class="peek-btn" hidden>👀 ${isEn ? 'Look again' : 'شوف تاني'}</button></p>
               </div>
             </div>
@@ -146,7 +147,7 @@
       // Look, cover, build: the word shows for a moment, then the child builds it from memory and can look again.
       const word = this.container.querySelector('#wordPeek');
       const peek = this.container.querySelector('#btnPeek');
-      if (word && !this.isWordMode) {
+      if (word && !this.isWordMode && !own) {
         const show = () => {
           word.style.visibility = 'visible'; peek.hidden = true;
           clearTimeout(this.peekTimer);
@@ -157,7 +158,7 @@
 
       const btnNormal = this.container.querySelector('#btnWordAudioNormal');
       if (btnNormal) {
-        btnNormal.onclick = () => this.onPlayAudio(this.rawTarget, 1.0);
+        btnNormal.onclick = () => this.onPlayAudio(this.question.clue || this.rawTarget, 1.0);
       }
 
       const btnSlow = this.container.querySelector('#btnWordAudioSlow');

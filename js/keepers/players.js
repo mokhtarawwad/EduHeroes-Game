@@ -51,7 +51,7 @@
         <div class="row"><button class="k-go">يلا نلعب!</button>${back ? '<button type="button" class="k-quiet" data-back>رجوع</button>' : ''}</div></form>`;
       const f = ui.querySelector('form'); ui.querySelector('#pn').focus();
       ui.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.back !== undefined) return back(); for (const k of ['face', 'book']) if (b.dataset[k]) { if (k === 'face') face = b.dataset.face; else bk = b.dataset.book.slice(0, 2) === book.slice(0, 2) ? book : b.dataset.book; ui.querySelectorAll(`[data-${k}]`).forEach((x) => x.setAttribute('aria-pressed', x === b)); } };
-      f.onsubmit = (e) => { e.preventDefault(); const n = cleanName(ui.querySelector('#pn').value); if (!n) { ui.querySelector('#pn').focus(); return; } this.add(n, face, bk); done(bk); };
+      f.onsubmit = (e) => { e.preventDefault(); this.add(ui.querySelector('#pn').value, face, bk); done(bk); };
     },
     screen(ui, book, back, enter) {
       const again = (msg = '') => {

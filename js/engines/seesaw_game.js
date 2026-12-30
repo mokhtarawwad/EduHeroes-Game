@@ -43,6 +43,7 @@
         this.mode = this.fixed ? 'add' : 'equal';
         this.needed = this.leftWeight - this.fixed;
       }
+      this.show = p.show || ''; // a sum to work out instead of a ready number
       this.weights = this.buildWeights(p);
       this.render();
       this.refresh();
@@ -100,8 +101,8 @@
 
     render() {
       const sub = {
-        equal: `ضع أوزاناً مجموعها ${this.leftWeight} في الكفة اليمنى`,
-        add: `في الكفة اليمنى ${this.fixed}. أضف ما ينقصها لتصل إلى ${this.leftWeight}`,
+        equal: this.show ? 'احسب الناحية الشمال، وحط قدها في اليمين' : `ضع أوزاناً مجموعها ${this.leftWeight} في الكفة اليمنى`,
+        add: this.show ? `في الكفة اليمنى ${this.fixed}. كمّل لحد ما تتساوى مع الشمال` : `في الكفة اليمنى ${this.fixed}. أضف ما ينقصها لتصل إلى ${this.leftWeight}`,
         torque: `العزم = الكتلة × المسافة. ضع الكتلة المناسبة عند ${this.rightPeg} م`
       }[this.mode];
       let pegs = '';
@@ -119,7 +120,7 @@
           ${window.EduUI.header(this.question, '⚖️', this.question.prompt, sub, 'btnSeesawAudio')}
           <div class="seesaw-stage-area relative w-full max-w-4xl flex-1 flex flex-col items-center justify-between p-3 rounded-2xl" style="background:linear-gradient(#f0f9ff,#ffffff 50%,#fffbeb);border:2px solid #cbd5e1;min-height:270px;">
             <div class="w-full flex items-center justify-between px-4 py-1.5 text-sm font-bold" dir="ltr" style="color:#0f172a;">
-              <span dir="rtl">اليسرى: <strong id="hudLeftTorque">${this.left()}</strong> ${this.unit()}</span>
+              <span dir="rtl">اليسرى: <strong id="hudLeftTorque" dir="ltr">${this.show || this.left()}</strong> ${this.unit()}</span>
               <span dir="rtl">اليمنى: <strong id="hudRightTorque"></strong> ${this.unit()}</span>
             </div>
             <div class="relative w-full max-w-3xl flex items-center justify-center" style="height:200px;">
@@ -173,7 +174,7 @@
 
     block(weight, color, id) {
       const tag = id ? 'button type="button"' : 'div';
-      return `<${tag} class="placed-weight-block" ${id ? `data-load="${id}" title="المس للإزالة"` : ''} style="width:46px;height:30px;background:${color};color:#fff;border:2px solid #0f172a33;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;">${weight}</${id ? 'button' : 'div'}>`;
+      return `<${tag} class="placed-weight-block" ${id ? `data-load="${id}" title="المس للإزالة"` : ''} dir="ltr" style="min-width:46px;padding:0 8px;white-space:nowrap;height:30px;background:${color};color:#fff;border:2px solid #0f172a33;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;">${weight}</${id ? 'button' : 'div'}>`;
     }
 
     feedback(text, kind) {
@@ -187,7 +188,7 @@
     refresh() {
       const l = this.left();
       const r = this.right();
-      this.container.querySelector('#leftStack').innerHTML = this.block(this.leftWeight, '#92400e');
+      this.container.querySelector('#leftStack').innerHTML = this.block(this.show || this.leftWeight, '#92400e');
       const stack = this.container.querySelector('#rightStack');
       stack.innerHTML = (this.fixed ? this.block(this.fixed, '#475569') : '') +
         this.placed.map((x) => this.block(x.weight, '#0369a1', x.id)).join('');

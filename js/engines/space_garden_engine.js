@@ -38,7 +38,7 @@
       const data = event.data || {};
       if (data.type !== 'space-garden-complete' || this.finished) return;
       this.finished = true;
-      this.onComplete({ correct: true, stars: Number(data.stars) || 0, gameId: 'space_garden' });
+      this.onComplete({ success: true, correct: true, stars: Number(data.stars) || 0, gameId: 'space_garden' });
     }
 
     destroy() {

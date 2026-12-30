@@ -66,7 +66,9 @@
       if (!this.autoVariety && compatible.includes(this.currentGameId)) return this.currentGameId;
       // A round opens with the race.
       if (!this.currentGameId && compatible.includes('runner')) return 'runner';
-      const fresh = compatible.filter((g) => g !== this.currentGameId);
+      // The two long journeys are the same every time, so a round meets each of them once at most.
+      const long = ['space_garden', 'concept_links']; const rest = compatible.filter((g) => !long.includes(g) || !(this.met = this.met || new Set()).has(g));
+      const fresh = (rest.length ? rest : compatible).filter((g) => g !== this.currentGameId);
       const pool = fresh.length ? fresh : compatible;
       return pool[Math.floor(Math.random() * pool.length)] || null;
     }
@@ -123,7 +125,7 @@
         return;
       }
 
-      this.currentGameId = gameId;
+      this.currentGameId = gameId; (this.met = this.met || new Set()).add(gameId);
 
       this.startedAt = Date.now();
       let finished = false;
@@ -151,6 +153,7 @@
       try {
         this.currentEngine.init();
         if (window.Living) window.Living.show(gameId);
+        if (window.Young) window.Young.read(q.prompt, q.grade);
       } catch (err) {
         console.error(`[GameRouter] Error initializing engine '${gameId}':`, err);
       }

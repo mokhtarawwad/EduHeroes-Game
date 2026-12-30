@@ -34,7 +34,7 @@
 
       // Root default: 6 cards (3 pairs)
       const savedCount = parseInt(localStorage.getItem('eduheroes_memory_cards'), 10);
-      this.targetCardCount = [6, 8, 10, 12, 14, 20].includes(savedCount) ? savedCount : 6;
+      this.targetCardCount = [6, 8, 10, 12, 14, 20].includes(savedCount) ? savedCount : (this.question.grade === 'G4' ? 10 : 6);
     }
 
     shuffle(arr) {

@@ -17,7 +17,7 @@ REPO = "mokhtarawwad/EduHeroes-Game"
 AUTHOR = ["-c", "user.name=mokhtarawwad", "-c", "user.email=1587023+mokhtarawwad@users.noreply.github.com"]
 GAME = Path("06_Application/frontend")
 COPY = {GAME: Path("."), Path("tools/public"): Path("."), Path("tools/build_find_voice.py"): Path("tools/build_find_voice.py"),
-        Path("tools/build_hub_voice.py"): Path("tools/build_hub_voice.py"), Path("tools/publish.py"): Path("tools/publish.py"), Path("tools/build_planets.py"): Path("tools/build_planets.py"),
+        Path("tools/build_hub_voice.py"): Path("tools/build_hub_voice.py"), Path("tools/build_young_voice.py"): Path("tools/build_young_voice.py"), Path("tools/build_game_voice.py"): Path("tools/build_game_voice.py"), Path("tools/publish.py"): Path("tools/publish.py"), Path("tools/build_planets.py"): Path("tools/build_planets.py"),
         Path(".claude/skills/papermorph"): Path(".claude/skills/papermorph")}
 SKIP = re.compile(r"(^|/)(qa_[^/]*|__pycache__|node_modules|\.git)(/|$)|planets/p\d+\.png$|^assets/studio/|\.(pdf|sqlite|log|bak|zip|env)$", re.I)
 WORDS = ROOT / "tools" / "private_words.txt"   # one word a line; this list is never uploaded

@@ -4,21 +4,23 @@
  */
 (function () {
   const KEY = 'eduheroes_hunt'; const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-  const QUICK = ['runner', 'maze', 'mirrors', 'sling', 'khan_duo', 'matching', 'memory', 'balloon', 'seesaw', 'word_builder', 'puzzle_city', 'concept_links'];
+  const QUICK = ['runner', 'maze', 'mirrors', 'sling', 'khan_duo', 'matching', 'memory', 'balloon', 'seesaw', 'word_builder', 'puzzle_city', 'concept_links']; const OLDER = ['concept_links', 'space_garden', 'forest'];
   const FIRST = { G1: ['balloon', 'runner', 'memory'], G4: ['maze', 'mirrors', 'sling', 'runner'] };
+  const OF = ['n', 'step', 'path', 'news', 'plays', 'seen', 'pathGrade'];
   const load = () => ({ n: 0, step: 0, path: [], plays: {}, seen: [], got: 0, at: '', news: '', ...read(KEY) });
   const save = (h) => { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode: play on */ } return h; };
   const mix = (n, id) => { let h = n * 7919 + 17; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
   const Hunt = window.Hunt = {
-    load, save,
+    load, save, OLDER,
     /** The active player's class, or the class chosen on the map. */
     grade() { const p = read('eduheroes_players'); const me = (p.list || []).find((x) => x.id === p.active); if (me && me.book) return me.book.startsWith('G1') ? 'G1' : 'G4'; const g = load().grade || localStorage.getItem('eduheroes_grade'); return g === 'G1' || g === 'G4' ? g : null; },
     /** Chooses the games of this hunt once: the least played come first, and every second hunt ends in one of the big worlds. */
     begin() {
-      const h = load(); const g = this.grade(); if (!g || (h.path.length && h.pathGrade === g)) return h;
+      let h = load(); const g = this.grade(); if (!g || (h.path.length && h.pathGrade === g)) return h;
+      if (h.pathGrade && h.pathGrade !== g) { const mine = {}; OF.forEach((k) => { mine[k] = h[k]; }); const by = { ...h.by, [h.pathGrade]: mine }; h = { ...h, n: 0, step: 0, path: [], news: '', plays: {}, seen: [], ...by[g], by }; if (h.path.length) return save(h); }
       if (!h.n) h.path = FIRST[g].slice(); else {
         const by = (a, b) => (h.plays[a] || 0) - (h.plays[b] || 0) || mix(h.n, a) - mix(h.n, b); const worlds = (g === 'G1' ? ['find', 'keepers'] : ['find', 'keepers', 'forest']).sort(by); const big = h.n % 2 === 1; const k = g === 'G1' ? 3 : 4;
-        h.path = QUICK.slice().sort(by).slice(0, big ? k - 1 : k); if (big) h.path.push(worlds[0]);
+        h.path = QUICK.filter((x) => g !== 'G1' || !OLDER.includes(x)).sort(by).slice(0, big ? k - 1 : k); if (big) h.path.push(worlds[0]);
       }
       h.pathGrade = g; h.step = 0; h.news = ''; return save(h);
     },

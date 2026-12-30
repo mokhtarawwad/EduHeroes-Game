@@ -581,7 +581,7 @@
       this.doneAt = this.time;
       this.vy = 10; this.y = 0.01;
       this.flash(this.multi ? this.question.targetAnswer : (this.en ? 'Well done!' : 'أحسنت!'), 2200);
-      window.Living.levelUp('runner');
+      if (!this.mistakes) window.Living.levelUp('runner', this.question.grade === 'G1' ? 0.34 : 1);
       this.doneTimer = setTimeout(() => this.onComplete({ success: true, xp: 50 }), 1500);
     }
 

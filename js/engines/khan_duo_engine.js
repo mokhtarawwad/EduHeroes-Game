@@ -165,13 +165,11 @@
           <!-- Top Khan-Duo HUD Strip -->
           <div class="khan-duo-topbar flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200">
             
-            <div class="duo-streak-badge flex items-center gap-1 px-3 py-1 bg-amber-50 border border-amber-200 rounded-full text-amber-900 font-bold">
-              <span>🔥</span> <span>${this.isEnglishMode ? `${this.streakConsecutiveCorrect} in a row` : `${this.streakConsecutiveCorrect} ورا بعض`}</span>
-            </div>
+            <span class="game-level">${this.isEnglishMode ? "Level" : "المستوى"} ${this.currentLevel}</span>
 
             <!-- Right: Khan Scratchpad & Audio Tools -->
             <div class="flex items-center gap-2">
-              <button id="btnToggleScratchpad" class="btn-khan-tool px-3 py-1 bg-white hover:bg-sky-50 border border-sky-300 rounded-xl text-sky-800 text-xs font-bold shadow-sm flex items-center gap-1 transition-all"
+              <button id="btnToggleScratchpad" ${this.question.grade === 'G1' ? 'style="display:none"' : ''} class="btn-khan-tool px-3 py-1 bg-white hover:bg-sky-50 border border-sky-300 rounded-xl text-sky-800 text-xs font-bold shadow-sm flex items-center gap-1 transition-all"
                 onclick="window.activeEngine.toggleScratchpad()">
                 <span>✏️</span>
                 <span>${this.isEnglishMode ? 'Whiteboard' : 'سبورة الشرح'}</span>

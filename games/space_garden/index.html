@@ -617,7 +617,7 @@
       renderKeys();
       if (answers.every(function(x){ return x !== null; })) {
         var allOk = answers.every(function(x, j){ return x === keys[j].a; });
-        if (allOk) { setMsg('mK', 'البوابة اتفتحت! كل العبارات صح.'); document.getElementById('bK').disabled = false; addStar(3); }
+        if (allOk) { setMsg('mK', 'البوابة اتفتحت! كل إجاباتك صح.'); document.getElementById('bK').disabled = false; addStar(3); }
         else { setMsg('mK', 'فيه عبارة غلط. راجع اختيارك واختار من جديد.'); answers = [null, null, null]; renderKeys(); }
       } else setMsg('mK', 'كمّل باقي العبارات.');
     }

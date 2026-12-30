@@ -245,7 +245,7 @@
         if (r < 30) { s.got = true; this.xp += s.n; this.A.star(); this.gotStar(s); }
       }
       this.stars = this.stars.filter((s) => !s.got);
-      if (this.xp >= this.need && !this.finale && !this.paused) {
+      if (this.xp >= this.need && !this.finale && !this.paused && !this.stones) { // one question at a time: the stones first
         this.xp -= this.need; this.level++; this.need = Math.round(8 + this.level * 4.5 + this.level * this.level * 0.7);
         this.log.rewards.push(this.t); this.waves.push({ x: h.x, y: h.y, r: 20, to: 230, v: 520, hit: new Set(), dmg: 0.5, c: '#fde047' });
         this.A.power(); this.paused = true; this.pad = null; this.o.onLevel(this);
