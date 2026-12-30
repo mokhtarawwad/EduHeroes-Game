@@ -3,7 +3,7 @@
  * Everything stays in this browser. A friend on another computer joins by a short code that holds only a nickname, a face, a level and stars.
  */
 (function () {
-  const KEY = 'eduheroes_players'; const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_stars', 'eduheroes_xp'];
+  const KEY = 'eduheroes_players'; const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_stars', 'eduheroes_xp'];
   const FACES = ['🦁', '🐱', '🦋', '🐬', '🦊', '🐢', '🐪', '🌻', '🦉', '🐰', '🚀', '⭐']; const esc = (s) => window.EduUI.esc(s);
   const read = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) || or; } catch (e) { return or; } };
   const db = () => { const d = read(KEY, {}); return { active: d.active || null, list: d.list || [], friends: d.friends || [] }; };
