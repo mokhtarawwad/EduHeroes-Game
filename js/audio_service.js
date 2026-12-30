@@ -130,6 +130,8 @@ class AudioService {
   }
 
   async checkServerHealth() {
+    // The voice server is only looked for at home, never from a public website.
+    if (!/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])|\.local$/.test(window.location.hostname || '')) { this.updateServerBadge(false); return; }
     try {
       const res = await fetch(`${this.serverUrl}/`, { method: 'GET', signal: AbortSignal.timeout(1500) });
       if (res.ok) {

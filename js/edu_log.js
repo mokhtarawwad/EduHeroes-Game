@@ -17,7 +17,8 @@
       this.maxLocalStorageEntries = 50;
       this.endpoint = '/api/logs';
       // Opened from a file there is no server: events stay in the local ring buffer.
-      this.canSend = /^https?:$/.test(window.location.protocol);
+      // On a public website (GitHub Pages) nothing about the child's play leaves the device either.
+      this.canSend = /^https?:$/.test(window.location.protocol) && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])|\.local$/.test(window.location.hostname || '');
       this.sessionId = 'sess_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now();
       
       // Check for ?debug=1 in query string

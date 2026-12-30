@@ -4,7 +4,11 @@
 
 An Arabic learning game for grades 1 and 4 that runs in the browser with no internet, no account and no ads. Progress stays on the device.
 
-## شغّلها
+## العب أونلاين
+
+**https://mokhtarawwad.github.io/EduHeroes-Game/**
+
+## شغّلها على جهازك من غير إنترنت
 
 نزّل المشروع (Code ثم Download ZIP)، وفي الفولدر اكتب:
 
