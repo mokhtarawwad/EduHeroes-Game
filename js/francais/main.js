@@ -61,7 +61,7 @@
   const lessonPlay = (l, k, back) => { lesson(l.id, back); const b = app.querySelector(`[data-a="${k}"]`); if (b) b.click(); };
   function walk(l, back) {
     const rv = l.rv.filter((k) => items[k] && st.done[items[k].l]).slice(0, 2).map((k) => items[k]); const list = l.i.slice(0, 10); if (rv[0]) list.splice(3, 0, rv[0]); if (rv[1]) list.splice(7, 0, rv[1]); const last = [];
-    G.journey(app, list, (r) => { const q = r.right / r.total; const s = q >= .9 ? 3 : q >= .7 ? 2 : 1; const old = st.done[l.id] || { s: 0 }; const six = last.slice(-6); st.done[l.id] = { s: Math.max(old.s, s), m: old.m || six.filter(Boolean).length >= 5, at: Date.now() }; save();
+    G.journey(app, list, (r) => { const q = r.right / r.total; const s = q >= .9 ? 3 : q >= .7 ? 2 : 1; const old = st.done[l.id] || { s: 0 }; const six = last.slice(-6); st.done[l.id] = { s: Math.max(old.s, s), m: old.m || six.filter(Boolean).length >= 5, at: Date.now() }; save(); if (window.Hunt) window.Hunt.played('francais');
       const u = l.u; const i = u.l.indexOf(l); const nx = u.l[i + 1]; end('yay', s === 3 ? 'تلات نجوم!' : 'وصلت!', `${stars(s)}<p>${s === 3 ? `هدف الدرس اتحقق: ${mixed(l.k)}` : 'اللعب تاني بيزوّد النجوم، والكروت بتساعدك.'}</p>`, [nx ? ['الدرس الجاي', () => lesson(nx.id, back)] : ['كمّل المغامرة', u.l.length > 1 ? () => node(u.id) : map], ['ذاكر الكروت', () => cards(l, () => lesson(l.id, back))], ['مرة كمان', () => { shell(l.t, back); app.className = 'play'; walk(l, back); }]]); }, (it, first) => { last.push(first); track(it, first); });
   }
 

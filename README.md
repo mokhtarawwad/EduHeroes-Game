@@ -35,8 +35,10 @@ python -m http.server 4791
 
 - الأسئلة مكتوبة على مواضيع المنهج المصري بمساعدة الذكاء الاصطناعي، و**لسه ما راجعهاش مدرّس**، وخصوصًا أسئلة الدين.
 - ده مشروع شخصي، ومش تابع لوزارة التربية والتعليم. الكتب المدرسية نفسها مش موجودة هنا.
-- أصوات الكلام متسجّلة مسبقًا بصوت آلي (Microsoft Edge TTS).
+- أصوات الكلام متسجّلة مسبقًا بصوت آلي (Microsoft Edge TTS). الفرنساوي بصوت Piper fr_FR-siwis-medium (رخصة CC BY 4.0، قاعدة SIWIS، جامعة إدنبرة).
 
 ## Third-party parts
+
+Voice: Piper fr_FR-siwis-medium, CC BY 4.0, SIWIS database (University of Edinburgh); Piper is GPL-3.0 and only used offline to record.
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). No licence has been chosen yet for the rest of the project.
