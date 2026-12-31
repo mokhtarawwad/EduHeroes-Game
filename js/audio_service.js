@@ -207,7 +207,7 @@ class AudioService {
   }
 
   async speak(text, optionsOrRate = 1.0, onEnd = null, targetBtn = null) {
-    if (this.isMuted || !text) {
+    if (this.isMuted || !text || (window.arabicQuiet && window.arabicQuiet(text))) {
       if (onEnd) onEnd();
       return;
     }

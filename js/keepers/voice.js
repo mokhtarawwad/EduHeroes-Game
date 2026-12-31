@@ -6,7 +6,7 @@
   const player = new Audio(); let run = 0; let last = -1;
   const muted = () => localStorage.getItem('eduheroes_muted') === 'true';
   const clean = (t) => String(t).replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
-  const path = (t) => (window.EDUHEROES_AUDIO_MAP || {})[clean(t)];
+  const path = (t) => (window.arabicQuiet && window.arabicQuiet(t) ? undefined : (window.EDUHEROES_AUDIO_MAP || {})[clean(t)]);
   const one = (src) => new Promise((ok) => { player.onended = player.onerror = () => ok(); player.src = src; player.play().catch(() => ok()); });
   const Voice = window.KeepersVoice = {
     CHEERS, path,

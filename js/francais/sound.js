@@ -14,7 +14,7 @@
     muted, wait,
     /** Speaks one text and waits for the end. Returns false when no fitting voice exists. */
     async say(text, slow) {
-      if (muted() || !text) return true; const me = ++run; player.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); const src = clip(text);
+      if (muted() || !text || (window.arabicQuiet && window.arabicQuiet(text))) return true; const me = ++run; player.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); const src = clip(text);
       if (src) { await new Promise((ok) => { player.onended = player.onerror = () => ok(); player.onpause = () => { if (me !== run) ok(); }; player.src = src; player.playbackRate = slow ? .72 : 1; player.play().catch(ok); }); return true; }
       const lang = /[\u0621-\u064A]/.test(text) ? 'ar' : 'fr'; const v = voice(lang);
       if (!v) { if (lang === 'fr' && !told) { told = true; window.dispatchEvent(new CustomEvent('fr-novoice')); } return false; }
