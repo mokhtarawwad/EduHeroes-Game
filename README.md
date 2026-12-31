@@ -39,6 +39,7 @@ python -m http.server 4791
 
 ## Third-party parts
 
+Arabic single words: tiny-voca-arabic by oddadmix (Apache-2.0), recorded offline with tools/build_word_voice.py.
 Voice: Piper fr_FR-siwis-medium, CC BY 4.0, SIWIS database (University of Edinburgh); Piper is GPL-3.0 and only used offline to record.
 
 French stories: 150 were written for this game with AI help. 50 come from [African Storybook](https://www.africanstorybook.org) and [Global Storybooks](https://globalstorybooks.net); 29 of these are read by Monique Bournot-Trites. Each story names its author, illustrator, translator, reader and licence (CC BY or CC BY-NC) in `data/french_stories.js`, on the story page and in the grown-ups corner. Texts of the 20 stories without a reader were lightly corrected. Stories marked BY-NC may not be used commercially.
