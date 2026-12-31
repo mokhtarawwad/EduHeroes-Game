@@ -19,7 +19,7 @@
       let h = load(); const g = this.grade(); if (!g || (h.path.length && h.pathGrade === g)) return h;
       if (h.pathGrade && h.pathGrade !== g) { const mine = {}; OF.forEach((k) => { mine[k] = h[k]; }); const by = { ...h.by, [h.pathGrade]: mine }; h = { ...h, n: 0, step: 0, path: [], news: '', plays: {}, seen: [], ...by[g], by }; if (h.path.length) return save(h); }
       if (!h.n) h.path = FIRST[g].slice(); else {
-        const by = (a, b) => (h.plays[a] || 0) - (h.plays[b] || 0) || mix(h.n, a) - mix(h.n, b); const worlds = (g === 'G1' ? ['find', 'keepers'] : ['find', 'keepers', 'forest']).sort(by); const big = h.n % 2 === 1; const k = g === 'G1' ? 3 : 4;
+        const by = (a, b) => (h.plays[a] || 0) - (h.plays[b] || 0) || mix(h.n, a) - mix(h.n, b); const worlds = (g === 'G1' ? ['find', 'keepers', 'francais'] : ['find', 'keepers', 'forest', 'francais']).sort(by); const big = h.n % 2 === 1; const k = g === 'G1' ? 3 : 4;
         h.path = QUICK.filter((x) => g !== 'G1' || !OLDER.includes(x)).sort(by).slice(0, big ? k - 1 : k); if (big) h.path.push(worlds[0]);
       }
       h.pathGrade = g; h.step = 0; h.news = ''; return save(h);
