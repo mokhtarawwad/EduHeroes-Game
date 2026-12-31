@@ -7,7 +7,7 @@
 
 Only the files in COPY leave this computer. The textbooks, the scanned pages, reports and logs never do. The upload stops if a
 private word (a child's name, an email, a folder of this computer) is found in any file."""
-import re, shutil, subprocess, sys
+import io, tarfile, re, shutil, subprocess, sys
 from datetime import date
 from pathlib import Path
 
@@ -61,7 +61,9 @@ def save(message):
         if not t.exists() or t.stat().st_size != f.stat().st_size or t.read_bytes() != f.read_bytes(): shutil.copy2(f, t)
     git("add", "-A")
     if not git("status", "--porcelain") and git("tag", "--points-at", "HEAD", check=False): print("nothing changed, no new version"); return
-    v = f"v{int((versions() or ['v0'])[-1][1:]) + 1}"; log = PUBLIC / "CHANGELOG.md"; old = log.read_text(encoding="utf-8") if log.exists() else "# Versions\n"
+    log = PUBLIC / "CHANGELOG.md"; old = log.read_text(encoding="utf-8") if log.exists() else "# Versions\n"
+    # A version published from another computer or session may have no tag, so the list of versions counts too.
+    v = f"v{max([int(x[1:]) for x in versions()] + [int(x) for x in re.findall(r'^## v([0-9]+)', old, re.M)] + [0]) + 1}"
     log.write_text(old.replace("# Versions\n", f"# Versions\n\n## {v} ({date.today()})\n{message}\n", 1), encoding="utf-8", newline="\n")
     git("add", "-A"); git("commit", "-q", "-m", f"{v}: {message}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"); git("tag", v)
     git("push", "-q", "origin", "HEAD:main", v); print(f"saved {v} | {len(pairs)} files | https://github.com/{REPO}/tree/{v}")
@@ -76,12 +78,13 @@ def home(name):
 
 def into_game(old, new):
     """Writes every file that differs between two versions into the project. It never deletes a file: it names it instead."""
+    # One archive with all files: asking Git for each file on its own took half an hour for a few thousand files.
+    pack = tarfile.open(fileobj=io.BytesIO(subprocess.run(["git", "-c", "core.autocrlf=false", "archive", "--format=tar", new], cwd=PUBLIC, capture_output=True, check=True).stdout)); tree = {m.name for m in pack.getmembers() if m.isfile()}
     n = 0; gone = []
     for name in git("diff", "--name-only", "-z", "--no-renames", old, new).split("\0"):
         if not name or name == "CHANGELOG.md": continue
-        r = subprocess.run(["git", "show", f"{new}:{name}"], cwd=PUBLIC, capture_output=True)
-        if r.returncode: gone.append(name); continue
-        t = home(name); t.parent.mkdir(parents=True, exist_ok=True); t.write_bytes(r.stdout); n += 1
+        if name not in tree: gone.append(name); continue
+        t = home(name); t.parent.mkdir(parents=True, exist_ok=True); t.write_bytes(pack.extractfile(name).read()); n += 1
     print(f"{n} files changed in the game" + (f"; {len(gone)} newer files were left in place, unused" if gone else ""))
 
 if __name__ == "__main__":

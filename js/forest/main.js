@@ -1,6 +1,6 @@
 /** Forest of Secrets: screens, questions, the treasure map, the sticker book and progress. Everything found stays found. */
 (function () {
-  const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc; const F = window.Forest; const W = window.ForestWorld; const A = window.KeepersSound; const Art = window.ForestArt; const map = window.AdventureMap;
+  const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc; const F = window.Forest; const W = window.ForestWorld; const A = window.KeepersSound; const Art = window.ForestArt; const map = window.AdventureMap; const FP = window.ForestPlayer; const capeColor = () => map.cape();
   const { REGIONS, STATIONS, lessons, questions, CAMP, SIZE } = F; const KEY = 'eduheroes_forest_v1'; const url = new URLSearchParams(location.search); const ui = $('#ui'); const hud = $('#hud');
   let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
   save = { x: CAMP.x + 130, y: CAMP.y + 70, seen: '', got: {}, done: {}, trees: {}, dew: 0, ...save }; let world; let toastT;
@@ -17,12 +17,12 @@
   /* ---------- on screen while walking ---------- */
   function paintHud() {
     const l = world.quest; const at = world.at; const st = l && STATIONS[l]; const r = REGIONS.find((x) => x.id === world.region); const got = l ? world.countParts(l) : 0;
-    hud.innerHTML = `<div class="top"><button type="button" class="round" data-map aria-label="خريطة الكنز">🗺️</button><button type="button" class="round" data-book aria-label="ألبوم المستكشف">📔</button><button type="button" class="round" data-mute aria-label="الصوت">${A.muted() ? '🔇' : '🔊'}</button><button type="button" class="round" data-home aria-label="خروج">🚪</button></div>
+    hud.innerHTML = `<div class="top"><button type="button" class="round me-btn" data-who aria-label="غيّر الشخصية"><img alt="" src="${myFace()}"></button><button type="button" class="round" data-map aria-label="خريطة الكنز">🗺️</button><button type="button" class="round" data-book aria-label="ألبوم المستكشف">📔</button><button type="button" class="round" data-mute aria-label="الصوت">${A.muted() ? '🔇' : '🔊'}</button><button type="button" class="round" data-home aria-label="خروج">🚪</button></div>
       <div class="info"><b>${r ? r.name : 'المخيم'}</b><span>💧 ${ar(save.dew)}</span><span>🗺️ ${REGIONS.filter((x) => save.trees[x.id]).length}/8</span></div>
       ${l ? `<div class="quest"><i>${icon(st.icon)}</i><div><strong>${esc(lessons[l].title)}</strong><p>${got < 3 ? `اجمع أدوات التجربة: ${st.parts.map((p, k) => `<span class="${save.got[`${l}#${k}`] ? 'have' : ''}" title="${p[1]}">${p[0]}</span>`).join('')}` : 'الأدوات جاهزة! ارجع للحجر المضيء.'}</p></div></div>` : world.goal ? `<div class="quest"><i>🌳</i><div><strong>${world.goal.r ? 'الشجرة النائمة تنتظرك' : 'الكنز عند المخيم!'}</strong><p>اتبع الهدهد.</p></div></div>` : ''}
       ${at ? `<button type="button" class="go act" data-act>${at === CAMP ? (ready() ? '⛏️ احفر عند العلامة' : save.final ? '🌟 شجرة المعرفة' : '⛺ المخيم') : at.l ? (save.done[at.l] ? '🔁 أعد التجربة' : world.countParts(at.l) < 3 ? '👀 ما هذا؟' : '🔬 ابدأ التجربة') : save.trees[at.r.id] ? '🌳 العب ثانية' : at.r.lessons.every((x) => save.done[x]) ? '🌳 أيقظ الشجرة' : '😴 الشجرة نائمة'}</button>` : ''}<div class="toast"></div>`;
   }
-  hud.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; A.wake(); if ('map' in b.dataset) return openMap(); if ('book' in b.dataset) return openBook(); if ('mute' in b.dataset) { localStorage.setItem('eduheroes_muted', A.muted() ? 'false' : 'true'); return paintHud(); } if ('home' in b.dataset) { store(); let from = ''; try { from = sessionStorage.getItem('eduheroes_from'); } catch (x) { /* private mode */ } location.href = from === 'lessons' ? 'index.html?lessons=1' : 'map.html'; return; } if ('act' in b.dataset) act(); });
+  hud.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; A.wake(); if ('who' in b.dataset) return choose(back); if ('map' in b.dataset) return openMap(); if ('book' in b.dataset) return openBook(); if ('mute' in b.dataset) { localStorage.setItem('eduheroes_muted', A.muted() ? 'false' : 'true'); return paintHud(); } if ('home' in b.dataset) { store(); let from = ''; try { from = sessionStorage.getItem('eduheroes_from'); } catch (x) { /* private mode */ } location.href = from === 'lessons' ? 'index.html?lessons=1' : 'map.html'; return; } if ('act' in b.dataset) act(); });
   window.addEventListener('keydown', (e) => { if (world && !world.paused && (e.code === 'Space' || e.code === 'Enter') && world.at && !e.target.closest('button')) { e.preventDefault(); act(); } if (world && !world.paused && e.code === 'KeyM') openMap(); });
 
   /** Next X: the nearest unfinished station in an open region, or its tree when the stations are done. */
@@ -85,7 +85,7 @@
   function openMap() {
     const pct = (v) => `${(v / SIZE * 100).toFixed(2)}%`; const mark = (o, html, cls, d = '') => `<${d ? 'button type="button"' : 'span'} class="mk ${cls}" ${d} style="left:${pct(o.x)};top:${pct(o.y)}">${html}</${d ? 'button' : 'span'}>`; const seen = (o) => world.seen[Math.floor(o.y / W.CELL) * W.N + Math.floor(o.x / W.CELL)];
     show(`<div class="mapwrap"><header><h1>خريطة الكنز</h1><button type="button" class="round" data-x data-first aria-label="رجوع">✕</button></header><div class="map-row"><div class="map" dir="ltr">${REGIONS.map((r) => `<b class="rn ${world.open.has(r.id) ? '' : 'shut'}" dir="rtl" style="left:clamp(66px, ${pct(r.x)}, calc(100% - 66px));top:${pct(labelY(r))}">${world.open.has(r.id) ? r.name : '☁️ ' + r.name}</b>`).join('')}
-      ${allL.filter((l) => world.open.has(regOf(l).id)).map((l) => mark(world.stations[l], save.done[l] ? STATIONS[l].icon : '✖', save.done[l] ? 'ok' : `x ${world.quest === l ? 'cur' : ''}`, `data-q="${l}" aria-label="${esc(lessons[l].title)}"`)).join('')}${REGIONS.map((r) => mark(world.hearts[r.id], save.trees[r.id] ? r.friend.e : '🌳', save.trees[r.id] ? 'tr on' : 'tr')).join('')}${world.chests.filter((c) => seen(c) && !save.got[c.id]).map((c) => mark(c, '🎁', 'ch')).join('')}${mark(CAMP, '⛺', 'tr on')}${mark(world.hero, '🦸', 'me')}</div>
+      ${allL.filter((l) => world.open.has(regOf(l).id)).map((l) => mark(world.stations[l], save.done[l] ? STATIONS[l].icon : '✖', save.done[l] ? 'ok' : `x ${world.quest === l ? 'cur' : ''}`, `data-q="${l}" aria-label="${esc(lessons[l].title)}"`)).join('')}${REGIONS.map((r) => mark(world.hearts[r.id], save.trees[r.id] ? r.friend.e : '🌳', save.trees[r.id] ? 'tr on' : 'tr')).join('')}${world.chests.filter((c) => seen(c) && !save.got[c.id]).map((c) => mark(c, '🎁', 'ch')).join('')}${mark(CAMP, '⛺', 'tr on')}${mark(world.hero, `<img alt="أنا هنا" src="${myFace()}">`, 'me')}</div>
       <aside><p>المس ✖ والهدهد يدلك عليه.</p><div class="piece">${pieces()}</div><p>8 قطع تفتح الكنز.</p><p class="soft">اكتشفت ${Math.round(world.seen.reduce((a, b) => a + b, 0) / world.seen.length * 100)}% من الغابة</p><ul>${allL.filter((l) => world.open.has(regOf(l).id) && !save.done[l]).slice(0, 7).map((l) => `<li><button type="button" data-q="${l}">${STATIONS[l].icon} ${esc(lessons[l].title)}</button></li>`).join('')}</ul></aside></div></div>`);
     $('.map', ui).prepend(mapCanvas()); $('[data-x]', ui).onclick = back; ui.onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b || save.done[b.dataset.q]) return; world.quest = b.dataset.q; world.goal = null; A.card(9); back(); };
   }
@@ -101,10 +101,22 @@
     show(`<div class="paper"><div class="big-pic glow">${icon('🌟')}</div><h1>وجدت الكنز!</h1><p class="idea">الكنز بذرة ذهبية. زرعتها، فكبرت من كل الأسرار التي اكتشفتها بنفسك.</p><p>${allL.length} سراً، و${world.critters.filter((c) => save.got[c.id]).length} كائناً، و8 أصدقاء.</p><div class="piece">${pieces()}</div><button type="button" class="go" data-first data-x>شوف شجرة المعرفة</button></div>`); $('[data-x]', ui).onclick = () => { back(); world.burst(CAMP.x, CAMP.y - 120, '#ffd34d', 120); };
   }
 
+  /* ---------- choosing the player ---------- */
+  const faces = {}; const myFace = () => { const k = `${save.me}|${capeColor()}`; return faces[k] = faces[k] || FP.face(save.me, 116, capeColor()); };
+  /** Six players that turn slowly, so the child sees all sides. A tap chooses; nothing found is lost by changing. */
+  function choose(done) {
+    let raf = 0; let pick = save.me || ''; let t0 = 0;
+    show(`<div class="paper who"><h1>هتلعب بمين؟</h1><div class="who-row">${FP.KINDS.map(([k, name]) => `<section><h2>${name}</h2><div>${FP.LIST.filter((p) => p.kind === k).map((p) => `<button type="button" class="who-card" data-p="${p.id}" aria-pressed="${p.id === pick}"><canvas width="240" height="280"></canvas><b>${p.name}</b></button>`).join('')}</div></section>`).join('')}</div><button type="button" class="go" data-ok ${pick ? '' : 'disabled'}>يلا نمشي!</button></div>`);
+    const cards = [...ui.querySelectorAll('.who-card')]; const f = cards.find((c) => c.dataset.p === pick) || cards[0]; f.focus({ preventScroll: true });
+    const loop = (n) => { if (!cards[0].isConnected) return; raf = requestAnimationFrame(loop); t0 = t0 || n; const t = (n - t0) / 1000; cards.forEach((c, i) => { const on = c.dataset.p === pick; const cv = $('canvas', c); const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 240, 280); g.setTransform(2.05, 0, 0, 2.05, 120, 262); g.fillStyle = 'rgba(40,30,10,.2)'; g.beginPath(); g.ellipse(0, 0, 26, 7, 0, 0, Math.PI * 2); g.fill(); FP.draw(g, c.dataset.p, { yaw: Main.calm ? 0.3 : on ? t * 1.5 : Math.sin(t * 0.8 + i) * 0.6, step: t * 9, walk: on && !Main.calm ? 1 : 0, t: t + i * 0.7, cape: capeColor() }); }); if (Main.calm) cancelAnimationFrame(raf); };
+    raf = requestAnimationFrame(loop);
+    ui.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; A.wake(); if (b.dataset.p) { pick = b.dataset.p; A.card(FP.LIST.findIndex((p) => p.id === pick) + 3); cards.forEach((c) => c.setAttribute('aria-pressed', c === b)); $('[data-ok]', ui).disabled = false; return; } if ('ok' in b.dataset && pick) { cancelAnimationFrame(raf); save.me = pick; A.right(); store(); done(); } };
+  }
+
   /* ---------- start ---------- */
   function title() {
     const began = Object.keys(save.done).length || save.seen; show(`<div class="title"><h1>غابة الأسرار</h1><p>الضباب غطّى الغابة، وخريطة الكنز اتقطعت 8 قطع. امشِ، ودوّر، وجرّب.</p><button type="button" class="go huge" data-first data-go>${began ? 'كمّل الرحلة' : 'ابدأ المغامرة'}</button><p class="soft">اسحب إصبعك أو استعمل الأسهم</p></div>`, 'cover');
-    $('[data-go]', ui).onclick = () => { A.wake(); A.music(true); back(); if (!began) toast(icon('🐦'), 'أنا الهدهد!', 'اتبعني إلى أول علامة. وابحث في الشجيرات التي تهتز.', 7000); };
+    $('[data-go]', ui).onclick = () => { A.wake(); A.music(true); const go = () => { back(); if (!began) toast(icon('🐦'), 'أنا الهدهد!', 'اتبعني إلى أول علامة. وابحث في الشجيرات التي تهتز.', 7000); }; if (FP.get(save.me)) go(); else choose(go); };
   }
   async function boot() {
     await window.KeepersArt.load(map.cape()); await Art.build(REGIONS);
@@ -114,7 +126,7 @@
       chest: (c) => { A.big(); const w = window.EduUI.shuffle(world.critters.filter((k) => !save.got[k.id] && k.id.startsWith(c.r.id)))[0]; toast(icon('🎁'), 'صندوق المستكشف!', w ? `فيه ندى، وورقة تقول: «${w.name}» يعيش قريباً من هنا.` : 'فيه ندى كثير لحديقة المخيم.', 6000); store(); },
       at: () => paintHud(), region: () => { if (!world.quest && !world.goal) pickQuest(); paintHud(); store(); }, hint: (k) => (k === 'mist' ? toast(icon('☁️'), 'ضباب كثيف', 'أيقظ شجرة أخرى لينفتح هذا الطريق.') : toast(icon('🌊'), 'النهر عميق', 'اعبر من الجسر الخشبي.'))
     });
-    const want = url.get('lesson'); pickQuest(); if (want && STATIONS[want] && !save.done[want] && world.open.has(regOf(want).id)) { world.quest = want; world.goal = null; } world.look(); requestAnimationFrame((n) => world.frame(n)); title(); setInterval(() => { if (!world.paused) store(); }, 8000); window.addEventListener('pagehide', store); Main.ready = true;
+    world.cape = capeColor(); const want = url.get('lesson'); pickQuest(); if (want && STATIONS[want] && !save.done[want] && world.open.has(regOf(want).id)) { world.quest = want; world.goal = null; } world.look(); requestAnimationFrame((n) => world.frame(n)); title(); setInterval(() => { if (!world.paused) store(); }, 8000); window.addEventListener('pagehide', store); Main.ready = true;
   }
   boot().catch((e) => { ui.className = 'cover'; ui.innerHTML = '<div class="title"><h1>غابة الأسرار</h1><p>حصلت مشكلة في فتح الغابة. أعد فتح الصفحة.</p></div>'; console.error(e); });
 })();

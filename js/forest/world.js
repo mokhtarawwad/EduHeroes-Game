@@ -20,8 +20,8 @@
 
   class World {
     constructor(cv, save, on) {
-      this.cv = cv; this.g = cv.getContext('2d'); this.save = save; this.on = on; this.t = 0; this.paused = true; this.parts = []; this.keys = {}; this.chunks = new Map(); this.trail = [];
-      this.hero = { x: save.x, y: save.y, f: 1, step: 0, moving: false };
+      this.cv = cv; this.g = cv.getContext('2d', { alpha: false }); this.slow = 0; this.pace = 16; this.save = save; this.on = on; this.t = 0; this.paused = true; this.parts = []; this.keys = {}; this.chunks = new Map(); this.trail = [];
+      this.hero = { x: save.x, y: save.y, f: 1, step: 0, moving: false, yaw: 0, to: 0, walk: 0 };
       this.seen = new Uint8Array(N * N); (save.seen || '').split('').forEach((c, i) => { const v = parseInt(c, 32); for (let k = 0; k < 5; k++) if (v >> k & 1) this.seen[i * 5 + k] = 1; });
       this.mist = document.createElement('canvas'); this.mist.width = this.mist.height = N; this.populate(); this.resize(); this.input(); this.refresh();
       window.addEventListener('resize', () => this.resize());
@@ -69,7 +69,7 @@
       if (this.auto) return this.auto; let x = (this.keys.r || 0) - (this.keys.l || 0); let y = (this.keys.d || 0) - (this.keys.u || 0);
       if (this.stick) { x = this.stick.cx - this.stick.x; y = this.stick.cy - this.stick.y; if (Math.hypot(x, y) < 12) return [0, 0]; } const n = Math.hypot(x, y); return n ? [x / n, y / n] : [0, 0];
     }
-    resize() { const d = Math.min(1.5, window.devicePixelRatio || 1); this.W = window.innerWidth; this.H = window.innerHeight; this.cv.width = this.W * d; this.cv.height = this.H * d; this.d = d; this.z = Math.max(0.62, Math.min(1.05, Math.min(this.W / 1150, this.H / 640))); }
+    resize() { const d = Math.min([1.5, 1, 0.75][this.slow], window.devicePixelRatio || 1); this.W = window.innerWidth; this.H = window.innerHeight; this.cv.width = this.W * d; this.cv.height = this.H * d; this.d = d; this.z = Math.max(0.62, Math.min(1.05, Math.min(this.W / 1150, this.H / 640))); }
     has(p) { return REGIONS.some((r) => r.friend.power === p && this.save.trees[r.id]); }
 
     blocked(x, y) {
@@ -77,7 +77,7 @@
       if (this.around(x, y, 'solid', 80).some((s) => (s.x - x) ** 2 + (s.y - y) ** 2 < (s.r + 15) ** 2)) return 'solid'; if (!this.open.has(regionAt(x, y).id)) return 'mist'; return '';
     }
     step(dt) {
-      this.t += dt; const h = this.hero; const [dx, dy] = this.dir(); const sp = (this.has('speed') ? 330 : 265) * dt; h.moving = !!(dx || dy);
+      this.t += dt; const h = this.hero; const [dx, dy] = this.dir(); const sp = (this.has('speed') ? 370 : 300) * dt; h.moving = !!(dx || dy); const px = h.x; const py = h.y;
       if (h.moving) {
         const bx = this.blocked(h.x + dx * sp, h.y); const by = this.blocked(h.x, h.y + dy * sp); if (!bx) h.x += dx * sp; if (!by) h.y += dy * sp; h.step += dt * 10; if (Math.abs(dx) > 0.2) h.f = dx < 0 ? -1 : 1;
         // Slide around round things instead of sticking to them.
@@ -85,6 +85,9 @@
         const why = bx === 'mist' || by === 'mist' ? 'mist' : bx === 'river' || by === 'river' ? 'river' : ''; if (why && this.t - (this.said || -9) > 6) { this.said = this.t; this.on.hint(why); }
         if (!this.trail.length || Math.hypot(this.trail[0].x - h.x, this.trail[0].y - h.y) > 9) { this.trail.unshift({ x: h.x, y: h.y }); this.trail.length = Math.min(60, this.trail.length); }
       }
+      // The player looks where the feet really go: along a rock he turns with the path. Against a wall he looks at the wall.
+      if (h.moving) { const mx = h.x - px; const my = h.y - py; h.to = Math.hypot(mx, my) > sp * 0.3 ? Math.atan2(mx, my) : Math.atan2(dx, dy); }
+      const turn = Math.atan2(Math.sin(h.to - h.yaw), Math.cos(h.to - h.yaw)); h.yaw += turn * (1 - Math.exp(-14 * dt)); h.walk += ((h.moving ? 1 : 0) - h.walk) * (1 - Math.exp(-12 * dt));
       this.look(); const reach = this.has('magnet') ? 150 : 62;
       for (const b of this.bushes) if (!this.save.got[b.id] && near(b, h, 48)) { this.save.got[b.id] = 1; this.burst(b.x, b.y - 20, b.e ? '#ffd34d' : '#7dd3fc', 14); if (b.dew) this.spill(b, b.dew + (this.has('dew') ? 2 : 0)); else this.on.part(b); }
       for (const c of this.chests) if (!this.save.got[c.id] && near(c, h, 62)) { this.save.got[c.id] = 1; this.burst(c.x, c.y - 20, '#fbbf24', 30); this.spill(c, 8); this.on.chest(c); }
@@ -118,14 +121,14 @@
         else if (t < 0.86) { const col = { meadow: ['#ff7eb6', '#fff', '#a77bff'], light: ['#fff3a3', '#ff9f43', '#fff'], orchard: ['#fff', '#ffe066', '#ff8a80'] }[id] || ['#fff', '#ffe066', '#9ad1ff']; g.fillStyle = col[Math.floor(R() * 3)]; for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(x + Math.cos(q / 5 * TAU) * 4.4, y + Math.sin(q / 5 * TAU) * 4.4, 3.4, 0, TAU); g.fill(); } g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(x, y, 2.7, 0, TAU); g.fill(); }
         else if (t < 0.9) { g.fillStyle = 'rgba(80,80,80,.28)'; g.beginPath(); g.ellipse(x, y + 3, 10, 5, 0, 0, TAU); g.fill(); g.fillStyle = '#cfc8b8'; g.beginPath(); g.ellipse(x, y, 9, 6, 0, 0, TAU); g.fill(); }
       }
-      this.chunks.set(key, c); if (this.chunks.size > 46) this.chunks.delete(this.chunks.keys().next().value); return c;
+      this.chunks.set(key, c); if (this.chunks.size > (this.room || 46)) this.chunks.delete(this.chunks.keys().next().value); return c;
     }
 
     draw() {
       const g = this.g; const h = this.hero; const { W, H, z, d } = this; const vw = W / z; const vh = H / z; const lim = (v, a) => Math.max(0, Math.min(SIZE - a, v)); const cx = lim(h.x - vw / 2, vw); const cy = lim(h.y - vh / 2 - 20, vh); this.cam = { x: cx, y: cy };
       g.setTransform(d * z, 0, 0, d * z, -cx * d * z, -cy * d * z);
       for (let i = Math.floor(cx / CH); i <= Math.floor((cx + vw) / CH); i++) for (let j = Math.floor(cy / CH); j <= Math.floor((cy + vh) / CH); j++) if (i >= 0 && j >= 0 && i * CH < SIZE && j * CH < SIZE) g.drawImage(this.chunk(i, j), i * CH, j * CH, CH + 1, CH + 1);
-      this.river(g, cy, vh);
+      this.ahead(cx, cy, vw, vh); this.river(g, cy, vh);
       const vis = (o, m = 160) => o.x > cx - m && o.x < cx + vw + m && o.y > cy - 40 && o.y < cy + vh + 250; const list = [];
       for (const o of this.around(cx + vw / 2, cy + vh / 2 + 100, 'tree', Math.max(vw, vh) / 2 + 200)) if (vis(o)) list.push([o.y, () => this.tree(g, o)]);
       for (const s of Object.values(this.stations)) if (vis(s)) list.push([s.y, () => this.station(g, s)]);
@@ -137,8 +140,13 @@
       REGIONS.filter((r) => this.save.trees[r.id]).slice(-4).forEach((r, i) => { const p = this.trail[Math.min(this.trail.length - 1, 7 + i * 7)]; if (p) list.push([p.y - 1, () => this.friend(g, r.friend.e, p, i)]); });
       list.push([h.y, () => this.drawHero(g)]); list.sort((a, b) => a[0] - b[0]).forEach((x) => x[1]());
       for (const p of this.parts) { if (p.dew) { g.fillStyle = '#38bdf8'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); const y = p.y + Math.sin(this.t * 5 + p.vx) * 3; g.moveTo(p.x, y - 12); g.quadraticCurveTo(p.x + 11, y + 2, p.x, y + 8); g.quadraticCurveTo(p.x - 11, y + 2, p.x, y - 12); g.fill(); g.stroke(); } else { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); g.globalAlpha = 1; } }
-      this.veil(g); this.light(g, cx, cy, vw, vh); this.compass(g, cx, cy, vw, vh);
+      this.veil(g, cx, cy, vw, vh); this.light(g, cx, cy, vw, vh); this.compass(g, cx, cy, vw, vh);
       if (this.stick) { g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 0.45; g.fillStyle = '#fff'; g.beginPath(); g.arc(this.stick.x, this.stick.y, 52, 0, TAU); g.fill(); g.globalAlpha = 0.9; const a = Math.atan2(this.stick.cy - this.stick.y, this.stick.cx - this.stick.x); const r = Math.min(40, Math.hypot(this.stick.cx - this.stick.x, this.stick.cy - this.stick.y)); g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(this.stick.x + Math.cos(a) * r, this.stick.y + Math.sin(a) * r, 24, 0, TAU); g.fill(); g.globalAlpha = 1; }
+    }
+    /** Ground just outside the screen is painted before it is needed, one piece a picture, so walking never stops for it. */
+    ahead(cx, cy, vw, vh) {
+      const i0 = Math.floor(cx / CH) - 1; const i1 = Math.floor((cx + vw) / CH) + 1; const j0 = Math.floor(cy / CH) - 1; const j1 = Math.floor((cy + vh) / CH) + 1; this.room = (i1 - i0 + 1) * (j1 - j0 + 1) + 8;
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (i >= 0 && j >= 0 && i * CH < SIZE && j * CH < SIZE && !this.chunks.has(`${i},${j}`)) { this.chunk(i, j); return; }
     }
     river(g, cy, vh) {
       const y0 = Math.max(0, cy - 40); const y1 = Math.min(SIZE, cy + vh + 40); const side = (s, pad) => { for (let y = s > 0 ? y0 : y1; s > 0 ? y <= y1 : y >= y0; y += s * 24) g.lineTo(riverX(y) + s * (riverW(y) + pad), y); };
@@ -173,16 +181,16 @@
       const all = REGIONS.every((r) => this.save.trees[r.id]); if (this.save.final) list.push([CAMP.y - 60, () => this.heart(g, { x: CAMP.x, y: CAMP.y - 60 }, Art.heartOn.camp, true)]); else list.push([CAMP.y - 20, () => g.drawImage(Art.tent, CAMP.x - 150, CAMP.y - 200, 260, 200)]);
       if (all && !this.save.final) list.push([CAMP.y + 60, () => { g.drawImage(Art.beacon, CAMP.x - 90, CAMP.y - 40, 180, 180); this.pic(g, '❌', CAMP.x, CAMP.y + 50, 80); }]);
     }
-    drawHero(g) { const h = this.hero; const b = h.moving ? Math.abs(Math.sin(h.step)) * 7 : Math.sin(this.t * 2) * 1.5; this.shadow(g, h.x, h.y, 24); g.save(); g.translate(h.x, h.y - b); g.scale(h.f, 1); if (h.moving) g.rotate(Math.sin(h.step) * 0.06); if (Art.hero) g.drawImage(Art.hero, -36, -98, 72, 102); g.restore(); }
+    drawHero(g) { const h = this.hero; this.shadow(g, h.x, h.y, 24); g.save(); g.translate(h.x, h.y); g.scale(0.95, 0.95); window.ForestPlayer.draw(g, this.save.me, { yaw: h.yaw, step: h.step, walk: h.walk, t: this.t, cape: this.cape }); g.restore(); }
     /** Low resolution mask, drawn large: soft mist over places not visited, thick mist over places that are still asleep. */
-    veil(g) {
+    veil(g, cx, cy, vw, vh) {
       if (this.mistDirty) { this.mistDirty = false; const m = this.mist.getContext('2d'); const im = m.createImageData(N, N); if (!this.reg) { this.reg = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) this.reg.push(regionAt(x * CELL + 50, y * CELL + 50).id); } for (let i = 0; i < N * N; i++) { const shut = !this.open.has(this.reg[i]); const p = i * 4; const c = shut ? [214, 208, 236] : [203, 226, 224]; im.data[p] = c[0]; im.data[p + 1] = c[1]; im.data[p + 2] = c[2]; im.data[p + 3] = shut ? 240 : this.seen[i] ? 0 : 205; } m.putImageData(im, 0, 0); }
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(this.mist, 0, 0, SIZE, SIZE);
+      // Only the part on the screen.
+      const a = Math.max(0, Math.floor(cx / CELL) - 1); const b = Math.max(0, Math.floor(cy / CELL) - 1); const w = Math.min(N, Math.ceil((cx + vw) / CELL) + 1) - a; const q = Math.min(N, Math.ceil((cy + vh) / CELL) + 1) - b; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(this.mist, a, b, w, q, a * CELL, b * CELL, w * CELL, q * CELL);
     }
     light(g, cx, cy, vw, vh) {
-      if (!(window.ForestMain && window.ForestMain.calm)) { g.save(); g.globalCompositeOperation = 'soft-light'; for (let i = 0; i < 4; i++) { const x = cx + ((i * 430 + this.t * 9 - cx * 0.35) % (vw + 500) + vw + 500) % (vw + 500) - 250; const G = g.createLinearGradient(x, cy, x + 190, cy + 60); G.addColorStop(0, 'rgba(255,248,200,0)'); G.addColorStop(0.5, 'rgba(255,248,200,.5)'); G.addColorStop(1, 'rgba(255,248,200,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + 170, cy); g.lineTo(x + 20, cy + vh); g.lineTo(x - 190, cy + vh); g.fill(); } g.restore();
+      if (!(window.ForestMain && window.ForestMain.calm) && !this.slow) { g.save(); for (let i = 0; i < 3; i++) { const x = cx + ((i * 430 + this.t * 9 - cx * 0.35) % (vw + 500) + vw + 500) % (vw + 500) - 250; const G = g.createLinearGradient(x, cy, x + 190, cy + 60); G.addColorStop(0, 'rgba(255,248,200,0)'); G.addColorStop(0.5, 'rgba(255,250,205,.17)'); G.addColorStop(1, 'rgba(255,248,200,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + 170, cy); g.lineTo(x + 20, cy + vh); g.lineTo(x - 190, cy + vh); g.fill(); } g.restore();
         for (let i = 0; i < 20; i++) { const x = cx + ((hash(i, 1) * vw * 1.4 + Math.sin(this.t * 0.4 + i) * 60 - cx * 0.5) % vw + vw) % vw; const y = cy + ((hash(i, 2) * vh * 1.4 + Math.cos(this.t * 0.5 + i * 2) * 50 - cy * 0.5) % vh + vh) % vh; g.globalAlpha = 0.35 + 0.35 * Math.sin(this.t * 2 + i * 1.7); g.fillStyle = '#fffbd1'; g.beginPath(); g.arc(x, y, 3.2, 0, TAU); g.fill(); } g.globalAlpha = 1; }
-      const V = g.createRadialGradient(cx + vw / 2, cy + vh / 2, Math.min(vw, vh) * 0.42, cx + vw / 2, cy + vh / 2, Math.max(vw, vh) * 0.72); V.addColorStop(0, 'rgba(8,40,44,0)'); V.addColorStop(1, 'rgba(8,40,44,.42)'); g.fillStyle = V; g.fillRect(cx, cy, vw, vh);
     }
     /** The hoopoe flies at the edge of the screen toward the chosen X. */
     target() {
@@ -192,7 +200,12 @@
       const h = this.hero; const go = (t, spr, e) => { const dx = t.x - h.x; const dy = t.y - h.y; const D = Math.hypot(dx, dy); if (D < 170) return; const r = Math.min(150, D - 90); const x = h.x + dx / D * r; const y = h.y - 40 + dy / D * r + Math.sin(this.t * 5) * 5; g.save(); g.translate(x, y); g.fillStyle = '#fffdf4'; g.strokeStyle = '#b45309'; g.lineWidth = 4; g.save(); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(44, 0); g.lineTo(26, -13); g.lineTo(26, 13); g.closePath(); g.fillStyle = '#f59e0b'; g.fill(); g.stroke(); g.restore(); g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(0, 0, 27, 0, TAU); g.fill(); g.stroke(); if (spr) { g.scale(dx < 0 ? 1 : -1, 1); g.drawImage(spr, -21, -21, 42, 42); } else g.drawImage(Art.sticker(e), -21, -21, 42, 42); g.restore(); };
       const t = this.target(); if (t) go(t, window.KeepersArt.sprites.hoopoe); if (this.has('scent')) { const c = this.chests.filter((k) => !this.save.got[k.id] && Math.hypot(k.x - h.x, k.y - h.y) < 700 && this.open.has(k.r.id))[0]; if (c) go({ x: c.x, y: c.y }, null, '🦊'); }
     }
-    frame(now) { const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now; if (!this.paused) this.step(dt); if (!this.hidden) this.draw(); requestAnimationFrame((n) => this.frame(n)); }
+    /** Real time decides how far the player walks, so a slow device never gives a slow player. A device that stays slow gets a lighter picture. */
+    frame(now) {
+      const ms = now - (this.last || now); this.last = now; let left = Math.min(0.15, ms / 1000); while (!this.paused && left > 0.0005) { const d = Math.min(0.04, left); this.step(d); left -= d; }
+      if (ms > 0 && ms < 400 && !this.paused && !document.hidden) { this.pace += (ms - this.pace) * 0.03; this.count = (this.count || 0) + 1; if (this.count > 70 && this.pace > 27 && this.slow < 2) { this.slow++; this.count = 0; this.pace = 16; this.resize(); } }
+      if (!this.hidden) this.draw(); requestAnimationFrame((n) => this.frame(n));
+    }
   }
   World.regionAt = regionAt; World.riverX = riverX; World.riverW = riverW; World.BRIDGES = BRIDGES; World.N = N; World.CELL = CELL;
   window.ForestWorld = World;
