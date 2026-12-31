@@ -25,7 +25,7 @@ python -m http.server 4791
 | `keepers.html` | حُرّاس النيل: مغامرة بمراحل ومهمات وكروت قوة |
 | `forest.html` | غابة الأسرار: علوم رابعة بتجارب وخريطة كنز |
 | `find.html` | اسمع ودوّر: صور ورق وألغاز صوتية |
-| `francais.html` | مغامرات فيلو: فرنساوي للمبتدئين، أصوات وأغاني وكروت مذاكرة وألعاب |
+| `francais.html` | مغامرات فيلو: فرنساوي للمبتدئين، أصوات وأغاني وكروت مذاكرة وألعاب، ومكتبة 200 قصة مسموعة ومقروءة |
 
 ## النسخ
 
@@ -40,5 +40,9 @@ python -m http.server 4791
 ## Third-party parts
 
 Voice: Piper fr_FR-siwis-medium, CC BY 4.0, SIWIS database (University of Edinburgh); Piper is GPL-3.0 and only used offline to record.
+
+French stories: 150 were written for this game with AI help. 50 come from [African Storybook](https://www.africanstorybook.org) and [Global Storybooks](https://globalstorybooks.net); 29 of these are read by Monique Bournot-Trites. Each story names its author, illustrator, translator, reader and licence (CC BY or CC BY-NC) in `data/french_stories.js`, on the story page and in the grown-ups corner. Texts of the 20 stories without a reader were lightly corrected. Stories marked BY-NC may not be used commercially.
+
+Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) through sherpa-onnx (Apache-2.0), used offline to record. Some single words: Kokoro 82M (Apache-2.0), voice ff_siwis.
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). No licence has been chosen yet for the rest of the project.
