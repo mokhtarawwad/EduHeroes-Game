@@ -13,15 +13,16 @@
   const BOOKS = { AZ: ['Alex et Zoé', ['AZ1', 'AZ2']], BV: ['Bon Voyage', ['BV1']], FA: ['Farandole', ['FA1', 'FA2']] };
   const ONE = 'PH1 G1T1-U0 PH2 G1T1-U1 EX1-U2 G1T1-U2 PH3 G1T1-U3 EX1-U5 EX1-U1 PH4 G1T1-U4 G1T1-U5 EX1-U3 PH5 G1T2-U6 G1T2-U7 PH6 G1T2-U8 EX1-U4 PH7 G1T2-U9 EX1-U7 PH8 EX1-U6 PH9'.split(' ');
   function road() {
-    if (st.grade === 1) return ONE; const book = D.units.filter((u) => BOOKS[st.book][1].includes(u.s)).map((u) => u.id); const more = ['EX4-U1', 'EX4-U10', 'EX4-U2', 'EX4-U5', 'EX4-U3', 'EX4-U4', 'EX4-U8', 'EX4-U7', 'EX4-U6', 'EX4-U9']; const out = ['PH1', 'PH2']; let p = 3;
-    while (book.length || more.length || p <= 9) { if (book.length) out.push(book.shift()); if (more.length) out.push(more.shift()); if (p <= 9) out.push(`PH${p++}`); if (p <= 9 && p % 2) out.push(`PH${p++}`); } return out;
+    const X = (D.plus || {}).road || { 1: {}, 4: {} };
+    if (st.grade === 1) return ONE.flatMap((id) => [id, ...(X[1][id] || [])]); const book = D.units.filter((u) => BOOKS[st.book][1].includes(u.s)).map((u) => u.id); const more = ['EX4-U1', 'EX4-U10', 'EX4-U2', 'EX4-U5', 'EX4-U3', 'EX4-U4', 'EX4-U8', 'EX4-U7', 'EX4-U6', 'EX4-U9', ...(X[4].list || [])]; const out = ['PH1', 'PH2']; let p = 3;
+    while (book.length || more.length || p <= D.ph.length) { if (book.length) out.push(book.shift()); if (more.length) out.push(more.shift()); if (p <= D.ph.length) out.push(`PH${p++}`); if (p <= D.ph.length && p % 2) out.push(`PH${p++}`); } return out;
   }
   const ph = (id) => (id.startsWith('PH') ? D.ph[+id.slice(2) - 1] : null);
   const doneNode = (id) => (ph(id) ? !!st.done[id] : units[id].l.every((l) => st.done[l.id])); const starOf = (id) => (st.done[id] ? st.done[id].s : 0);
   const openNode = (r, i) => st.open || i === 0 || doneNode(r[i - 1]) || doneNode(r[i]); const total = () => Object.values(st.done).reduce((a, b) => a + b.s, 0);
   const ICON = { PH: '🔤', 0: '🅰️' }; const UI = { 'G1T1-U0': '🅰️', 'G1T1-U1': '🌅', 'G1T1-U2': '👩‍🏫', 'G1T1-U3': '🤝', 'G1T1-U4': '🎒', 'G1T1-U5': '🏫', 'G1T2-U6': '🔢', 'G1T2-U7': '🎨', 'G1T2-U8': '🦒', 'G1T2-U9': '👕', 'EX1-U1': '👪', 'EX1-U2': '🪄', 'EX1-U3': '🤸', 'EX1-U4': '🙂', 'EX1-U5': '😀', 'EX1-U6': '🍓', 'EX1-U7': '🌦️', 'AZ1-U1': '👋', 'AZ1-U2': '🐹', 'AZ1-U3': '🖍️', 'AZ1-U4': '🎸', 'AZ2-U5': '🪁', 'AZ2-U6': '🧥', 'AZ2-U7': '🍎', 'EX4-U1': '🇪🇬', 'EX4-U2': '🔢', 'EX4-U3': '🕒', 'EX4-U4': '⏰', 'EX4-U5': '🏠', 'EX4-U6': '🩺', 'EX4-U7': '⛅', 'EX4-U8': '💛', 'EX4-U9': '📖', 'EX4-U10': '🌉', 'BV1-U1': '👪', 'BV1-U2': '⛲', 'BV1-U3': '🚜', 'BV1-U4': '🚌', 'FA1-U1': '🏫', 'FA1-U2': '🌳', 'FA1-U3': '🎒', 'FA1-U4': '🥕', 'FA2-U6': '🥪', 'FA2-U7': '🌂', 'FA2-U8': '🎂', 'FA2-U9': '🎄' };
   const PHICON = ['🦙', '🏍️', '🎹', '🌙', '🐨', '🐺', '⛵', '🦁', '🦋'];
-  const icon = (id) => (ph(id) ? PHICON[+id.slice(2) - 1] : UI[id] || '⭐'); const nameOf = (id) => (ph(id) ? ph(id).t : units[id].t);
+  const icon = (id) => (ph(id) ? PHICON[+id.slice(2) - 1] || '🔤' : UI[id] || ((D.plus || {}).icons || {})[id] || '⭐'); const nameOf = (id) => (ph(id) ? ph(id).t : units[id].t);
 
   /* ---------- shell ---------- */
   const TABS = [['map', '🗺️', 'المغامرة'], ['study', '📖', 'ذاكر'], ['songs', '🎵', 'أغاني'], ['album', '📮', 'الطوابع'], ['adult', '👨‍👩‍👧', 'للكبار']]; let tab = 'map'; let trail = [];
