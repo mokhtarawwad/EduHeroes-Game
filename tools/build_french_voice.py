@@ -6,14 +6,14 @@ from pathlib import Path
 from piper import PiperVoice
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "assets/audio/french"; OUT.mkdir(parents=True, exist_ok=True)
 NODE = r"""
-const fs=require('fs');const f=fs.readFileSync(process.argv[1],'utf8');const F=JSON.parse(f.slice(f.indexOf('{'),f.lastIndexOf('}')+1));
+const fs=require('fs');global.window={};(0,eval)(fs.readFileSync(process.argv[1],'utf8'));(0,eval)(fs.readFileSync(process.argv[3],'utf8'));const F=window.FRENCH_DATA;
 const S=new Set();const ok=t=>/[A-Za-zÀ-ÿœŒ]/.test(t)&&!/[\u0600-\u06FF]/.test(t)&&t.length>0&&t.length<100&&!/^[A-Za-z0-9_-]+$/.test(t)||/^[a-zàâçéèêëîïôûùüÿœ]{1,12}$/.test(t);
 const walk=x=>{if(typeof x==='string'){const t=x.replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim();if(ok(t))S.add(t);if(t.includes(','))t.split(',').forEach(p=>{p=p.trim();if(ok(p))S.add(p)})}else if(x&&typeof x==='object')Object.values(x).forEach(walk)};
 walk(F.units);walk(F.ph);walk(F.songs);
 const j=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));walk(j);
 process.stdout.write(JSON.stringify([...S]));
 """
-texts = json.loads(subprocess.run(["node", "-e", NODE, str(ROOT / "data/french_data.js"), str(ROOT / "data/french_sentences.json")], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+texts = json.loads(subprocess.run(["node", "-e", NODE, str(ROOT / "data/french_data.js"), str(ROOT / "data/french_sentences.json"), str(ROOT / "data/french_plus.js")], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
 voice = PiperVoice.load(sys.argv[1]); table = {}
 for n, t in enumerate(sorted(texts)):
     p = OUT / f"{hashlib.md5(('siwis' + t).encode()).hexdigest()[:12]}.mp3"
