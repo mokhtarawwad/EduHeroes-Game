@@ -28,7 +28,7 @@
   function places() {
     const h = H.load(); const ready = h.path.length && h.step >= h.path.length; stage.innerHTML = D.STATIONS.map((s) => {
       const [x, y] = pos(s); const k = (s.big ? 1.42 : 1.22) * (wide ? 1 : .98); const w = Math.max(96, s.name.length * (wide ? 15 : 18.5) + 34); const dig = s.id === 'dig'; const f = wide ? 0 : 5; const e = Math.max(w / 2 + 14 - x, Math.min(0, box[0] - 14 - w / 2 - x)) * (x - w / 2 < 14 || x + w / 2 > box[0] - 14 ? 1 : 0);
-      return `<g class="st${dig && !ready ? ' off' : ''}${dig && ready ? ' hint' : ''}" data-id="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}" transform="translate(${x} ${y})"><circle class="ring" r="92"/><g class="pic"><g transform="scale(${k}) translate(-60 -68)">${A.ART[s.id]}</g></g><rect class="tag" x="${e - w / 2}" y="62" width="${w}" height="${42 + f}" rx="15"/><text class="nm" x="${e}" y="${93 + f}">${esc(s.name)}</text><rect class="hit" x="-92" y="-92" width="184" height="202" rx="30"/></g>`;
+      return `<g class="st${dig && !ready ? ' off' : ''}${window.Score.allows(s.id) ? '' : ' pale'}${dig && ready ? ' hint' : ''}" data-id="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}" transform="translate(${x} ${y})"><circle class="ring" r="92"/><g class="pic"><g transform="scale(${k}) translate(-60 -68)">${A.ART[s.id]}</g></g><rect class="tag" x="${e - w / 2}" y="62" width="${w}" height="${42 + f}" rx="15"/><text class="nm" x="${e}" y="${93 + f}">${esc(s.name)}</text><rect class="hit" x="-92" y="-92" width="184" height="202" rx="30"/></g>`;
     }).join('');
   }
   /** Water, a boat, birds, clouds' shade and the hero. The land itself is painted once. */
@@ -50,7 +50,7 @@
   function bar(fresh) {
     const h = H.load(); const full = h.path.length && h.step >= h.path.length; const clue = clueOf(h); const pieces = `<div class="pieces" role="img" aria-label="${N(h.step)} من ${N(h.path.length)} قطع">${h.path.map((_, i) => piece(i < h.step, fresh && i === h.step - 1)).join('')}</div>`;
     $('#hunt').innerHTML = `${pieces}<p id="clue" role="status" aria-live="polite">${full ? 'الخريطة كملت! يلا نحفر.' : esc(clue || '')}</p><button type="button" data-say aria-label="اسمع">🔊</button>${full ? '<button type="button" class="go" data-dig>احفر</button>' : '<button type="button" data-hint>ساعدني</button>'}`;
-    const m = P.active; $('#who').innerHTML = m ? `<span>${m.face}</span><b>${esc(m.name)}</b>` : `<span>🎒</span><b>${H.grade() === 'G4' ? 'رابعة' : 'أولى'}</b>`; $('#who').setAttribute('aria-label', 'مين بيلعب'); $('#museum').innerHTML = `${A.svg(A.TREASURE.mask)}<span>${N(h.got)} / ${N(D.TREASURES.length)}</span>`; $('#museum').setAttribute('aria-label', 'متحفي'); $('#mute').textContent = muted() ? '🔇' : '🔊';
+    const m = P.active; const sj = window.Score.SUBJECTS[window.Score.focus]; $('#who').innerHTML = `<span>${m ? m.face : '🎒'}</span><b>${m ? esc(m.name) : H.grade() === 'G4' ? 'رابعة' : 'أولى'}</b><span>${sj[1]}</span><b>${sj[0]}</b>`; $('#who').setAttribute('aria-label', `اللاعب والمادة: ${m ? m.name : ''} ${sj[0]}`); $('#museum').innerHTML = `${A.svg(A.TREASURE.mask)}<span>${N(h.got)} / ${N(D.TREASURES.length)}</span>`; $('#museum').setAttribute('aria-label', 'متحفي'); $('#mute').textContent = muted() ? '🔇' : '🔊';
   }
   $('#hunt').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.wake(); if (b.dataset.say !== undefined) { const h = H.load(); V.say(h.step >= h.path.length ? D.TALK.full : clueOf(h)); } if (b.dataset.dig !== undefined) dig(); if (b.dataset.hint !== undefined) hint(); };
   function hint() { const g = stage.querySelector(`[data-id="${H.target()}"]`); if (!g) return; g.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(() => g.classList.remove('hint'), 6000); S.card(4); }
@@ -61,17 +61,65 @@
   const X = '<button type="button" data-x>رجوع للخريطة</button>';
   function visit(id) {
     const s = D.by(id); if (!s || trip) return; S.wake(); S.card(2); back = stage.querySelector(`[data-id="${id}"]`); const h = H.load(); if (id === 'dig') return h.step >= h.path.length && h.path.length ? dig() : (card(`${A.svg(A.ART.dig, 'pic')}<h2>الكنز مدفون هنا</h2><p>باقي ${N(h.path.length - h.step)} قطع من الخريطة. حل الفزورة اللي تحت.</p><div class="row"><button type="button" class="go" data-x>يلا</button></div>`), panel.onclick = (e) => { if (e.target.closest('[data-x]')) close(); });
-    walk(s, () => { const hit = H.target() === id; card(`${A.svg(A.ART[id], 'pic')}<h2>${esc(s.name)}</h2><p>${esc(s.tip)}</p>${hit ? '<p class="hit-it">أيوه! القطعة هنا. العب وخدها.</p>' : ''}${H.grade() === 'G1' && H.OLDER.includes(id) ? '<p class="hit-it">دي للأكبر شوية. العبها مع حد كبير.</p>' : ''}<div class="row"><a class="b go" href="${s.url}">العب</a>${X}</div>`); if (small()) V.say(s.tip, ...(hit ? [Y.LINES.here] : [])); panel.onclick = (e) => { if (e.target === panel || e.target.closest('[data-x]')) close(); }; });
+    const sub = window.Score.focus; if (!window.Score.allows(id)) return walk(s, () => { const nm = window.Score.SUBJECTS[sub][0]; card(`${A.svg(A.ART[id], 'pic')}<h2>${esc(s.name)}</h2><p>اللعبة دي مفيهاش ${nm} لسه.</p><div class="row"><button type="button" class="go" data-x>لعبة فيها ${nm}</button><a class="b" href="${s.url}${s.url.includes('?') ? '&' : '?'}all=1">العبها عادي</a></div>`); panel.onclick = (e) => { if (e.target === panel || e.target.closest('[data-x]')) close(); }; });
+    walk(s, () => { const hit = H.target() === id; card(`${A.svg(A.ART[id], 'pic')}<h2>${esc(s.name)}</h2><p>${esc(s.tip)}</p>${hit ? '<p class="hit-it">أيوه! القطعة هنا. العب وخدها.</p>' : ''}${H.grade() === 'G1' && H.OLDER.includes(id) ? '<p class="hit-it">دي للأكبر شوية. العبها مع حد كبير.</p>' : ''}${window.Score.board(id === 'francais' ? 'french' : id === 'forest' ? 'science' : sub)}<div class="row"><a class="b go" data-play href="${s.url}">العب</a>${X}</div>`); if (small()) V.say(s.tip, ...(hit ? [Y.LINES.here] : [])); panel.onclick = (e) => { if (e.target.closest('[data-play]')) window.Score.pass(id); if (e.target === panel || e.target.closest('[data-x]')) close(); }; });
   }
   stage.addEventListener('click', (e) => { const g = e.target.closest('.st'); if (g) visit(g.dataset.id); }); stage.addEventListener('keydown', (e) => { const g = e.target.closest('.st'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); visit(g.dataset.id); } });
   $('#mute').onclick = () => { localStorage.setItem('eduheroes_muted', muted() ? 'false' : 'true'); V.stop(); bar(); };
   $('#museum').onclick = () => { back = $('#museum'); const h = H.load(); card(`<h2>متحفي</h2><ul class="shelf">${D.TREASURES.map((t, i) => `<li class="${i < h.got ? '' : 'no'} ${i === h.got ? 'next' : ''}">${A.svg(A.TREASURE[t.id])}<span>${i <= h.got ? esc(t.name) : '؟'}</span></li>`).join('')}</ul><p>${h.got < D.TREASURES.length ? `الكنز الجاي: ${esc(D.TREASURES[h.got].name)}.` : 'المتحف كمل! ولسه فيه خرايط أصعب تحفرها.'}</p><div class="row">${X}</div>`, 'wide'); panel.onclick = (e) => { if (e.target === panel || e.target.closest('[data-x]')) close(); }; };
   const readText = () => (Y.on ? '🔊 القراءة لوحدها: شغالة' : '🔇 القراءة لوحدها: مقفولة');
-  function who(first) {
-    back = $('#who'); const list = P.list; const g = H.grade(); card(`<h2>${first ? 'أهلاً يا بطل! إنت في سنة كام؟' : 'مين بيلعب؟'}</h2><div class="row faces">${list.length ? list.map((p) => `<button type="button" data-p="${p.id}" aria-pressed="${!!P.active && p.id === P.active.id}">${p.face} ${esc(p.name)}</button>`).join('') + '<a class="b" href="keepers.html">لاعب جديد</a>' : `<button type="button" class="${first ? 'go' : ''}" data-g="G1" aria-pressed="${g === 'G1'}">أولى ابتدائي</button><button type="button" class="${first ? 'go' : ''}" data-g="G4" aria-pressed="${g === 'G4'}">رابعة ابتدائي</button>`}</div>${first ? '' : `<div class="row" style="margin-top:18px">${g === 'G1' ? `<button type="button" data-read>${readText()}</button>` : ''}${X}</div>`}`);
-    panel.onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === panel && !first) close(); return; } S.wake(); if (b.dataset.read !== undefined) { Y.on = !Y.on; if (!Y.on) V.stop(); b.textContent = readText(); return; } if (b.dataset.p) P.use(b.dataset.p); if (b.dataset.g) { const h = H.load(); h.grade = b.dataset.g; H.save(h); } close(); H.begin(); places(); bar(); if (first) V.say(D.TALK.hello, clueOf(H.load())); };
+  /* ---------- the start: how old, what name, which subject ---------- */
+  const Sc = window.Score; const AGES = [['G1', '٦', 'أولى ابتدائي'], ['G4', '٩', 'رابعة ابتدائي']];
+  const refresh = () => { H.begin(); places(); bar(); };
+  /** Step 1: the age. Step 2: the name and a face. A child without a name may still play: the class is enough. */
+  function age() {
+    card(`<h2>عندك كام سنة؟</h2><div class="ages">${AGES.map(([g, n, c], i) => `<button type="button" class="${i ? '' : 'go1'}" data-g="${g}"><b>${n}</b><span>سنين</span><small>${c}</small></button>`).join('')}</div>${P.list.length ? '<div class="row"><button type="button" data-x>رجوع</button></div>' : ''}`);
+    panel.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.wake(); if (b.dataset.x !== undefined) return home(); name(b.dataset.g); };
   }
-  $('#who').onclick = () => { S.wake(); who(false); };
+  function name(g) {
+    let face = P.FACES[P.list.length % P.FACES.length];
+    card(`<form><h2><label for="nm">اسمك إيه؟</label></h2><input id="nm" maxlength="12" autocomplete="off" placeholder="اسمك أو اسم الدلع"/><p id="nmsg" role="status" aria-live="polite"></p><div class="pickface" role="group" aria-label="اختار وشك">${P.FACES.map((f) => `<button type="button" data-face="${f}" aria-pressed="${f === face}">${f}</button>`).join('')}</div><div class="row"><button class="go">التالي</button><button type="button" data-x>رجوع</button></div></form>`); $('#nm').focus();
+    panel.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x !== undefined) return age(); if (b.dataset.face) { face = b.dataset.face; panel.querySelectorAll('[data-face]').forEach((x) => x.setAttribute('aria-pressed', x === b)); S.card(3); } };
+    $('form', panel).onsubmit = (e) => { e.preventDefault(); const v = $('#nm').value.trim(); if (!v) { $('#nmsg').textContent = 'اكتب اسمك الأول، ولو صعب خلي حد كبير يكتبه.'; $('#nm').focus(); return; } P.add(v, face, `${g}_MA_T1`); refresh(); home(); };
+  }
+  /** The start screen: who plays, one subject or all of them, and the race of that subject. */
+  function home() {
+    if (P.list.length && !P.active) { card(`<h2>مين بيلعب؟</h2><div class="kids big">${P.list.map((p) => `<button type="button" data-p="${p.id}"><i>${p.face}</i>${esc(p.name)}</button>`).join('')}<button type="button" data-new><i>➕</i>لاعب جديد</button></div>`); panel.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.wake(); if (b.dataset.new !== undefined) return age(); P.use(b.dataset.p); refresh(); home(); }; return; }
+    const old = $('.home', panel) ? panel.scrollTop : 0; const g = Sc.grade(); const sub = Sc.focus; const mine = Sc.mine(); const me = P.active; back = $('#who');
+    const tile = (s) => { const n = Sc.total(mine, s); const top = Sc.goal(n); return `<button type="button" data-s="${s}" aria-pressed="${s === sub}"><i>${Sc.SUBJECTS[s][1]}</i><b>${Sc.SUBJECTS[s][0]}</b><small>${N(n)} ⭐</small><span class="bar"><u style="width:${Math.round(n / top * 100)}%"></u></span></button>`; };
+    card(`<div class="kids" role="group" aria-label="مين بيلعب">${P.list.map((p) => `<button type="button" data-p="${p.id}" aria-pressed="${!!me && p.id === me.id}"><i>${p.face}</i>${esc(p.name)}</button>`).join('')}<button type="button" data-new aria-label="لاعب جديد"><i>➕</i></button></div>
+      <h2>${me ? `هنلعب إيه يا ${esc(me.name)}؟` : 'هنلعب إيه؟'}</h2><div class="subs${Sc.subjects(g).length > 6 ? ' many' : ''}" role="group" aria-label="المادة">${['all', ...Sc.subjects(g)].map(tile).join('')}</div>${Sc.board(sub)}<div class="row"><button type="button" class="go" data-play>يلا نلعب</button><button type="button" data-cloud>${cloudText()}</button>${g === 'G1' && window.arabicQuiet && !window.arabicQuiet('أ') ? `<button type="button" data-read>${readText()}</button>` : ''}</div>`, 'home');
+    panel.scrollTop = old;
+    panel.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) { if (e.target === panel) close(); return; } S.wake(); const d = b.dataset;
+      if (d.cloud !== undefined) return cloud(); if (d.new !== undefined) return age(); if (d.p) { P.use(d.p); refresh(); return home(); }
+      if (d.read !== undefined) { Y.on = !Y.on; if (!Y.on) V.stop(); b.textContent = readText(); return; }
+      if (d.s) { Sc.focus = d.s; S.card(2); refresh(); home(); const f = $(`[data-s="${d.s}"]`, panel); if (f) f.focus({ preventScroll: true }); return; }
+      if (d.play !== undefined) { if (Sc.focus === 'french') { location.href = 'francais.html'; return; } close(); }
+    };
+  }
+  /* ---------- for grown-ups: saving online ---------- */
+  const Net = window.EduSync; const cloudText = () => (!Net.on ? '☁️ حفظ أونلاين' : Net.state.busy ? '☁️ بيتحفظ...' : Net.state.ok === false ? '☁️ لسه ما اتحفظش' : '☁️ محفوظ أونلاين');
+  const copy = async (text, b) => { let ok = true; try { await navigator.clipboard.writeText(text); } catch (e) { const a = document.createElement('textarea'); a.value = text; panel.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } b.textContent = ok ? 'اتنسخ ✓' : 'ما اتنسخش، جرّب تاني'; };
+  function cloud(msg = '') {
+    const at = Net.state.at ? new Date(Net.state.at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : ''; const tell = `<p id="cmsg" role="status" aria-live="polite">${msg}</p>`;
+    card(Net.on ? `<h2>الحفظ أونلاين شغال</h2><p>${at ? `آخر حفظ: ${at}.` : 'لسه أول حفظ.'} كل بنت تقدر تكمّل من أي جهاز متوصّل.</p><h3>جهاز تاني؟</h3><p>ابعت اللينك ده للموبايل أو اللاب وافتحه هناك. ده لأجهزة العيلة بس، لأن اللي معاه اللينك يقدر يشوف الأسماء والنجوم.</p><div class="row"><button type="button" class="go" data-link>انسخ لينك العيلة</button>${Net.state.sheet ? `<a class="b" target="_blank" rel="noopener" href="${esc(Net.state.sheet)}">افتح الشيت</a>` : ''}</div>${tell}<div class="row"><button type="button" data-now>احفظ دلوقتي</button><button type="button" data-leave>افصل الجهاز ده</button><button type="button" data-x>رجوع</button></div>`
+      : `<h2>الحفظ أونلاين</h2><p>للكبار، مرة واحدة بس. التقدّم بيتحفظ في جوجل شيت في حسابك إنت.</p><ol class="how"><li><button type="button" data-code>انسخ الكود</button></li><li><a class="b" target="_blank" rel="noopener" href="https://script.google.com/create">افتح جوجل سكريبت</a> امسح اللي مكتوب، والصق الكود، واحفظ.</li><li>من فوق: <bdi>Deploy</bdi> ثم <bdi>New deployment</bdi>، واختار <bdi>Web app</bdi>.</li><li>في <bdi>Who has access</bdi> اختار <bdi>Anyone</bdi>، ودوس <bdi>Deploy</bdi> ووافق. لو جوجل حذّرك إن التطبيق مش متراجع، ده عشان الكود بتاعك إنت: دوس <bdi>Advanced</bdi> وبعدها <bdi>Go to</bdi>.</li><li>انسخ لينك <bdi>Web app</bdi> والصقه هنا:</li></ol><label class="sr" for="cu">لينك Web app أو لينك العيلة</label><input id="cu" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/..."/>${tell}<div class="row"><button type="button" class="go" data-join>وصّل</button><button type="button" data-x>رجوع</button></div>`, 'cloud');
+    panel.onclick = async (e) => {
+      const b = e.target.closest('button'); if (!b) return; S.wake(); const d = b.dataset; const say = (t) => { const m = $('#cmsg', panel); if (m) m.textContent = t; }; if (d.x !== undefined) return who();
+      if (d.code !== undefined) { try { const r = await fetch('data/family_sheet.txt'); if (!r.ok) throw 0; await copy(await r.text(), b); } catch (x) { say('الكود ما اتفتحش. جرّب تاني.'); } }
+      if (d.link !== undefined) copy(Net.link(), b); if (d.leave !== undefined) { Net.leave(); cloud('الجهاز اتفصل. التقدّم اللي هنا واللي في الشيت زي ما هو.'); }
+      if (d.now !== undefined) { say('بيتحفظ...'); await news2(); if ($('.cloud', panel)) cloud(Net.state.ok ? 'اتحفظ ✓' : 'ما اتحفظش. اتأكد من النت وجرّب تاني.'); }
+      if (d.join !== undefined) { if (!Net.idIn($('#cu').value)) return say('ده مش لينك Web app. لازم يكون فيه script.google.com/macros/s/'); b.disabled = true; say('بيتوصّل...'); const ok = await Net.connect($('#cu').value); if (!ok) { b.disabled = false; return say('ما اتوصّلش. اتأكد من النت، وإن الاختيار Anyone.'); } await news2(); if ($('.cloud', panel)) cloud(Net.state.ok ? 'اتوصّل واتحفظ ✓' : 'اتوصّل، بس الحفظ لسه. هيجرّب تاني لوحده.'); }
+    };
+  }
+  /** Bring what was played on other devices, and send what was played here. */
+  async function news2() { if (await Net.run(true)) { refresh(); if ($('.home, .kids', panel)) home(); } }
+  addEventListener('edu-sync', () => { const b = $('[data-cloud]', panel); if (b) b.textContent = cloudText(); });
+  /** A family link opens on a new device: ask first, then join. */
+  function invite(id) { history.replaceState(null, '', location.pathname); if (localStorage.getItem('eduheroes_family') === id) return false; card(`<h2>توصّل الجهاز ده بالعيلة؟</h2><p>اللاعبين ونجومهم هيظهروا هنا، واللعب من هنا هيتحفظ في شيت العيلة. وافق بس لو اللينك جالك من العيلة.</p><p id="cmsg" role="status" aria-live="polite"></p><div class="row"><button type="button" class="go" data-ok>أيوه، وصّل</button><button type="button" data-no>لأ</button></div>`); panel.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.no !== undefined) return who(); b.disabled = true; $('#cmsg', panel).textContent = 'بيتوصّل...'; if (await Net.connect(id)) { await news2(); refresh(); who(); } else { b.disabled = false; $('#cmsg', panel).textContent = 'ما اتوصّلش. اتأكد من النت وجرّب تاني.'; } }; return true; }
+  const who = () => { if (P.list.length) home(); else age(); };
+  $('#who').onclick = () => { S.wake(); who(); };
 
   /* ---------- digging: read the steps, walk them, dig ---------- */
   function dig() {
@@ -97,7 +145,8 @@
   }
 
   /* ---------- start ---------- */
-  const news = H.load(); H.begin(); land(); bar(!!news.news); if (!H.grade()) who(true); else if (news.news) { const h = H.load(); h.news = ''; H.save(h); me.cheer = performance.now() + 2600; S.right(); V.say(...(h.step >= h.path.length ? [D.TALK.full] : [D.TALK.piece, ...(small() ? [clueOf(h)] : [])])); } else if (small()) { const h = H.load(); V.say(h.step >= h.path.length ? D.TALK.full : clueOf(h)); }
+  const news = H.load(); H.begin(); land(); bar(!!news.news); let met = ''; try { met = sessionStorage.getItem('eduheroes_met'); sessionStorage.setItem('eduheroes_met', '1'); } catch (e) { /* private mode */ }
+  const fam = Net.idIn(location.hash.slice(1)); if (fam && invite(fam)) { /* the question is on the screen */ } else if (!P.list.length && !H.grade() || !news.news && (!met || new URLSearchParams(location.search).get('home'))) who(); else if (news.news) { const h = H.load(); h.news = ''; H.save(h); me.cheer = performance.now() + 2600; S.right(); V.say(...(h.step >= h.path.length ? [D.TALK.full] : [D.TALK.piece, ...(small() ? [clueOf(h)] : [])])); } else if (small()) { const h = H.load(); V.say(h.step >= h.path.length ? D.TALK.full : clueOf(h)); }
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(land, 120); }); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
-  window.Hub = { visit, dig, hint, paint, get me() { return me; } }; requestAnimationFrame(loop);
+  addEventListener('hashchange', () => { const id = Net.idIn(location.hash.slice(1)); if (id) invite(id); }); if (Net.on) news2(); window.Hub = { cloud, home, age, visit, dig, hint, paint, get me() { return me; } }; requestAnimationFrame(loop);
 })();

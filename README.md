@@ -2,7 +2,7 @@
 
 لعبة تعليمية بالعربي للصف الأول والرابع الابتدائي (رياضيات، لغة عربية، إنجليزي، علوم، دراسات، دين). بتشتغل في المتصفح من غير إنترنت، من غير تسجيل، ومن غير إعلانات. التقدّم بيتحفظ على الجهاز بس.
 
-An Arabic learning game for grades 1 and 4 that runs in the browser with no internet, no account and no ads. Progress stays on the device.
+An Arabic learning game for grades 1 and 4 that runs in the browser with no internet, no account and no ads. Progress stays on the device unless a parent connects the family's own Google Sheet.
 
 ## العب أونلاين
 
@@ -26,6 +26,10 @@ python -m http.server 4791
 | `forest.html` | غابة الأسرار: علوم رابعة بتجارب وخريطة كنز |
 | `find.html` | اسمع ودوّر: صور ورق وألغاز صوتية |
 | `francais.html` | مغامرات فيلو: فرنساوي للمبتدئين، أصوات وأغاني وكروت مذاكرة وألعاب، ومكتبة 200 قصة مسموعة ومقروءة |
+
+## التقدّم والنجوم
+
+كل لاعب ليه نجوم لكل مادة، وكلها بتتحفظ على الجهاز. لو حد كبير عايز البنات يكمّلوا من جهاز تاني، من الجزيرة يدوس «حفظ أونلاين» ويوصّل جوجل شيت في حسابه هو (الكود في `data/family_sheet.txt`). من غير الخطوة دي مفيش حاجة بتتبعت. لينك العيلة سري: اللي معاه اللينك يقدر يشوف الأسماء والنجوم.
 
 ## النسخ
 

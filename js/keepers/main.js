@@ -1,7 +1,7 @@
 /** Nile Keepers: screens, questions, powers and progress for one whole book. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc;
-  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const MOD = url.get('m') || (P.active || {}).book || (window.Hunt && window.Hunt.grade() === 'G1' ? 'G1_MA_T1' : 'G4_MA_T1');
+  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const Sc = window.Score; const MOD = url.get('m') || Sc.book() || (P.active || {}).book || (window.Hunt && window.Hunt.grade() === 'G1' ? 'G1_MA_T1' : 'G4_MA_T1');
   const book = window.LESSON_PACK[MOD]; const map = window.AdventureMap; const A = window.KeepersSound; const POWERS = window.KeepersWorld.POWERS;
   const young = MOD.startsWith('G1'); document.body.classList.toggle('young', young); const icon = (k) => window.KeepersArt.icon(k);
   const DRY = ['#f6d78f', '#f3c987', '#f7d3a0', '#ecd9a2', '#e6dcb0', '#ecdfa6', '#f8dc97', '#dcdccb', '#e2dfb6', '#dfe6d2'];
@@ -175,11 +175,11 @@
   /** Enough practice comes first: a quick child still meets four questions in every lesson. */
   async function end(s) {
     A.music(false); playing = null; { const r = runs(); delete r[MOD]; localStorage.setItem(RUN, JSON.stringify(r)); }
-    while (stats.total < LEAST) await ask('كنز النهاية! سؤال أخير يفتحه'); if (window.Hunt) window.Hunt.played('keepers');
+    while (stats.total < LEAST) await ask('كنز النهاية! سؤال أخير يفتحه'); if (window.Hunt) window.Hunt.played('keepers'); Sc.add(Sc.ofBook(MOD), stats.right, stats.total);
     const r = map.finish(s.l.id, stats.right, Math.max(1, stats.total)); map.data.facts = map.data.facts || {}; A.big();
     show(`<div class="panel result"><div class="stars3" aria-label="${r.stars} من 3">${[1, 2, 3].map((k) => `<i class="${k <= r.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>${world.mission.won}</h1>
       <div class="find"><small>بطاقة جديدة في متحفك</small><strong>${esc(s.l.title)}</strong><p>${esc(s.l.idea)}</p></div><p class="count">دورك كان ${world.mission.role}. ${N(world.bloomed)} زهرة جديدة. جاوبت ${N(stats.right)} من ${N(stats.total)} من أول مرة.</p>${r.cape ? `<p class="cape" style="color:${r.cape.color}">عباءة جديدة: ${r.cape.name}</p>` : ''}
-      <div class="row"><button type="button" class="k-go" data-first data-a="next">المحطة التالية</button><button type="button" class="k-quiet" data-a="again">العب تاني</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim');
+      <div class="row"><button type="button" class="k-go" data-first data-a="next">المحطة التالية</button><button type="button" class="k-quiet" data-a="again">العب تاني</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim'); Sc.finish($('.result', ui));
     ui.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'map') home(); else go(b.dataset.a === 'again' ? s : stops[stops.indexOf(s) + 1] || stops[0]); };
   }
 
@@ -190,7 +190,7 @@
     show(`<div class="panel intro"><small>${esc(units[s.ui].title)}</small><h1>طاولة العاصفة</h1><p class="idea">العب بطاقات بينها نمط. اجمعها، واضرب في رقم النمط، وصغّر العاصفة.</p>
       <div class="demo" dir="ltr"><b>4</b><b>6</b><b>8</b><span>(4 + 6 + 8) × 3 = 54</span></div><p>كلها زوجية؟ يبقى اضرب في 3.</p><button type="button" class="k-go huge" data-first>يلا!</button></div>`, 'dim');
     ui.onclick = (e) => { if (!e.target.closest('.k-go')) return; A.wake(); open(); Main.table = new window.KeepersTable(root, { unit: units[s.ui].title, leave: home, ask: () => ask('سؤال من هذا العالم').then(open),
-      done: (r) => { if (window.Hunt) window.Hunt.played('keepers'); root.hidden = true; root.innerHTML = ''; const f = map.finish(bossKey(s.u), r.right, Math.max(1, r.total)); show(`<div class="panel result"><div class="stars3">${[1, 2, 3].map((k) => `<i class="${k <= f.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>هدأت العاصفة!</h1><p class="count">أكملت ${esc(units[s.ui].title)}</p><div class="row"><button type="button" class="k-go" data-first data-a="next">العالم التالي</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim'); ui.onclick = (ev) => { const b = ev.target.closest('[data-a]'); if (b) b.dataset.a === 'map' ? home() : go(stops[stops.indexOf(s) + 1] || stops[0]); }; } }); };
+      done: (r) => { if (window.Hunt) window.Hunt.played('keepers'); Sc.add(Sc.ofBook(MOD), r.right, r.total); root.hidden = true; root.innerHTML = ''; const f = map.finish(bossKey(s.u), r.right, Math.max(1, r.total)); show(`<div class="panel result"><div class="stars3">${[1, 2, 3].map((k) => `<i class="${k <= f.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>هدأت العاصفة!</h1><p class="count">أكملت ${esc(units[s.ui].title)}</p><div class="row"><button type="button" class="k-go" data-first data-a="next">العالم التالي</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim'); Sc.finish($('.result', ui)); ui.onclick = (ev) => { const b = ev.target.closest('[data-a]'); if (b) b.dataset.a === 'map' ? home() : go(stops[stops.indexOf(s) + 1] || stops[0]); }; } }); };
   }
 
   function go(s, back) { saveRun(); try { history.replaceState(null, '', `?m=${MOD}&s=${stops.indexOf(s)}`); } catch (e) { /* opened straight from the folder: the address cannot change */ } $('#table').hidden = true; cv.hidden = false; delete ui.dataset.lock; if (s.boss) table(s); else intro(s, back); }
@@ -218,6 +218,7 @@
   window.KeepersArt.load(map.cape()).then(() => {
     const id = url.get('lesson'); const s = url.has('s') ? stops[url.get('s')] : id ? stops.find((x) => keyOf(x) === id) : null;
     const run = loadRun(); const start = () => { if (s) go(s, run && run.key === keyOf(s) ? run : null); else title(); };
+    Sc.start('keepers', 'حُرّاس النيل', Sc.ofBook(MOD));
     if (P.active) start(); else P.form(ui, MOD, null, (bk) => (bk === MOD ? start() : enter(bk)));
   });
 })();

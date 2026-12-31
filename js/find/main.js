@@ -9,6 +9,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   let st = { mode: 'word', scene: 0, found: {} }; try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* first visit */ }
   if (!MODES[st.mode]) st.mode = 'word'; if (!SCENES[st.scene]) st.scene = 0;
+  if (window.Score.focus === 'english') st.mode = 'english'; else if (window.Score.focus === 'arabic' && st.mode === 'english') st.mode = 'word';
   const save = () => localStorage.setItem(KEY, JSON.stringify(st)); const k = () => `${st.mode}|${SCENES[st.scene].id}`; const got = (key = k()) => st.found[key] || (st.found[key] = []);
   let things = []; let kid = null; let target = null; let misses = 0; let talking = false; let busy = false; let quiet = 0; let cheerTo = 0; let shape = ''; let turn = 0; let playing = false;
 
@@ -68,13 +69,13 @@
   async function touch(o) {
     if (!playing || busy || !target) return; S.wake(); quiet = 0; act(o, 'jump'); word(o);
     if (o.t.id !== target.id) { misses++; S.card(misses % 4); if (misses > 1) setTimeout(() => help(misses > 2 ? 2 : 1), 500); say(name(o.t, st.mode)); return; }
-    busy = true; const t = target; got().push(t.id); save(); S.right(); cheerTo = performance.now() + 1500; spark(o); hud(); $('#ask').textContent = st.mode === 'riddle' ? t.why : name(t, st.mode);
+    busy = true; window.Score.add(st.mode === 'english' ? 'english' : 'arabic', misses ? 0 : 1); const t = target; got().push(t.id); save(); S.right(); cheerTo = performance.now() + 1500; spark(o); hud(); $('#ask').textContent = st.mode === 'riddle' ? t.why : name(t, st.mode);
     const n = playing; await Promise.all([say(...(st.mode === 'riddle' ? [t.ar, t.why] : [name(t, st.mode)])), wait(st.mode === 'riddle' ? 3200 : 1500)]); if (n !== playing) return; busy = false; next();
   }
   function spark(o) { for (let i = 0; i < (still ? 0 : 12); i++) { const a = i / 12 * Math.PI * 2; const p = mk('path', { d: 'M0-16l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z', class: 'spark', transform: `translate(${o.x} ${o.y})`, style: `--dx:${Math.cos(a) * 190}px;--dy:${Math.sin(a) * 190}px` }, stage); const inner = mk('g', {}, stage); inner.setAttribute('transform', `translate(${o.x} ${o.y})`); p.removeAttribute('transform'); inner.appendChild(p); setTimeout(() => inner.remove(), 900); } }
   function finish() {
     target = null; playing = false; if (window.Hunt) window.Hunt.played('find'); cheerTo = performance.now() + 5000; S.big(); hud(); say(DONE); const more = SCENES.findIndex((s, i) => i !== st.scene && got(`${st.mode}|${s.id}`).length < s.things.length);
-    panel(`<h1>لقيت كل الحاجات!</h1><p>${SCENES[st.scene].name}: ${ar(SCENES[st.scene].things.length)} حاجات في الألبوم.</p>${more >= 0 ? `<button type="button" class="go" data-scene="${more}">يلا على «${SCENES[more].name}»</button>` : '<p>خلّصت كل الصور في اللعبة دي. جرّب نوع تاني!</p>'}<div class="row"><button type="button" data-again>العب الصورة دي تاني</button><button type="button" data-home>كل الصور</button></div>`);
+    panel(`<h1>لقيت كل الحاجات!</h1><p>${SCENES[st.scene].name}: ${ar(SCENES[st.scene].things.length)} حاجات في الألبوم.</p>${more >= 0 ? `<button type="button" class="go" data-scene="${more}">يلا على «${SCENES[more].name}»</button>` : '<p>خلّصت كل الصور في اللعبة دي. جرّب نوع تاني!</p>'}<div class="row"><button type="button" data-again>العب الصورة دي تاني</button><button type="button" data-home>كل الصور</button></div>`); window.Score.finish(document.querySelector('#panel').firstElementChild, st.mode === 'english' ? 'english' : 'arabic');
   }
   const panel = (h) => { $('#panel').innerHTML = `<div class="card">${h}</div>`; $('#panel').hidden = false; const b = $('#panel .go') || $('#panel button'); if (b) b.focus(); };
   function start(i) { V.stop(); st.scene = i; save(); target = null; busy = false; build(); $('#panel').hidden = true; playing = {}; next(); }
@@ -89,5 +90,5 @@
   $('#again').onclick = () => { S.wake(); if (target && !busy) { quiet = 0; say(ask(target, st.mode)); } }; $('#home').onclick = home;
   addEventListener('resize', () => { const b = stage.getBoundingClientRect(); if ((b.height > b.width ? 'up' : 'wide') !== shape) build(); });
   window.FindGame = { get target() { return target && target.id; }, get busy() { return busy; }, touch: (id) => touch(things.find((o) => o.t.id === id)), get misses() { return misses; } };
-  build(); home(); requestAnimationFrame(loop);
+  build(); home(); requestAnimationFrame(loop); window.Score.start('find', 'اسمع ودوّر', st.mode === 'english' ? 'english' : 'arabic');
 })();

@@ -1,0 +1,51 @@
+/**
+ * أبطال التعليم: حفظ تقدّم العيلة على جوجل شيت.
+ * الكود ده بيشتغل في حساب جوجل بتاعك إنت، وبيعمل شيت واحد عندك في درايف. محدش غيرك بيشوف الشيت.
+ * اللي معاه لينك العيلة يقدر يكمّل اللعب ويشوف أسماء اللاعبين ونجومهم، فابعته لأجهزة العيلة بس.
+ */
+var NAMES = { arabic: 'عربي', mathematics: 'رياضيات', english: 'إنجليزي', science: 'علوم', social_studies: 'دراسات', religion: 'دين', french: 'فرنساوي', puzzles: 'ألغاز' };
+var GAMES = { runner: 'سباق', maze: 'متاهة', mirrors: 'مرايا', sling: 'مقلاع', khan_duo: 'التحدي', matching: 'توصيل', memory: 'ذاكرة', balloon: 'بالونات', seesaw: 'ميزان', word_builder: 'كلمات', puzzle_city: 'البوابة', space_garden: 'حديقة الفضاء', concept_links: 'أسباب', keepers: 'حُرّاس النيل', forest: 'غابة الأسرار', find: 'اسمع ودوّر', francais: 'فيلو', lessons: 'الدروس' };
+var PIECE = 45000; var MOST = 12;
+
+function book() {
+  var store = PropertiesService.getScriptProperties(); var id = store.getProperty('sheet');
+  if (id) return SpreadsheetApp.openById(id);
+  var b = SpreadsheetApp.create('أبطال التعليم: تقدّم العيلة'); store.setProperty('sheet', b.getId());
+  b.getSheets()[0].setName('النجوم'); b.insertSheet('السجل').appendRow(['الوقت', 'الاسم', 'اللعبة', 'المادة', 'نجوم', 'صح من أول مرة', 'عدد الأسئلة']); b.insertSheet('الحفظ (ما تغيّرش هنا)');
+  return b;
+}
+function text(x, n) { return String(x === undefined || x === null ? '' : x).replace(/^[=+\-@\s]+/, '').slice(0, n); }
+function num(x) { x = Math.floor(Number(x)); return x > 0 && x < 1e7 ? x : 0; }
+/* عمود لكل حاجة: الرقم، النسخة، الاسم، الوش، الكتاب، النجوم، آخر مرة، عدد القطع، وبعدها التقدّم نفسه مقطّع. */
+function rows(s) { var n = s.getLastRow(); return n ? s.getRange(1, 1, n, 8).getValues() : []; }
+function people(all) { return all.map(function (r) { return { id: String(r[0]).slice(1), rev: Number(r[1]), name: String(r[2]).slice(1), face: String(r[3]), book: String(r[4]) }; }); }
+function load(s, at, r) { var n = Number(r[7]); if (!n) return {}; return JSON.parse(s.getRange(at + 1, 9, 1, n).getValues()[0].map(function (x) { return String(x).slice(1); }).join('')); }
+function stars(b, all) {
+  var s = b.getSheetByName('النجوم'); var keys = Object.keys(NAMES); var out = [['الاسم', 'السنة', 'كل النجوم'].concat(keys.map(function (k) { return NAMES[k]; })).concat(['آخر لعب'])];
+  var list = all.map(function (r) { var st = JSON.parse(String(r[5]).slice(1) || '{}'); var each = keys.map(function (k) { return num(st[k]); }); return [String(r[2]).slice(1), String(r[4]).slice(0, 2) === 'G4' ? 'رابعة' : 'أولى', each.reduce(function (a, c) { return a + c; }, 0)].concat(each).concat([r[6]]); });
+  list.sort(function (a, c) { return c[2] - a[2]; }); out = out.concat(list); s.clearContents(); s.getRange(1, 1, out.length, out[0].length).setValues(out); s.setFrozenRows(1);
+}
+function handle(q) {
+  var b = book(); var s = b.getSheetByName('الحفظ (ما تغيّرش هنا)'); var all = rows(s);
+  if (q.op === 'hello') return { ok: true, v: 1, sheet: b.getUrl(), players: people(all) };
+  if (q.op === 'log') { var l = b.getSheetByName('السجل'); var add = (q.rows || []).slice(0, 100).map(function (r) { return [new Date(Number(r[0]) || Date.now()), text(r[1], 12), GAMES[r[2]] || '', NAMES[r[3]] || '', num(r[4]), num(r[5]), num(r[6])]; }); var last = l.getLastRow(); var from = Math.max(2, last - 150); var had = last >= from ? l.getRange(from, 1, last - from + 1, 4).getValues().map(function (r) { return new Date(r[0]).getTime() + r[1] + r[3]; }) : []; add = add.filter(function (r) { return had.indexOf(r[0].getTime() + r[1] + r[3]) < 0; }); if (add.length) l.getRange(l.getLastRow() + 1, 1, add.length, 7).setValues(add); return { ok: true }; }
+  if (!/^[a-z0-9]{6,24}$/.test(q.id || '')) return { ok: false, error: 'id' };
+  var at = all.map(function (r) { return String(r[0]).slice(1); }).indexOf(q.id); var old = at < 0 ? null : all[at];
+  if (q.op === 'get') return { ok: true, rev: old ? Number(old[1]) : 0, data: old ? load(s, at, old) : {} };
+  if (q.op === 'put') {
+    if ((old ? Number(old[1]) : 0) !== Number(q.rev)) return { ok: false, conflict: true, rev: old ? Number(old[1]) : 0, data: old ? load(s, at, old) : {} };
+    if (!old && all.length >= MOST) return { ok: false, error: 'full' };
+    var t = JSON.stringify(q.data || {}); if (t.length > PIECE * 15) return { ok: false, error: 'big' };
+    var p = q.player || {}; var st = {}; Object.keys(NAMES).forEach(function (k) { st[k] = num((p.stars || {})[k]); }); var parts = []; for (var i = 0; i < t.length; i += PIECE) parts.push('~' + t.slice(i, i + PIECE));
+    var row = ['~' + q.id, Number(q.rev) + 1, '~' + text(p.name, 12), text(p.face, 4), /^G[14]_[A-Z]{2,3}_T[12]$/.test(p.book) ? p.book : 'G1_MA_T1', '~' + JSON.stringify(st), new Date(), parts.length].concat(parts);
+    if (at < 0) { at = all.length; all.push(row.slice(0, 8)); } else all[at] = row.slice(0, 8);
+    s.getRange(at + 1, 1, 1, row.length).setValues([row]); stars(b, all); return { ok: true, rev: Number(q.rev) + 1 };
+  }
+  return { ok: false, error: 'op' };
+}
+function doPost(e) {
+  var lock = LockService.getScriptLock(); var out;
+  try { lock.waitLock(25000); out = handle(JSON.parse(e.postData.contents)); SpreadsheetApp.flush(); } catch (x) { out = { ok: false, error: 'server' }; } finally { lock.releaseLock(); }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() { return ContentService.createTextOutput('شغال! انسخ لينك الصفحة دي وحطه في اللعبة.'); }

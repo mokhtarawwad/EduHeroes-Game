@@ -3,7 +3,7 @@
  * Everything stays in this browser. A friend on another computer joins by a short code that holds only a nickname, a face, a level and stars.
  */
 (function () {
-  const KEY = 'eduheroes_players'; const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_stars', 'eduheroes_xp'];
+  const KEY = 'eduheroes_players'; const OWN = window.EduSave.OWN; // js/score.js keeps the one list of what belongs to a player
   const FACES = ['🦁', '🐱', '🦋', '🐬', '🦊', '🐢', '🐪', '🌻', '🦉', '🐰', '🚀', '⭐']; const esc = (s) => window.EduUI.esc(s);
   const read = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) || or; } catch (e) { return or; } };
   const db = () => { const d = read(KEY, {}); return { active: d.active || null, list: d.list || [], friends: d.friends || [] }; };
@@ -14,10 +14,10 @@
   const cleanName = (s) => String(s || '').replace(/[<>&"'`\u2066-\u2069\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 
   const Players = window.KeepersPlayers = {
-    FACES, get active() { const d = db(); return d.list.find((p) => p.id === d.active) || null; }, get list() { return db().list; },
+    FACES, clean: cleanName, get active() { const d = db(); return d.list.find((p) => p.id === d.active) || null; }, get list() { return db().list; },
     /** The first player takes over what was already played on this device; later ones start fresh. */
     add(name, face, book) { const d = db(); const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: cleanName(name) || 'بطل', face: FACES.includes(face) ? face : FACES[0], book }; const first = !d.list.length; if (!first && d.active) keep(d.active); d.list.push(p); d.active = p.id; put(d); if (!first) OWN.forEach((k) => localStorage.removeItem(k)); return p; },
-    use(id) { const d = db(); if (d.active === id || !d.list.some((p) => p.id === id)) return; if (d.active) keep(d.active); const o = read(shelf(id), {}); OWN.forEach((k) => (o[k] === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, o[k]))); d.active = id; put(d); },
+    use(id) { const d = db(); if (d.active === id || !d.list.some((p) => p.id === id)) return; keep(d.active || 'guest'); const o = read(shelf(id), {}); OWN.forEach((k) => (o[k] === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, o[k]))); d.active = id; put(d); },
     board() {
       const d = db(); const rows = d.list.map((p) => ({ ...p, me: p.id === d.active, ...score(p.id === d.active ? localStorage.getItem('eduheroes_map') : read(shelf(p.id), {}).eduheroes_map) })).concat(d.friends.map((f) => ({ ...f, friend: true })));
       return rows.sort((a, b) => b.level - a.level || b.stars - a.stars);

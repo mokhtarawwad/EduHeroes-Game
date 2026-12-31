@@ -45,13 +45,15 @@ class EduHeroesApp {
     this.updateHUD();
 
     // 4. Check whether to show 3-Step Wizard or resume previous session
+    const focus = window.Score ? window.Score.focus : 'all'; const chosen = focus !== 'all' && focus !== 'french' ? focus : null; // the subject chosen on the island
     const savedGrade = (window.Hunt && window.Hunt.grade()) || localStorage.getItem('eduheroes_grade'); // the class chosen on the island counts here too
-    const savedTerm = localStorage.getItem('eduheroes_term');
-    const savedSubj = localStorage.getItem('eduheroes_subj');
+    const savedTerm = localStorage.getItem('eduheroes_term') || (chosen ? 'T1' : null);
+    const savedSubj = chosen || localStorage.getItem('eduheroes_subj');
 
     // index.html?play=maze opens one game of the island for a short round.
     const play = new URLSearchParams(location.search).get('play');
     if (play && this.startStation(play)) return;
+    if (window.Score) window.Score.start('lessons', 'رحلة الدروس', chosen || 'all');
 
     // index.html?games=G1_AR_T1 opens a short round of the quick games for that book.
     const want = (new URLSearchParams(location.search).get('games') || '').match(/^(G[14])_(MA|AR|EN|SCI|SOC|REL)_(T[12])$/);
@@ -343,18 +345,20 @@ class EduHeroesApp {
   leaveStation() { this.station = null; document.body.classList.remove('station'); }
 
   /** One game of the island: three questions from all subjects of the class, the ones not met lately first. */
-  startStation(id) {
+  startStation(id, again = false) {
     const DB = window.QuestionDB; const R = window.GameRouter;
     if (!DB || !window.Hunt || !R.gameCatalog.some((g) => g.id === id)) return false;
     this.selectedGrade = window.Hunt.grade() || 'G1';
     this.selectedTerm = localStorage.getItem('eduheroes_term') === 'T2' ? 'T2' : 'T1';
-    const from = (term) => ['arabic', 'mathematics', 'english', 'science', 'social_studies', 'religion'].flatMap((subject) => DB.getQuestions({ grade: this.selectedGrade, term, subject, limit: 9999 }))
+    // One chosen subject means every question of the round is from it. ?all=1 opens a game that has none of that subject.
+    const S = window.Score; const only = S && S.focus !== 'all' && S.allows(id) && !new URLSearchParams(location.search).get('all') ? S.focus : null;
+    const from = (term) => (only ? [only] : ['arabic', 'mathematics', 'english', 'science', 'social_studies', 'religion']).flatMap((subject) => DB.getQuestions({ grade: this.selectedGrade, term, subject, limit: 9999 }))
       .filter((q) => R.compatibleGames(q).includes(id));
     const memo = window.Hunt.load(); const seen = memo.seen; const g1 = this.selectedGrade === 'G1'; const own = window.Young ? window.Young.words(id, this.selectedGrade, seen, memo.plays[id]) : null;
     let pool = own || from(this.selectedTerm);
     if (pool.length < 3 && !own) pool = pool.concat(from(this.selectedTerm === 'T1' ? 'T2' : 'T1'));
     // English turns every instruction into English, which a six year old cannot follow yet; it stays in the English lessons.
-    if (g1) { const arabic = pool.filter((q) => q.subject !== 'english'); if (arabic.length >= 3) pool = arabic; }
+    if (g1 && !only) { const arabic = pool.filter((q) => q.subject !== 'english'); if (arabic.length >= 3) pool = arabic; }
     // Questions about a story that is not on the screen belong to the lesson, not to the island.
     pool = pool.filter((q) => !/^G4_AR_(T1_N01_05_[13]|T1_N03_01_2|T2_N05_01_[25])$/.test(q.id));
     if (!pool.length) return false; const journey = id === 'space_garden' || id === 'concept_links'; if (!own) pool = DB.shuffleArray(pool).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id));
@@ -364,7 +368,8 @@ class EduHeroesApp {
     if (journey) pick.length = 1; // one long journey is one round
     window.Hunt.saw(pick.map((q) => q.id));
     this.station = id; this.activeLessonKey = null; this.activeQuestions = pick;
-    document.body.classList.add('station'); this.hideWizard(); R.setAutoVariety(false); this.startRound();
+    document.body.classList.add('station'); this.hideWizard(); R.setAutoVariety(false);
+    const go = () => this.startRound(); if (S && !again) S.start(id, R.gameCatalog.find((g) => g.id === id).nameAr, only || 'all', go); else go();
     return true;
   }
 
@@ -444,7 +449,7 @@ class EduHeroesApp {
     router.updatePillsUI();
     const mount = document.getElementById('gameMountContainer');
     mount.innerHTML = `
-      <div id="roundCard" dir="rtl" style="margin:auto;text-align:center;padding:32px;max-width:560px;background:#fff9e8;border:4px solid #a8672b;border-radius:28px;box-shadow:0 10px 0 #7a4519,0 20px 40px rgba(40,20,5,.4);">
+      <div id="roundCard" dir="rtl" style="margin:auto;text-align:center;padding:clamp(16px,3vw,32px);width:100%;max-width:600px;box-sizing:border-box;background:#fff9e8;border:4px solid #a8672b;border-radius:28px;box-shadow:0 10px 0 #7a4519,0 20px 40px rgba(40,20,5,.4);">
         <div style="font-size:64px;">${icon}</div>
         <h2 style="font-size:30px;font-weight:900;color:#0f172a;margin:8px 0;">${title}</h2>
         <p style="font-size:18px;font-weight:700;color:#334155;margin-bottom:22px;">${text}</p>
@@ -455,6 +460,9 @@ class EduHeroesApp {
     mount.querySelectorAll('[data-b]').forEach((el) => { el.onclick = buttons[Number(el.dataset.b)].run; });
   }
 
+  /** The race board of the subject goes under the result, above the buttons. */
+  showBoard() { const c = document.querySelector('#roundCard > div:last-child'); if (window.Score && c) { const d = document.createElement('div'); d.innerHTML = window.Score.result(window.Score.end(this.selectedSubject)); d.style.marginBottom = '18px'; c.before(d); } }
+
   showRoundEnd() {
     const { total, firstTry } = this.round;
     if (window.EduLog) window.EduLog.sessionEnded({ total, firstTry });
@@ -462,8 +470,8 @@ class EduHeroesApp {
     if (this.station) {
       const id = this.station; const hit = window.Hunt.played(id); const g1 = this.selectedGrade === 'G1'; const n = (x) => x.toLocaleString(g1 ? 'ar-EG' : 'en-US'); const journey = id === 'space_garden' || id === 'concept_links'; if (window.Young) window.Young.read(hit ? window.Young.LINES.piece : window.Young.LINES.done, this.selectedGrade);
       this.showCard(hit ? '🧩' : '🏆', hit ? 'خدت قطعة من خريطة الكنز!' : 'خلّصت اللعبة يا بطل!', journey ? 'خلّصت الرحلة كلها لحد الآخر.' : firstTry ? `جاوبت من أول محاولة على ${n(firstTry)} من ${n(total)}` : 'فكّرت وجرّبت تاني لحد ما وصلت. كده بنتعلم!',
-        [{ label: hit ? 'رجّع القطعة للجزيرة' : 'الجزيرة', run: () => { location.href = 'map.html'; } }, { label: 'العب تاني', run: () => this.startStation(id) }]);
-      return;
+        [{ label: hit ? 'رجّع القطعة للجزيرة' : 'الجزيرة', run: () => { location.href = 'map.html'; } }, { label: 'العب تاني', run: () => this.startStation(id, true) }]);
+      this.showBoard(); return;
     }
     if (this.activeLessonKey && window.Hunt) window.Hunt.played('lessons');
     const again = { label: '🔁 العب مرة أخرى', run: () => {
@@ -478,6 +486,7 @@ class EduHeroesApp {
     const index = { label: en ? '🗺️ Map' : '🗺️ الخريطة', run: () => window.AdventureMap.open() || this.openCurriculumIndexModal() };
     this.showCard(won ? '⭐'.repeat(won.stars) : '🏆', en ? 'You did it, hero!' : (this.activeLessonKey ? 'أنهيت الدرس يا بطل!' : 'أنهيت الجولة يا بطل!'),
       (found ? `<b>${en ? 'You found out:' : 'اكتشافك:'}</b> ${window.EduUI.esc(found.idea)}<br>` : '') + (en ? `${firstTry} of ${total} on the first try` : `أجبت من أول محاولة عن ${firstTry} من ${total}`) + (won && won.cape ? `<br><b style="color:${won.cape.color}">🦸 ${en ? 'New cape on the map!' : `عباءة جديدة: ${won.cape.name}`}</b>` : ''), this.activeLessonKey ? [index, again] : [again, index]);
+    this.showBoard();
   }
 
   updateBreadcrumb() {
@@ -570,6 +579,7 @@ class EduHeroesApp {
     if (!result.success) {
       // A missed question comes back once at the end of the round. No stars, no fanfare.
       if (!isRetry) {
+        if (window.Score) window.Score.add(q.subject, 0, 1);
         this.retried.add(q.id);
         this.activeQuestions = [...this.activeQuestions, q];
       }
@@ -580,6 +590,8 @@ class EduHeroesApp {
     const stars = Math.max(1, 3 - mistakes);
     const xp = result.xp || 0;
     if (firstTry && !isRetry) this.round.firstTry++;
+    const long = this.station === 'space_garden' || this.station === 'concept_links'; // one long journey is a whole round
+    if (window.Score && !isRetry) window.Score.add(q.subject, firstTry ? 1 : 0, 1, long ? 3 : firstTry ? 1 : 0);
     if (window.soundSynth) window.soundSynth.playFanfare();
     this.totalXP += xp;
     this.totalStars += stars;

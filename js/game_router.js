@@ -191,7 +191,7 @@
       const q = this.currentQuestion;
       // From the island every game is one tap away: the pills open another game with its own questions.
       const app = window.eduHeroesApp; const station = app && app.station;
-      const allowed = station ? this.gameCatalog.map((g) => g.id) : this.compatibleGames(q);
+      const allowed = station ? this.gameCatalog.map((g) => g.id).filter((g) => g === station || !window.Score || window.Score.allows(g)) : this.compatibleGames(q);
 
       let html = `
         <div class="game-picker-group" role="group" aria-label="اختيار نوع اللعبة">

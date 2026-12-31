@@ -56,8 +56,8 @@
     window.ForestLab.run($('.lab-box', ui), st.lab, async () => {
       const qs = window.EduUI.shuffle(questions[l].slice()).sort((a, b) => order[a.stage] - order[b.stage]); let right = 0; let n = 0; const head = { explain: 'ليه حصل كده؟', predict: 'توقّع: ماذا لو...', apply: 'استعمل الفكرة' };
       for (const q of qs.slice(0, 4)) { n++; if (await askOne(q, `${head[q.stage]} (${n}/${Math.min(4, qs.length)})`)) right++; }
-      if (window.Hunt) window.Hunt.played('forest'); const first = !save.done[l]; map.finish(l, right, n); save.done[l] = Math.max(save.done[l] || 0, right >= n * 0.8 ? 3 : right >= n / 2 ? 2 : 1); if (first) save.dew += 5; const r = regOf(l); const left = r.lessons.filter((x) => !save.done[x]).length; A.big(); pickQuest(left ? r : null); store();
-      show(`<div class="paper"><div class="big-pic glow">${icon(st.icon)}</div><h1>اكتشاف جديد!</h1><p class="idea">${esc(L.idea)}</p>${say(L.idea)}<p>${'⭐'.repeat(save.done[l])}</p><p>${left ? `باقي ${left} من أسرار ${r.name}.` : `كل أسرار ${r.name} معك. الشجرة الكبيرة بدأت تتحرك!`}</p><button type="button" class="go" data-first data-x>يلا نكمّل الرحلة</button></div>`); $('[data-x]', ui).onclick = () => { back(); world.burst(s.x, s.y - 40, '#ffd34d', 40); };
+      if (window.Hunt) window.Hunt.played('forest'); window.Score.add('science', right, n); const first = !save.done[l]; map.finish(l, right, n); save.done[l] = Math.max(save.done[l] || 0, right >= n * 0.8 ? 3 : right >= n / 2 ? 2 : 1); if (first) save.dew += 5; const r = regOf(l); const left = r.lessons.filter((x) => !save.done[x]).length; A.big(); pickQuest(left ? r : null); store();
+      show(`<div class="paper"><div class="big-pic glow">${icon(st.icon)}</div><h1>اكتشاف جديد!</h1><p class="idea">${esc(L.idea)}</p>${say(L.idea)}<p>${'⭐'.repeat(save.done[l])}</p><p>${left ? `باقي ${left} من أسرار ${r.name}.` : `كل أسرار ${r.name} معك. الشجرة الكبيرة بدأت تتحرك!`}</p><button type="button" class="go" data-first data-x>يلا نكمّل الرحلة</button></div>`); { const d = window.Score.finish($('.paper', ui), 'science'); $('[data-x]', ui).before(d); } $('[data-x]', ui).onclick = () => { back(); world.burst(s.x, s.y - 40, '#ffd34d', 40); };
     });
   }
 
@@ -128,5 +128,6 @@
     });
     world.cape = capeColor(); const want = url.get('lesson'); pickQuest(); if (want && STATIONS[want] && !save.done[want] && world.open.has(regOf(want).id)) { world.quest = want; world.goal = null; } world.look(); requestAnimationFrame((n) => world.frame(n)); title(); setInterval(() => { if (!world.paused) store(); }, 8000); window.addEventListener('pagehide', store); Main.ready = true;
   }
+  window.Score.start('forest', 'غابة الأسرار', 'science');
   boot().catch((e) => { ui.className = 'cover'; ui.innerHTML = '<div class="title"><h1>غابة الأسرار</h1><p>حصلت مشكلة في فتح الغابة. أعد فتح الصفحة.</p></div>'; console.error(e); });
 })();
