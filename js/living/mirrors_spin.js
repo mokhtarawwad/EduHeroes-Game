@@ -1,7 +1,7 @@
 /**
  * Mirrors that turn all the way round (360 degrees). The child holds a mirror and turns it; the light follows at once and the child aims it.
  * Later levels: two or three suns whose light has to meet on the same gem, a second mirror on the way, and stones in between.
- * Every gem can be reached, so the light alone never gives the answer away. This round takes turns with the tap-the-mirror round.
+ * Every gem can be reached, so the light alone never gives the answer away. mirrors_lens.js decides whose turn it is.
  */
 (function (window) {
   'use strict';
@@ -35,11 +35,15 @@
     ray(s) {
       let p = [s.x, s.y]; let d = [Math.cos(s.a), Math.sin(s.a)]; const pts = [p]; const hits = []; let last = null;
       for (let n = 0; n < 14; n++) {
-        let t = Infinity; let hit = null; for (const m of this.mirrors) { if (m === last) continue; const ex = Math.cos(m.th); const ey = Math.sin(m.th); const q = d[0] * ey - d[1] * ex; if (Math.abs(q) < 1e-4) continue; const rx = m.x + 0.5 - p[0]; const ry = m.y + 0.5 - p[1]; const k = (rx * ey - ry * ex) / q; const along = (rx * d[1] - ry * d[0]) / q; if (k > 1e-4 && k < t && Math.abs(along) <= HALF) { t = k; hit = m; } }
-        for (const g of this.gems) { if (g.o.gone) continue; const rx = g.x + 0.5 - p[0]; const ry = g.y + 0.5 - p[1]; const k = rx * d[0] + ry * d[1]; const o = Math.hypot(rx - d[0] * k, ry - d[1] * k); if (k > 0 && o < GEM) { const z = Math.max(0, k - GEM * 0.5); if (z < t) { t = z; hit = g; } } }
+        let t = Infinity; let hit = null; let side = 0; for (const m of this.mirrors) { if (m === last) continue; const ex = Math.cos(m.th); const ey = Math.sin(m.th); const q = d[0] * ey - d[1] * ex; if (Math.abs(q) < 1e-4) continue; const rx = m.x + 0.5 - p[0]; const ry = m.y + 0.5 - p[1]; const k = (rx * ey - ry * ex) / q; const along = (rx * d[1] - ry * d[0]) / q; if (k > 1e-4 && k < t && Math.abs(along) <= (this.half || HALF)) { t = k; hit = m; } }
+        for (const l of this.lenses || []) { if (l === last || !l.on) continue; const ex = Math.cos(l.th); const ey = Math.sin(l.th); const q = d[0] * ey - d[1] * ex; if (Math.abs(q) < 1e-4) continue; const rx = l.sx - p[0]; const ry = l.sy - p[1]; const k = (rx * ey - ry * ex) / q; const along = (rx * d[1] - ry * d[0]) / q; if (k > 1e-4 && k < t && Math.abs(along) <= 0.45) { t = k; hit = l; } }
+        for (const g of this.gems) { if (g.o.gone) continue; const rx = g.x + 0.5 - p[0]; const ry = g.y + 0.5 - p[1]; const k = rx * d[0] + ry * d[1]; const o = Math.hypot(rx - d[0] * k, ry - d[1] * k); const big = this.need ? 0.6 : GEM; if (k > 0 && o < big) { const z = this.need ? k : Math.max(0, k - GEM * 0.5); if (z < t) { t = z; hit = g; side = rx * d[1] - ry * d[0]; } } }
         for (const r of this.rocks) { const k = this.box(p, d, r.x + 0.06, r.y + 0.06, r.x + 0.94, r.y + 0.94); if (k !== null && k > 1e-4 && k < t) { t = k; hit = r; } }
         if (!hit) { const ks = [d[0] > 0 ? (this.C - p[0]) / d[0] : d[0] < 0 ? -p[0] / d[0] : Infinity, d[1] > 0 ? (this.R - p[1]) / d[1] : d[1] < 0 ? -p[1] / d[1] : Infinity].filter((k) => k > 1e-4); t = Math.min(...ks); pts.push([p[0] + d[0] * t, p[1] + d[1] * t]); return { pts, hits, end: 'out' }; }
-        p = [p[0] + d[0] * t, p[1] + d[1] * t]; pts.push(p); if (hit.type === 'gem') return { pts, hits, end: 'gem', o: hit.o }; if (hit.type === 'rock') return { pts, hits, end: 'rock' };
+        p = [p[0] + d[0] * t, p[1] + d[1] * t]; pts.push(p); if (hit.type === 'gem') return { pts, hits, end: 'gem', o: hit.o, off: side }; if (hit.type === 'rock') return { pts, hits, end: 'rock' };
+        if (hit.kind) { // a thin lens: the farther from the middle, the more the ray bends
+          const e = [Math.cos(hit.th), Math.sin(hit.th)]; let n = [e[1], -e[0]]; if (n[0] * d[0] + n[1] * d[1] < 0) n = [-n[0], -n[1]]; const h = (p[0] - hit.sx) * e[0] + (p[1] - hit.sy) * e[1]; const k = (d[0] * e[0] + d[1] * e[1]) / (d[0] * n[0] + d[1] * n[1]) - h / hit.f; const z = Math.hypot(1, k); d = [(n[0] + e[0] * k) / z, (n[1] + e[1] * k) / z]; last = hit; continue;
+        }
         const a = Math.atan2(d[1], d[0]); hits.push({ m: hit, a, p }); const b = 2 * hit.th - a; d = [Math.cos(b), Math.sin(b)]; last = hit;
       }
       return { pts, hits, end: 'loop' };
@@ -88,7 +92,5 @@
     }
   }
 
-  // The two rounds take turns: tap the mirrors, then turn the mirrors.
-  const KEY = 'eduheroes_mirror_round'; function Round(o) { const n = Number(localStorage.getItem(KEY)) || 0; localStorage.setItem(KEY, String(n + 1)); return new (n % 2 ? Spin : Mirrors)(o); } Object.assign(Round, { ID: Mirrors.ID, ICON: Mirrors.ICON, SUB: Mirrors.SUB }); L.Spin = Spin;
-  window.GameRouter.registerEngine('mirrors', Round);
+  L.Spin = Spin;
 })(window);
