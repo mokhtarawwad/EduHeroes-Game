@@ -89,3 +89,10 @@
     }
   };
 })();
+/** The way back. A game opened from the games page (home.html) goes back there; any other goes back to the island. */
+(function () {
+  let home = ''; try { home = sessionStorage.getItem('eduheroes_home') || ''; } catch (e) { /* private mode */ } if (home && /map\.html$/.test(location.pathname) && !document.referrer) { home = ''; sessionStorage.removeItem('eduheroes_home'); } if (!/^home\.html\?v=[123]$/.test(home)) home = '';
+  window.EduHome = { url: home || 'map.html', go() { location.href = this.url; } }; if (!home || /home\.html$/.test(location.pathname)) return;
+  const fix = () => { document.querySelectorAll('header a, .side a').forEach((a) => { if (/^(arcade|birds|crossword|find|francais)\.html$/.test(a.getAttribute('href'))) a.hidden = true, a.style.display = 'none'; }); document.querySelectorAll('a[href="map.html"]').forEach((a) => { a.href = home; a.setAttribute('aria-label', 'كل الألعاب'); a.textContent = a.textContent.trim().length > 3 ? '🏠 كل الألعاب' : '🏠'; }); if (document.getElementById('land') && !document.getElementById('toHome')) { const a = document.createElement('a'); a.id = 'toHome'; a.href = home; a.textContent = '🏠 كل الألعاب'; a.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:50;padding:12px 18px;border-radius:16px;background:#fff8e2;color:#35210f;border:3px solid #a8672b;font-weight:800;font-size:18px;text-decoration:none'; document.body.append(a); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();

@@ -364,7 +364,7 @@
       if (this.stones && !this.finale) for (const s of this.stones) if (!s.off && dist(s, h) < 58) {
         if (s.right) {
           this.o.onAnswer(true, this.stoneQ); this.A.right(); if (this.mission.type === 'lanterns') this.things.push({ x: s.x, y: s.y, kind: 'lantern' }); else this.flowers.push({ x: s.x, y: s.y + 20, k: 'sunflower', s: 96, age: 0 }); this.green(s.x, s.y, 300); this.puff(s.x, s.y, '#fde047', 20);
-          this.waves.push({ x: s.x, y: s.y, r: 20, to: 420, v: 520, hit: new Set(), dmg: 9, c: '#fde047' }); this.say(s, 'أحسنت!', '#047857'); this.xp += 3; this.stones = null; this.o.onStoneRight(this.stoneQ); this.rain(4); if (this.boss) this.ringDown(); else if (this.quest) this.questWon(); else this.progress(1);
+          this.waves.push({ x: s.x, y: s.y, r: 20, to: 420, v: 520, hit: new Set(), dmg: 9, c: '#fde047' }); this.say(s, window.Cheer.word({ level: 1 + Math.floor((this.lv || this.level || 1) / 3) }).text, '#047857'); this.xp += 3; this.stones = null; this.o.onStoneRight(this.stoneQ); this.rain(4); if (this.boss) this.ringDown(); else if (this.quest) this.questWon(); else this.progress(1);
           if (!this.finale && !this.boss) this.nextStones = this.t + 2.6;
         } else { s.off = true; this.A.wrong(); this.o.onAnswer(false, this.stoneQ); this.o.onStoneWrong(this.stoneQ, s.text); }
         break;

@@ -3,7 +3,7 @@
   const A = window.Arcade, { $, esc, Sound } = A, { C, hex } = Pixel, { mk } = Space; const mix = (l) => l.map((x) => [x, Math.random()]).sort((a, b) => a[1] - b[1]).map((x) => x[0]); let now = {}; const pic = (i) => now[i] || (now[i] = window.Journey.card(i)); /* one puzzle keeps its picture, the next puzzle gets a new one */
   const near = (id) => { const r = Places.routes.find((x) => id >= x[1] && id < x[2]); return mix(Array.from({ length: r[2] - r[1] }, (_, k) => r[1] + k).filter((k) => k !== id)); };
   const frame = (title, body) => `<h2>${esc(title)}</h2>${body}<div class="row"><button type="button" data-go="help">💡 ساعدني</button></div><p class="why" role="status"></p>`;
-  const won = (clean, done) => { const b = $('#card .box'); if (b.dataset.shut) return; b.dataset.shut = 1; Sound.right(); const w = b.querySelector('.why'); if (w) { w.textContent = 'برافو!'; w.classList.add('yes'); } setTimeout(() => { A.shut(); done(clean); }, 800); }; const over = () => $('#card .box').dataset.shut;
+  const won = (clean, done) => { const b = $('#card .box'); if (b.dataset.shut) return; b.dataset.shut = 1; Sound.right(); const w = b.querySelector('.why'); const ch = window.Cheer.show({ level: A.hard || 1, first: !!clean }); if (w) { w.textContent = ch.text; w.classList.add('yes'); } setTimeout(() => { A.shut(); done(clean); }, 800); }; const over = () => $('#card .box').dataset.shut;
   const Z = {
     /** The picture of the place is cut up. Touch two pieces and they change places. */
     photo(id, done) {

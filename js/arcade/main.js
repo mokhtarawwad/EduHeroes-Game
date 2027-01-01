@@ -26,13 +26,13 @@
   }
   /* ---------- questions ---------- */
   const left = (l, seen, id) => { const f = l.filter((q) => !seen.includes(id(q))); return f.length ? f : l; }; const any = (l) => l[Math.floor(Math.random() * l.length)]; let used = [];
-  function question(run) {
+  function question(run) { A.hard = 1 + Math.floor(run.id / 6) + Math.floor(run.k / 3);
     const d = me(), big = A.big();
     const lesson = (sub) => { const q = any(left(bank()[sub], [...used, ...d.asked], (x) => x[0])); used.push(q[0]); Save.set((x) => { x.asked = [...(x.asked || []), q[0]].slice(-600); }); return { sub, id: q[0], q: q[1], a: q[2], w: [...q[3]].sort(() => Math.random() - .5).slice(0, big ? 2 : 1), y: q[4], h: q[4], pic: q[6], ltr: sub === 'english' }; };
     if (d.mode === 'book') { const all = subs().slice(1); const sub = all.includes(d.sub) ? d.sub : all[(used.length + Math.floor(run.seed * all.length)) % all.length]; return lesson(sub); }
     const fit = (q) => q.k === (big ? '4' : '1'), seen = new Set([...used, ...d.asked]), fresh = (l) => l.filter((q) => fit(q) && !seen.has(q.q)); const rt = P.routes.find((x) => run.id >= x[1] && run.id < x[2]); let l = fresh(P.list[run.id].qs); if (!l.length) l = fresh(P.list.slice(rt[1], rt[2]).flatMap((p) => p.qs)); if (!l.length) { const all = subs().slice(1); const s = lesson(all[Math.floor(Math.random() * all.length)]); return s && { ...s, q: `📚 من دروسك: ${s.q}` }; } const q = any(l); used.push(q.q); Save.set((x) => { x.asked = [...(x.asked || []), q.q].slice(-600); }); return { ...q, sub: 'play', pic: '' };
   }
-  const play = (run, done) => { const P0 = P.list[run.id], k = run.puz = (run.puz || 0) + 1, kind = P0.games[(run.k * 2 + k - 1) % P0.games.length]; A.puzzle(kind, run.id, (first) => { S.add('play', first ? 1 : 0); const d = (me().info || {})[run.id] || {}, l = P0.know, n = Math.max(0, l.findIndex((_, i) => !d[i])); Save.set((x) => { x.info = x.info || {}; (x.info[run.id] = x.info[run.id] || {})[n] = true; }); if (kind !== 'truth') A.note(`📒 ${l[n]}`, 7500); done(first); }); };
+  const play = (run, done) => { const P0 = P.list[run.id], k = run.puz = (run.puz || 0) + 1, hard = (A.hard = 1 + Math.floor(run.id / 6) + Math.floor(run.k / 3)), kind = P0.games[(run.k * 2 + k - 1) % P0.games.length]; A.puzzle(kind, run.id, (first) => { S.add('play', first ? 1 : 0); const d = (me().info || {})[run.id] || {}, l = P0.know, n = Math.max(0, l.findIndex((_, i) => !d[i])); Save.set((x) => { x.info = x.info || {}; (x.info[run.id] = x.info[run.id] || {})[n] = true; }); if (kind !== 'truth') A.note(`📒 ${l[n]}`, 7500); done(first); }); };
   const ask = (run, done, box) => { if (box && box.k === '!') return play(run, done); const q = question(run); A.ask(q, (first) => { S.add(q.sub, first ? 1 : 0); run.sub = run.sub || q.sub; done(first); }); };
   /* ---------- a run ---------- */
   function go(i, k = 0, from = null) { used = []; const d = me(); S.begin('journey'); const run = new A.JourneyRun(i, k, d.hero, ask, arrive, pause, from); run.seed = Math.random(); run.flagged = (r) => Save.set((x) => { x.at = r.save(); }); A.shut(); A.play(run); if (window.ArcadeTest) window.ArcadeTest.run = run; }

@@ -80,7 +80,7 @@
           if (e.target.closest('[data-say]')) return speak(...(q.speech || [q.prompt]));
           const b = e.target.closest('[data-i]'); if (!b || ui.dataset.lock) return; ui.dataset.lock = 1; const ok = opts[b.dataset.i] === q.correct_answer; const why = $('.why', ui);
           stats.total++; if (ok && !tries) stats.right++;
-          b.classList.add(ok ? 'yes' : 'no'); $(`[data-i="${opts.indexOf(q.correct_answer)}"]`, ui).classList.add('yes');
+          if (ok) window.Cheer.show({}); b.classList.add(ok ? 'yes' : 'no'); $(`[data-i="${opts.indexOf(q.correct_answer)}"]`, ui).classList.add('yes');
           why.innerHTML = ok ? `<p>✨ ${math(esc(q.explanation_feedback))}</p>` : `${window.EduVisual.place(q)}${window.KeepersWhy.html(q, opts[b.dataset.i], young)}`;
           if (ok) { A.right(); if (young) V.cheer(); setTimeout(() => { delete ui.dataset.lock; done(true); }, Main.fast ? 0 : 1300); return; }
           A.wrong(); tries++; const like = MATH && tries < 2 && fresh(q.from || q.lesson_title, 0.2, new Set([q.prompt])); if (like) queue.unshift(like);
@@ -143,7 +143,7 @@
   // Jobs that are about numbers belong to maths; the other books play the other six.
   const JOBS = MATH ? ['bloom', 'order', 'rescue', 'dig', 'market', 'lanterns', 'carry', 'wells'] : ['bloom', 'rescue', 'dig', 'lanterns', 'carry', 'wells'];
   const shortOnes = (ids) => ids.flatMap(of).filter((q) => q.options.every((o) => o.length <= 20)).length;
-  const home = () => { let from = ''; try { from = sessionStorage.getItem('eduheroes_from'); } catch (e) { /* private mode */ } location.href = from === 'lessons' ? 'index.html?lessons=1' : 'map.html'; };
+  const home = () => { let from = ''; try { from = sessionStorage.getItem('eduheroes_from'); } catch (e) { /* private mode */ } location.href = from === 'lessons' ? 'index.html?lessons=1' : window.EduHome.url; };
 
   function intro(s, back) {
     const unit = units[s.ui]; const at = stops.indexOf(s); let type = JOBS[at % JOBS.length]; if (type === 'lanterns' && !MATH && shortOnes(s.l.ids || [s.l.id]) < 2) type = 'bloom'; const M = window.KeepersWorld.MISSIONS[type];

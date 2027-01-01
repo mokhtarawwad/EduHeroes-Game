@@ -75,7 +75,7 @@
   async function touch(o) {
     if (!playing || busy || !target) return; S.wake(); quiet = 0; act(o, 'jump'); word(o);
     if (o.t.id !== target.id) { misses++; S.card(misses % 4); if (misses > 1) setTimeout(() => help(misses > 2 ? 2 : 1), 500); say(name(o.t, st.mode)); return; }
-    busy = true; window.Score.add(EN() ? 'english' : 'arabic', misses ? 0 : 1); const t = target; got().push(t.id); save(); S.right(); cheerTo = performance.now() + 1500; spark(o); hud(); $('#ask').textContent = st.mode === 'riddle' ? t.why : EN() ? `${t.en} = ${t.ar}` : name(t, st.mode);
+    busy = true; window.Score.add(EN() ? 'english' : 'arabic', misses ? 0 : 1); const t = target; got().push(t.id); save(); S.right(); window.Cheer.show({ first: !misses, lang: EN() ? 'en' : 'ar' }); cheerTo = performance.now() + 1500; spark(o); hud(); $('#ask').textContent = st.mode === 'riddle' ? t.why : EN() ? `${t.en} = ${t.ar}` : name(t, st.mode);
     const n = playing; await Promise.all([say(...(st.mode === 'riddle' ? [t.ar, t.why] : [name(t, st.mode), ...(EN() && !misses ? [cheer()] : [])])), wait(st.mode === 'riddle' ? 3200 : 1700)]); if (n !== playing) return; busy = false; next();
   }
   function spark(o) { for (let i = 0; i < (still ? 0 : 12); i++) { const a = i / 12 * Math.PI * 2; const p = mk('path', { d: 'M0-16l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z', class: 'spark', transform: `translate(${o.x} ${o.y})`, style: `--dx:${Math.cos(a) * 190}px;--dy:${Math.sin(a) * 190}px` }, stage); const inner = mk('g', {}, stage); inner.setAttribute('transform', `translate(${o.x} ${o.y})`); p.removeAttribute('transform'); inner.appendChild(p); setTimeout(() => inner.remove(), 900); } }

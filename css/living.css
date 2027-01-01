@@ -131,3 +131,6 @@ body:has(#gameMountContainer[data-game="runner"] .runner-root) #celebrationToast
 /* The line under the board keeps its room (two lines, three on a phone), so the board never changes size under a child's finger. */
 .quest-bar .quest-tip { display: grid; align-content: center; min-height: calc(2 * 1.45em + 20px); box-sizing: border-box; }
 @media (max-width: 700px) { .quest-bar .quest-tip { min-height: calc(3 * 1.35em + 16px); } }
+
+/* Inside a game there are no buttons of other games: choosing is done on the first page. Grown-ups see them in the lessons when the gear is open. */
+#gamePickerPills { display: none !important; } #hudParents[open] ~ #gamePickerPills { display: flex !important; }

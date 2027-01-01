@@ -28,9 +28,12 @@
       this.iframe.src = 'games/space_garden/index.html';
       this.iframe.title = 'حديقة الفضاء';
       this.iframe.setAttribute('loading', 'eager');
-      this.iframe.style.cssText = 'width:100%;height:min(86vh,900px);min-height:640px;border:0;border-radius:24px;background:transparent;display:block;';
+      this.iframe.style.cssText = 'width:100%;height:70vh;border:0;border-radius:24px;background:transparent;display:block;';
       this.container.appendChild(this.iframe);
       window.addEventListener('message', this._onMessage);
+      // The garden takes exactly the room that is left on the screen, so nothing of it hides below.
+      this._fit = () => { if (!this.iframe) return; const top = this.iframe.getBoundingClientRect().top + window.scrollY; this.iframe.style.height = `${Math.max(300, Math.floor(window.innerHeight - top - 16))}px`; };
+      this._fit(); window.addEventListener('resize', this._fit); this._timer = setInterval(this._fit, 600);
     }
 
     _onMessage(event) {
@@ -42,7 +45,7 @@
     }
 
     destroy() {
-      window.removeEventListener('message', this._onMessage);
+      window.removeEventListener('message', this._onMessage); window.removeEventListener('resize', this._fit); clearInterval(this._timer);
       this.iframe = null;
       if (this.container) this.container.innerHTML = '';
     }

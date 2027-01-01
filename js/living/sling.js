@@ -1,13 +1,13 @@
 /**
  * The sling. Pull back, aim along the dots and let go: the ball breaks the jar that carries the answer. There are always more balls.
- * Higher levels: jars that float up and down, pillars in the way, wind shown by a flag, then jars that travel, and a shorter aiming line.
+ * Higher levels: jars that float up and down, pillars in the way, wind shown by a flag, then jars that travel. The whole way of the ball is always shown.
  */
 (function (window) {
   'use strict';
   const L = window.Living; const { tone, TAU } = L; const G = 900;
 
   class Sling extends L.Quest {
-    setup() { const v = this.level; this.ball = null; this.aim = null; this.shots = 0; this.wind = v < 4 ? 0 : (Math.random() < 0.5 ? -1 : 1) * Math.min(170, 40 + v * 14) * Math.min(1, this.w / 700); this.dots = Math.max(9, 26 - v * 2); this.shuffle = window.EduUI.shuffle(this.options.map((_, i) => i)); this.tip('اسحب الكرة لورا، صوّب، وسيبها.', 'Pull the ball back, aim, and let go.'); if (this.wind) this.tip('خد بالك من الهوا: بص على العلم.', 'Mind the wind: look at the flag.'); }
+    setup() { const v = this.level; this.ball = null; this.aim = null; this.shots = 0; this.wind = v < 4 ? 0 : (Math.random() < 0.5 ? -1 : 1) * Math.min(170, 40 + v * 14) * Math.min(1, this.w / 700); this.shuffle = window.EduUI.shuffle(this.options.map((_, i) => i)); this.tip('اسحب الكرة لورا، صوّب، وسيبها.', 'Pull the ball back, aim, and let go.'); if (this.wind) this.tip('خد بالك من الهوا: بص على العلم.', 'Mind the wind: look at the flag.'); }
     layout() { const { w, h } = this; const v = this.level; const n = this.options.length; this.ground = h - 26; this.s = Math.max(0.55, Math.min(1.1, Math.min(w / 900, h / 420))); this.home = [w * 0.13 + 20 * this.s, this.ground - 104 * this.s]; const x0 = w * 0.4; const x1 = w * 0.93; this.jar = Math.min(40, (x1 - x0) / n * 0.36, 44 * this.s) * (v > 7 ? 0.82 : 1); this.jars = this.options.map((o, i) => { const k = this.shuffle[i]; return { o, x: x0 + (k + 0.5) * (x1 - x0) / n, y: h * (k % 2 ? 0.32 : 0.6), p: k * 1.7, k }; }); this.pillars = v < 3 ? [] : [{ x: x0 - 16 * this.s, h: h * Math.min(0.42, 0.2 + v * 0.025) }]; this.max = Math.sqrt(G * Math.max(w, h * 1.9)) * 1.12; if (!this.ball) this.pos = this.home.slice(); }
     /** The pull is turned into speed: full strength reaches the far end of the picture. */
     speed(dx, dy) { const R = 120 * this.s; const l = Math.hypot(dx, dy); const k = Math.min(1, l / R); return l < 8 ? null : [-dx / l * k * this.max, -dy / l * k * this.max]; }
@@ -16,8 +16,8 @@
     release() { if (!this.aim) return; const v = this.speed(this.aim[0] - this.home[0], this.aim[1] - this.home[1]); this.aim = null; if (v) this.shoot(v); }
     key(k) { if (this.ball) return false; const a = this.kb || (this.kb = { a: 0.7, p: 0.75 }); if (k === 'ArrowUp') a.a = Math.min(1.45, a.a + 0.05); else if (k === 'ArrowDown') a.a = Math.max(-0.1, a.a - 0.05); else if (k === 'ArrowRight') a.p = Math.min(1, a.p + 0.04); else if (k === 'ArrowLeft') a.p = Math.max(0.2, a.p - 0.04); else if (k === ' ' || k === 'Enter') { this.shoot([Math.cos(a.a) * a.p * this.max, -Math.sin(a.a) * a.p * this.max]); return true; } else return false; const R = 120 * this.s * a.p; this.aim = [this.home[0] - Math.cos(a.a) * R, this.home[1] + Math.sin(a.a) * R]; return true; }
     shoot(v) { this.ball = { x: this.home[0], y: this.home[1], vx: v[0], vy: v[1], t: 0, tr: [] }; this.aim = null; this.shots++; tone(240, 900, 0.22, 0.1, 'sine'); }
-    help() { this.full = true; this.tip('خط التصويب بقى أطول. قرّب آخر نقطة من الجرّة اللي اخترتها.', 'The aiming line is longer now. Bring the last dot to the jar you chose.'); }
-    at(j) { const v = this.easy ? 1 : this.level; const t = this.t; return [j.x + (v >= 6 ? Math.sin(t * 0.7 + j.p) * this.jar * 0.9 : 0), j.y + (v >= 2 ? Math.sin(t * (0.7 + Math.min(0.7, v * 0.06)) + j.p) * this.h * Math.min(0.13, 0.04 + v * 0.012) : Math.sin(t * 1.5 + j.p) * 3)]; }
+    help() { this.tip('علامة الهدف بتبيّن الكورة هتقع فين. خلّيها على الجرّة اللي اخترتها، وبعدين سيب.', 'The target shows where the ball will land. Put it on the jar you chose, then let go.'); }
+    at(j, later = 0) { const v = this.easy ? 1 : this.level; const t = this.t + later; return [j.x + (v >= 6 ? Math.sin(t * 0.7 + j.p) * this.jar * 0.9 : 0), j.y + (v >= 2 ? Math.sin(t * (0.7 + Math.min(0.7, v * 0.06)) + j.p) * this.h * Math.min(0.13, 0.04 + v * 0.012) : Math.sin(t * 1.5 + j.p) * 3)]; }
     step(dt) {
       const c = this.c; const { w, h, s, t } = this; const [hx, hy] = this.home; c.fillStyle = L.grad(c, 0, this.ground - 8, 0, h, '#8ccf55', '#3f8f3c'); c.beginPath(); c.moveTo(0, h); c.lineTo(0, this.ground); c.quadraticCurveTo(w * 0.3, this.ground - 14, w * 0.6, this.ground); c.quadraticCurveTo(w * 0.8, this.ground + 8, w, this.ground - 4); c.lineTo(w, h); c.fill(); for (let i = 0; i < 9; i++) L.flower(c, w * (0.03 + i * 0.118), this.ground + 14, 0.6 * s, ['#ff5d8f', '#ffb020', '#a66bff'][i % 3]);
       this.pillars.forEach((p) => { const pw = 34 * s; for (let y = this.ground, k = 0; y > this.ground - p.h; y -= 24 * s, k++) L.stone(c, p.x - pw / 2, y - 24 * s, pw, 24 * s, 0, () => (k * 0.37) % 1); L.stone(c, p.x - pw * 0.75, this.ground - p.h - 14 * s, pw * 1.5, 16 * s, 0.6, () => 0.5); });
@@ -26,9 +26,28 @@
       L.hero(c, hx - 62 * s, this.ground + 4, 0.92 * s, { t, cheer: this.over, lean: this.aim ? -0.12 : 0 });
       const [ax, ay] = this.held(); const post = (dx, col) => { c.strokeStyle = col; c.lineWidth = 13 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx, this.ground + 4); c.lineTo(hx, hy + 42 * s); c.quadraticCurveTo(hx + dx * 0.4, hy + 28 * s, hx + dx, hy - 6 * s); c.stroke(); }; const band = (dx) => { c.strokeStyle = '#7a1f16'; c.lineWidth = 7 * s; c.beginPath(); c.moveTo(hx + dx, hy - 4 * s); c.lineTo(this.ball ? hx + dx * 0.2 : ax, this.ball ? hy + 6 + Math.sin(this.ball.t * 40) * 8 * Math.exp(-this.ball.t * 5) : ay); c.stroke(); };
       band(22 * s); post(22 * s, '#6b3b14');
-      if (this.aim) { const v = this.speed(this.aim[0] - hx, this.aim[1] - hy); if (v) { const n = this.full || this.shots > 4 ? 34 : this.dots; for (let i = 1; i <= n; i++) { const q = i * 0.055; const x = hx + v[0] * q + this.wind * q * q / 2; const y = hy + v[1] * q + G * q * q / 2; if (y > this.ground) break; c.fillStyle = `rgba(255,255,255,${1 - i / (n + 6)})`; c.strokeStyle = 'rgba(60,25,0,.55)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, Math.max(2.6, 6.5 * (1 - i / n * 0.55)) * s + 1, 0, TAU); c.fill(); c.stroke(); } } }
+      if (this.aim) { const v = this.speed(this.aim[0] - hx, this.aim[1] - hy); if (v) this.path(v);  }
       if (this.ball) this.fly(dt); if (!this.ball) this.drawBall(ax, ay, 17 * s); band(-22 * s); post(-22 * s, '#94582a'); if (this.aim) { c.fillStyle = '#8b4a1f'; c.beginPath(); c.ellipse(ax, ay + 4, 12 * s, 7 * s, 0, 0, TAU); c.fill(); }
       if (!this.shots && !this.aim) { const q = (t % 2.2) / 2.2; const x = hx - q * 90 * s; const y = hy + q * 46 * s; c.globalAlpha = Math.sin(q * Math.PI); c.font = `${40 * s}px serif`; c.textAlign = 'center'; c.fillText('👆', x, y + 34 * s); c.globalAlpha = 1; }
+    }
+    /** Where this shot really goes: the same wind, pillars and moving jars as in fly(). */
+    foresee(v) {
+      const r = 17 * this.s; const pts = []; let [x, y] = this.home; let [vx, vy] = v; const q = 1 / 180;
+      for (let i = 1; i < 1400; i++) {
+        vx += this.wind * q; vy += G * q; x += vx * q; y += vy * q; if (i % 9 === 0) pts.push([x, y]);
+        const j = this.jars.find((k) => { if (k.o.gone) return false; const [a, b] = this.at(k, i * q); return Math.hypot(x - a, y - b) < this.jar + r * 0.8 || Math.hypot(x - a, y - b + this.jar * 2.6) < this.jar * 0.8 + r * 0.6; }); if (j) return { pts, end: [x, y], jar: j };
+        if (vx > 0 && this.pillars.some((k) => x > k.x - r * 2 && x < k.x + r * 2 && y > this.ground - k.h - 14 * this.s - r)) return { pts, end: [x, y], wall: true };
+        if (y > this.ground - r * 0.5) return { pts, end: [x, this.ground - 2] }; if (x > this.w + 60 || x < -60) return { pts, end: [x, y], out: true };
+      }
+      return { pts, end: [x, y], out: true };
+    }
+    /** The whole way of the ball and the place where it lands. Above the picture the way goes on as small dots along the top edge. */
+    path(v) {
+      const c = this.c; const { s, w, t } = this; const f = this.foresee(v); const top = 12;
+      f.pts.forEach(([x, y], i) => { const up = y < top; if (x > w - 4 || x < 4) return; c.fillStyle = up ? 'rgba(255,226,122,.95)' : '#fff'; c.strokeStyle = 'rgba(60,25,0,.6)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, up ? top - 4 : y, (up ? 3 : Math.max(3.6, 6.5 - i * 0.05)) * s + 1, 0, TAU); c.fill(); c.stroke(); });
+      const x = Math.max(24, Math.min(w - 24, f.end[0])); const y = Math.max(24, Math.min(this.ground, f.end[1])); const big = (f.jar ? 30 : 24) * s * (1 + 0.08 * Math.sin(t * 7)); c.save(); c.translate(x, y);
+      if (f.out) { c.scale(f.end[0] < 0 ? -1 : 1, 1); c.fillStyle = '#ffb020'; c.strokeStyle = '#5d3512'; c.lineWidth = 3; c.beginPath(); c.moveTo(18, 0); c.lineTo(-8, -15); c.lineTo(-8, 15); c.closePath(); c.fill(); c.stroke(); c.restore(); return; }
+      if (!f.jar && !f.wall) c.scale(1, 0.5); const col = f.jar ? '#16a34a' : f.wall ? '#8b5a2b' : '#e11d48'; [[big, col], [big * 0.68, '#fff'], [big * 0.36, col]].forEach(([k, q]) => { c.fillStyle = q; c.globalAlpha = 0.88; c.beginPath(); c.arc(0, 0, k, 0, TAU); c.fill(); }); c.globalAlpha = 1; c.lineWidth = 3; c.strokeStyle = '#fff'; c.beginPath(); c.arc(0, 0, big, 0, TAU); c.stroke(); c.restore();
     }
     held() { if (!this.aim) return this.home; const dx = this.aim[0] - this.home[0]; const dy = this.aim[1] - this.home[1]; const l = Math.hypot(dx, dy) || 1; const m = Math.min(l, 120 * this.s); return [this.home[0] + dx / l * m, this.home[1] + dy / l * m]; }
     drawBall(x, y, r) { const c = this.c; c.fillStyle = L.glow(c, x - r * 0.35, y - r * 0.4, r * 1.7, '#ffe48a', '#d9480f'); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = '#7c2608'; c.lineWidth = 2; c.stroke(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.42, r * 0.26, r * 0.16, -0.6, 0, TAU); c.fill(); }
@@ -37,7 +56,7 @@
       const b = this.ball; const c = this.c; const n = 3; for (let i = 0; i < n && this.ball; i++) { const q = dt / n; b.t += q; b.vx += this.wind * q; b.vy += G * q; b.x += b.vx * q; b.y += b.vy * q; const r = 17 * this.s;
         const j = this.jars.find((k) => { if (k.o.gone) return false; const [x, y] = this.at(k); return Math.hypot(b.x - x, b.y - y) < this.jar + r * 0.8 || Math.hypot(b.x - x, b.y - y + this.jar * 2.6) < this.jar * 0.8 + r * 0.6; }); if (j) { const [x, y] = this.at(j); tone(1400, 300, 0.16, 0.12, 'square'); this.burst(x, y, ['#c96a2e', '#f0a868', '#7a3712', j.o.hex], 34); this.ball = null; this.pick(j.o, x, y); break; }
         const p = this.pillars.find((k) => b.x > k.x - 17 * this.s - r && b.x < k.x + 17 * this.s + r && b.y > this.ground - k.h - 14 * this.s - r); if (p && b.vx > 0) { if (b.y < this.ground - p.h - 8 * this.s && b.vy > 0) { b.vy *= -0.5; b.y -= 4; } else { b.vx *= -0.45; b.x -= 6; } tone(200, 120, 0.1, 0.08); }
-        if (b.y > this.ground - r * 0.5 || b.x > this.w + 60 || b.x < -60) { if (b.y > this.ground - r * 0.5) this.burst(b.x, this.ground, ['#6fae45', '#8a5a2b'], 12, 120); this.ball = null; if (!this.over && this.shots >= 6 && !this.easy) { this.easy = true; this.wind = 0; this.pillars = []; this.tip('الهوا هدي والطريق اتفتح. صوّب بهدوء!', 'The wind is calm and the way is open. Aim gently!'); } else if (!this.over) { tone(170, 90, 0.14, 0.08, 'sine'); this.tip('قريبة! جرّب تسحب أكتر أو تغيّر الاتجاه.', 'Close! Pull a little more or change the direction.'); } break; } }
+        if (b.y > this.ground - r * 0.5 || b.x > this.w + 60 || b.x < -60) { if (b.y > this.ground - r * 0.5) this.burst(b.x, this.ground, ['#6fae45', '#8a5a2b'], 12, 120); this.ball = null; if (!this.over && this.shots >= 6 && !this.easy) { this.easy = true; this.wind = 0; this.pillars = []; this.tip('الهوا هدي والطريق اتفتح. صوّب بهدوء!', 'The wind is calm and the way is open. Aim gently!'); } else if (!this.over) { tone(170, 90, 0.14, 0.08, 'sine'); this.tip('قريبة! حط علامة الهدف على الجرّة قبل ما تسيب.', 'Close! Pull a little more or change the direction.'); } break; } }
       if (this.ball) { b.tr.push([b.x, b.y]); if (b.tr.length > 16) b.tr.shift(); b.tr.forEach(([x, y], i) => { c.fillStyle = `rgba(255,200,80,${i / 34})`; c.beginPath(); c.arc(x, y, 16 * this.s * i / 16, 0, TAU); c.fill(); }); this.drawBall(b.x, b.y, 17 * this.s); }
     }
   }

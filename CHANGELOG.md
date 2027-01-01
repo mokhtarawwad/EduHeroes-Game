@@ -1,5 +1,8 @@
 # Versions
 
+## v30 (2027-01-01)
+Sling shows the whole way and the landing place; space garden fits laptop and phone; praise in ten steps in every game; no buttons of other games inside a game; three first pages open games in order
+
 ## v29 (2027-01-01)
 Mirrors: one shining face and a wooden back, clearer lenses with the focus shown, two suns that meet on one gem, and a board that keeps its size
 
