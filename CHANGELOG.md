@@ -1,5 +1,8 @@
 # Versions
 
+## v28 (2027-01-01)
+Trial page home.html with three first pages to choose from; the map of the children is unchanged
+
 ## v27 (2027-01-01)
 Race: a trip through thirty places, each with its landmarks and a fact, and little mazes of wagons
 
