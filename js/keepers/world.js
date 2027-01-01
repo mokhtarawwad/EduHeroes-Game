@@ -27,7 +27,7 @@
     bloom: { role: 'بستاني', hat: 'hatStraw', icon: 'f0', title: 'ازرع الصحراء', say: (n) => `حوّل ${n} سحابة غبار إلى زهور`, tell: 'أنت البستاني. حوّل الغبار إلى زهور.', won: 'الصحراء أزهرت!', goal: 170, small: 125 },
     order: { role: 'فلاح', hat: 'hatStraw', icon: 'sunflower', title: 'رتّب الأحواض', say: (n) => `ازرع ${n} حوضاً. امشِ على الأرقام من الصغير إلى الكبير`, tell: 'أنت الفلاح. امش على الأرقام من الصغير إلى الكبير.', won: 'الحقل اتزرع!', goal: 18, small: 15, per: 6, perSmall: 5 },
     rescue: { role: 'راعي البط', hat: 'hatCap', icon: 'duck', title: 'أعد البط إلى العش', say: (n) => `${n} بطات تائهة. اتبع السهم وأوصلها إلى العش`, tell: 'أنت راعي البط. ابحث عن البط ورجعه إلى العش.', won: 'البط رجع لعشه!', goal: 9, small: 7 },
-    dig: { role: 'عالم آثار', hat: 'hatExplorer', icon: 'relicMask', title: 'اكتشف الآثار', say: (n) => `${n} كنوز تحت الرمل. الدائرة تسخن كل ما تقرّب`, tell: 'أنت عالم الآثار. الدائرة حمراء يعني الكنز قريب.', won: 'الآثار ظهرت!', goal: 6, small: 4 },
+    dig: { role: 'عالم آثار', hat: 'hatExplorer', icon: 'relicMask', title: 'اكتشف الآثار', say: (n) => `${n} كنوز تحت الرمل. امشِ ناحية السهم واقف على العلامة`, tell: 'أنت عالم الآثار. امشِ ناحية السهم، واقف على العلامة الحمراء.', won: 'الآثار ظهرت!', goal: 6, small: 4 },
     wells: { role: 'مهندس المياه', hat: 'hatHelmet', icon: 'wellFull', title: 'املأ الآبار', say: (n) => `${n} آبار جافة. قف بجانب البئر حتى تمتلئ`, tell: 'أنت مهندس المياه. قف بجانب البئر حتى تمتلئ.', won: 'الآبار امتلأت!', goal: 6, small: 5 },
     market: { role: 'تاجر السوق', hat: 'hatFez', icon: 'crate', title: 'جهّز الطلبات', say: (n) => `${n} طلبات. اجمع صناديق البرتقال حتى العدد المطلوب بالضبط`, tell: 'أنت تاجر السوق. اجمع العدد المطلوب بالضبط.', won: 'كل الزباين مبسوطين!', goal: 5, small: 4 },
     lanterns: { role: 'حارس النور', hat: 'hatTurban', icon: 'lanternOn', title: 'أضئ الفوانيس', say: (n) => `${n} فوانيس. اجرِ إلى الحجر الذي عليه الإجابة`, tell: 'أنت حارس النور. اجر إلى الحجر الذي عليه الإجابة.', won: 'الفوانيس نوّرت!', goal: 6, small: 5 },
@@ -396,8 +396,8 @@
     /* ---------- drawing ---------- */
     draw() {
       const c = this.cx; const z = this.zoom; const h = this.hero; const sw = this.sw; const sh = this.sh;
-      const top = 46; // the bar on top covers a little of the view
-      let ox = Math.max(0, Math.min(W - sw, h.x - sw / 2)); let oy = Math.max(-top, Math.min(H - sh, h.y - sh / 2 - top / 2));
+      const top = 120; // the bar on top covers a little of the view
+      let ox = Math.max(0, Math.min(W - sw, h.x - sw / 2)); let oy = Math.max(-top, Math.min(H - sh, h.y - sh / 2 - 23));
       if (sw > W) ox = (W - sw) / 2; this.ox = ox; this.oy = oy;
       if (this.shake) { ox += rand(-this.shake, this.shake); oy += rand(-this.shake, this.shake); }
       c.setTransform(z, 0, 0, z, 0, 0); c.fillStyle = this.place.edge; c.fillRect(0, 0, sw, sh); c.translate(-ox, -oy);

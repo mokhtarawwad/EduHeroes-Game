@@ -61,7 +61,9 @@
       this.things = this.spread(vals.length, 150, 330, 105).map((p, i) => ({ ...p, kind: 'crate', n: vals[i], text: this.num(vals[i]), off: 0 })); this.tally();
     },
     tally(extra = '') { const s = this.have.reduce((a, b) => a + b, 0); this.tip(`${extra}الزبون عايز ${this.num(this.askFor)}. ${this.have.length ? `معاك ${this.have.map((x) => this.num(x)).join(' + ')} = ${this.num(s)}` : 'اجمع العدد بالضبط.'}`); },
-    nextDig() { const h = this.hero; let p; let k = 0; do { p = { x: rand(340, W - 150), y: rand(170, H - 130) }; } while ((dist(p, h) < 380 || dist(p, h) > 900) && k++ < 300); this.spot = { ...p, dug: 0 }; this.warm = -1; },
+    nextDig() { const h = this.hero; let p; let k = 0; do { p = { x: rand(340, W - 150), y: rand(170, H - 130) }; } while ((dist(p, h) < 380 || dist(p, h) > 900) && k++ < 300); this.spot = { ...p, dug: 0, help: this.t + (this.o.young ? 6 : 12) }; this.warm = -1; this.way = ''; },
+    /** The side the treasure is on, in one word and one arrow. */
+    digWay() { const h = this.hero; const x = this.spot.x - h.x; const y = this.spot.y - h.y; const flat = Math.abs(x) > Math.abs(y) * (/يمين|يسار/.test(this.way) ? 0.7 : 1.4); return flat ? (x > 0 ? 'يمين ➡️' : 'يسار ⬅️') : (y > 0 ? 'تحت ⬇️' : 'فوق ⬆️'); },
 
     /** From the third stage on, a rainbow challenge breaks into the job: run to the right answer for a shower of water and stars. */
     questWon() { const h = this.hero; this.quest = false; this.questAt = this.t + 38 - 14 * Math.min(1, this.hard); this.rain(6); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.stars.push({ x: h.x + Math.cos(a) * 110, y: h.y + Math.sin(a) * 90, n: 1, k: 'star3', a: 0 }); } setTimeout(() => { if (!this.stones && !this.dead) this.tip(this.tipText); }, 2400); },
@@ -80,6 +82,8 @@
 
     /* ---------- playing them ---------- */
     jobStep(dt) {
+      // what was dug up rises, flies to the hero and is carried away
+      if (this.mission.type === 'dig') { for (const o of this.things) if (o.kind === 'relic' && this.t - o.out > 1) { const r = dist(o, this.hero); const go = Math.min(r, 620 * dt); if (r > 1) { o.x += (this.hero.x - o.x) / r * go; o.y += (this.hero.y - o.y) / r * go; } if (r < 24) { o.gone = true; this.say(this.hero, 'الأثر معاك!', '#047857'); this.A.star(); } } this.things = this.things.filter((o) => !(o.kind === 'relic' && o.gone)); }
       const m = this.mission.type; const h = this.hero; if (this.boss || this.finale || this.quest) return;
       if (this.hard > 0.08 && m !== 'lanterns' && this.t > this.questAt && !this.stones && !this.waitJob && !(this.chest && !this.chest.got)) { this.quest = true; this.say(h, 'تحدي سريع! 🌈', '#7c3aed'); this.askStones(); return; }
       if (this.waitJob) { if (this.t > this.waitJob) { this.waitJob = 0; this.setupJob(); } return; }
@@ -99,8 +103,8 @@
         if (!can(0, left)) { const p = this.spread(1, 170, 280, 0)[0]; this.things.push({ ...p, kind: 'crate', n: left, text: this.num(left), off: 0 }); } break;
       }
       if (m === 'dig' && this.spot) {
-        const s = this.spot; const r = dist(s, h); const w = r < 60 ? 3 : r < 190 ? 2 : r < 420 ? 1 : 0; if (w !== this.warm) { const up = w > this.warm; this.warm = w; this.tip(['بارد... الكنز بعيد', 'دافي... قرّبت', 'سخن جداً!', 'هنا! استنى واحفر'][w]); if (up && w) this.A.card(3 + w * 3); }
-        if (r < 60) { s.dug += dt / 1.6; if (!this.calm && Math.random() < dt * 20) this.puff(s.x, s.y, '#c89b5e', 2); if (s.dug >= 1) { this.things.push({ x: s.x, y: s.y, kind: 'relic', k: ['relicVase', 'relicScarab', 'relicMask', 'relicAnkh'][this.mission.done % 4] }); this.spot = null; this.A.right(); this.say(s, 'لقيت كنز!', '#b45309'); this.green(s.x, s.y, 200); this.puff(s.x, s.y, '#fde047', 24); this.rain(3); for (let i = 0; i < 5; i++) this.stars.push({ x: s.x + rand(-60, 60), y: s.y + rand(-50, 50), n: 1, k: 'star2', a: 0 }); this.progress(1); if (!this.boss) { this.nextDig(); } } }
+        const s = this.spot; const r = dist(s, h); const w = r < 60 ? 3 : r < 190 ? 2 : r < 420 ? 1 : 0; const way = this.digWay(); if (w !== this.warm || (w < 3 && way !== this.way)) { const up = w > this.warm; this.warm = w; this.way = way; this.tip(w === 3 ? 'هنا! اقف واستنى الحفر' : `${['الكنز بعيد', 'قرّبت', 'قرّبت جداً'][w]}، امشِ ${way}`); if (up && w) this.A.card(3 + w * 3); }
+        if (r < 60) { s.dug += dt / 1.6; if (!this.calm && Math.random() < dt * 20) this.puff(s.x, s.y, '#c89b5e', 2); if (s.dug >= 1) { this.things.push({ x: s.x, y: s.y, kind: 'relic', k: ['relicVase', 'relicScarab', 'relicMask', 'relicAnkh'][this.mission.done % 4], out: this.t }); this.spot = null; this.A.right(); this.say(s, 'لقيت كنز!', '#b45309'); this.green(s.x, s.y, 200); this.puff(s.x, s.y, '#fde047', 24); this.rain(3); for (let i = 0; i < 5; i++) this.stars.push({ x: s.x + rand(-60, 60), y: s.y + rand(-50, 50), n: 1, k: 'star2', a: 0 }); this.progress(1); if (!this.boss) { this.nextDig(); } } }
       }
       if (m === 'carry') {
         if (h.x < 300 && this.bucket < this.room && !(this.fillAt > this.t)) { this.bucket++; this.fillAt = this.t + 0.45; this.A.card(2 + this.bucket * 2); this.say(h, `💧 ${this.num(this.bucket)}`, '#0369a1'); }
@@ -108,7 +112,7 @@
       }
     },
     /** Where the arrow points, when this job has one. */
-    jobTarget() { const m = this.mission.type; if (m === 'order') return this.hint; if (m === 'carry') { const h = this.hero; const left = this.things.filter((p) => p.need > 0).sort((a, b) => dist(a, h) - dist(b, h)); if (!left.length) return null; return this.bucket > 0 ? left[0] : { x: 262, y: h.y, river: true }; } return null; },
+    jobTarget() { const m = this.mission.type; if (m === 'dig') return this.spot && this.t > this.spot.help ? this.spot : null; if (m === 'order') return this.hint; if (m === 'carry') { const h = this.hero; const left = this.things.filter((p) => p.need > 0).sort((a, b) => dist(a, h) - dist(b, h)); if (!left.length) return null; return this.bucket > 0 ? left[0] : { x: 262, y: h.y, river: true }; } return null; },
     /** Numbers outside the screen that the child may still need. */
     jobMarks() { const m = this.mission.type; if (this.boss || this.waitJob) return null; if (m === 'order') return this.things.filter((b) => !b.done); return null; },
     /** Test bot only. */
@@ -120,7 +124,7 @@
       if (this.quest && (o.kind === 'bed' || o.kind === 'crate')) return;
       if (o.kind === 'bed') { sp('bed', o.x, o.y + 34, 116, 84); if (o.done) sp('sunflower', o.x, o.y + 14, 92); else { if (this.hint === o) { c.strokeStyle = '#f59e0b'; c.lineWidth = 7; c.beginPath(); c.ellipse(o.x, o.y, 74 + Math.sin(this.t * 5) * 5, 52, 0, 0, TAU); c.stroke(); } tag(o.text, o.y - 8); } }
       if (o.kind === 'crate') { c.globalAlpha = o.off > this.t ? 0.4 : 1; shade(o.x, o.y + 22, 34); sp('crate', o.x, o.y + 30, 84); tag(o.text, o.y + 8); c.globalAlpha = 1; }
-      if (o.kind === 'relic') { shade(o.x, o.y, 28); sp(o.k, o.x, o.y + 6, 78); }
+      if (o.kind === 'relic') { shade(o.x, o.y, 28); sp(o.k, o.x, o.y + 6 - Math.min(1, this.t - o.out) * 34, 78); }
       if (o.kind === 'thirsty') { const dry = o.need > 0; shade(o.x, o.y, 44); const s = dry ? 120 : 120 + Math.min(1, (this.t - (o.born || 0)) * 2) * 50; if (dry) c.filter = 'sepia(.9) saturate(.8) brightness(1.05)'; sp('d_palm', o.x, o.y + 6, s); c.filter = 'none'; if (dry) tag(`${this.num(o.need)} 💧`, o.y + 28, '#e0f2fe'); }
     },
     jobOver(c) { // above the hero: what is carried, how warm it is
@@ -128,6 +132,7 @@
       if (m === 'carry') for (let i = 0; i < this.room; i++) { c.globalAlpha = i < this.bucket ? 1 : 0.25; c.drawImage(this.S.drop, h.x - 39 + i * 27, h.y - 138, 24, 24); } c.globalAlpha = 1;
       if (m === 'dig' && this.spot) {
         const w = Math.max(0, this.warm); const col = ['#38bdf8', '#fbbf24', '#f97316', '#dc2626'][w]; const pulse = this.calm ? 0 : Math.sin(this.t * (3 + w * 4)) * 5; c.strokeStyle = col; c.globalAlpha = 0.85; c.lineWidth = 6 + w * 3; c.beginPath(); c.ellipse(h.x, h.y, 46 + w * 9 + pulse, 26 + w * 5 + pulse * 0.6, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
+        const s = this.spot; if (w >= 2 || this.t > s.help) { const l = (a) => { c.lineWidth = a[0]; c.strokeStyle = a[1]; c.beginPath(); c.moveTo(s.x - 24, s.y - 16); c.lineTo(s.x + 24, s.y + 16); c.moveTo(s.x + 24, s.y - 16); c.lineTo(s.x - 24, s.y + 16); c.stroke(); }; l([17, '#fff']); l([10, '#dc2626']); }
         if (this.spot.dug > 0) { c.strokeStyle = '#fff'; c.lineWidth = 12; c.beginPath(); c.arc(h.x, h.y - 45, 66, -TAU / 4, -TAU / 4 + TAU * Math.min(1, this.spot.dug)); c.stroke(); c.strokeStyle = '#b45309'; c.lineWidth = 7; c.stroke(); }
       }
     }
