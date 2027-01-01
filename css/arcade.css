@@ -69,3 +69,9 @@ h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
 #pad .acts { position: relative; } #pad .acts .act { position: absolute; bottom: calc(100% + 10px); inset-inline-end: 0; right: 0; left: auto; width: 100px; height: 64px; background: #6fd06a; }
 
 .wp { font-style: normal; font-size: 54px; line-height: 1.1; display: block; }
+
+/* space birds */
+.globes { grid-template-columns: repeat(3, 1fr) !important; margin-bottom: 16px !important; } .levels .tell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-bottom: 10px; } .levels .tell p, .how { margin: 0; } .how { margin-top: 14px; }
+@media (max-width: 760px) { .globes { grid-template-columns: repeat(2, 1fr) !important; } }
+.birds.g1 #pad .a { visibility: hidden; }
+@media (orientation: portrait) { .birds.playing #stage { inset: 0; height: 100%; align-items: center; } .birds #pad { display: none; } .birds #note { top: auto; bottom: max(6px, env(safe-area-inset-bottom)); } }

@@ -97,3 +97,23 @@ body.station .btn-game-pill { min-height: 56px; }
 .alive .btn-builder-tile.used { opacity: .22 !important; } .alive #btnGiveLetter { min-height: 64px; padding: 8px 16px; font-size: 19px; background: #ffe27a; color: #2a1626; border-radius: 10px; }
 
 @media (max-width: 600px) { .alive .word-builder-root { padding: 6px !important; } .alive .word-builder-root > div:last-child { flex-direction: column; gap: 10px; padding: 10px !important; } .alive #tilesPoolContainer { width: 100%; flex: none; } .alive .word-sockets-area { padding: 10px 4px !important; } .alive #socketsContainer { gap: 6px !important; flex-wrap: nowrap !important; } .alive #socketsContainer .builder-slot:not(.word-mode) { flex: 1 1 0; min-width: 0 !important; width: 56px !important; max-width: 64px !important; } .alive #btnGiveLetter, .alive #btnResetWord { width: 100%; min-height: 56px; font-size: 20px !important; } }
+
+/* ---------- phones: the browser's own bars are not part of the page height ---------- */
+@supports (height: 100dvh) {
+  body.h-screen { height: 100dvh !important; }
+  #studioMain, .studio-main { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+}
+.quest-key[hidden] { display: none; }
+@media (max-width: 700px) {
+  .quest-bar { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; } .quest-tip { grid-column: 1 / -1; order: -1; max-width: none; max-height: none; line-height: 1.35; }
+  .quest-help { justify-self: stretch; }
+}
+@media (max-width: 700px) {
+  .alive .khan-duo-root { padding: 10px !important; } .alive .khan-duo-topbar { margin-bottom: 8px !important; } .alive #khanOptionsGrid { gap: 4px !important; margin: 0 !important; }
+  .alive .khan-choice-card { min-height: 64px !important; padding: 8px 14px !important; } .alive .khan-duo-stage > div:first-child { padding: 12px !important; margin-bottom: 10px !important; }
+  .alive .khan-duo-footer { position: sticky; bottom: -10px; z-index: 5; padding: 6px 0 8px !important; flex-shrink: 0; background: rgba(255, 249, 232, .94); border-radius: 14px; } .alive #btnDuoCheck { min-height: 60px !important; padding: 8px 18px !important; }
+  .alive .seesaw-game-root > .anthropic-card { padding: 8px 12px !important; } .alive .seesaw-game-root h3 { font-size: 18px !important; line-height: 1.35 !important; } .alive .seesaw-game-root h3 + p { font-size: 14px !important; line-height: 1.3; }
+  .alive .seesaw-game-root { padding: 8px !important; gap: 6px; } .alive .seesaw-game-root > div:last-child { padding: 8px !important; gap: 6px !important; margin-top: 0 !important; } .alive #weightsPickerTray { flex-wrap: nowrap !important; width: 100%; gap: 5px !important; } .alive #weightsPickerTray .btn-phys-weight { flex: 1 1 0; min-width: 0 !important; padding: 4px 2px !important; }
+  .cl-board { height: clamp(290px, calc(100dvh - 325px), 380px) !important; min-height: 0 !important; } .cl-wrap { padding-block: 8px !important; }
+}
+@media (max-width: 700px) and (max-height: 720px) { .alive .seesaw-game-root h3 + p { display: none; } }
