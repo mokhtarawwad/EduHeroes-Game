@@ -51,6 +51,8 @@ Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) th
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
 
+Cartoon pictures of the French words (`assets/toons/`): OpenMoji 15.1.0, openmoji.org, the open-source emoji and icon project, licence CC BY-SA 4.0, unchanged, fetched by `tools/build_toons.py`. `own_jupe.svg` and the worlds and mazes of the letter train (`js/francais/ride.js`) were drawn for this project.
+
 English voice (`assets/audio/english/`, 2026): machine voice en-GB-HollieNeural, Microsoft Edge TTS, recorded by `tools/build_english_voice.py` from `data/words.js` and the lessons. The crossword (`crossword.html`) and the word bank were written for this project; its pictures are the emoji of the device.
 
 Pixel games (`arcade.html`, `birds.html`, `js/arcade/`): every character, animal, place and sound is drawn or played by code written for this project. No outside picture, sound or game file is used.
