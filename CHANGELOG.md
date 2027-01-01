@@ -1,5 +1,8 @@
 # Versions
 
+## v29 (2027-01-01)
+Mirrors: one shining face and a wooden back, clearer lenses with the focus shown, two suns that meet on one gem, and a board that keeps its size
+
 ## v28 (2027-01-01)
 Trial page home.html with three first pages to choose from; the map of the children is unchanged
 

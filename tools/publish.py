@@ -7,6 +7,7 @@
 
 Only the files in COPY leave this computer. The textbooks, the scanned pages, reports and logs never do. The upload stops if a
 private word (a child's name, an email, a folder of this computer) is found in any file."""
+from fnmatch import fnmatch
 import io, tarfile, re, shutil, subprocess, sys
 from datetime import date
 from pathlib import Path
@@ -21,6 +22,7 @@ COPY = {GAME: Path("."), Path("tools/public"): Path("."), Path("tools/build_find
         Path(".claude/skills/papermorph"): Path(".claude/skills/papermorph")}
 SKIP = re.compile(r"(^|/)(qa_[^/]*|__pycache__|node_modules|\.git)(/|$)|planets/p\d+\.png$|^assets/studio/|\.(pdf|sqlite|log|bak|zip|env)$", re.I)
 WORDS = ROOT / "tools" / "private_words.txt"   # one word a line; this list is never uploaded
+HOLD = ROOT / "tools" / "publish_hold.txt"     # one path or pattern a line: new work the user has not approved yet; the public copy stays as it was
 TEXT = {".js", ".html", ".css", ".json", ".md", ".py", ".txt", ".svg", ".yml"}
 
 def git(*a, check=True):
@@ -44,7 +46,10 @@ def save(message):
     if not WORDS.exists(): sys.exit(f"{WORDS} is missing, so private words cannot be checked. Nothing was uploaded.")
     words = [w.strip() for w in WORDS.read_text(encoding="utf-8").splitlines() if w.strip()]
     private = re.compile("|".join(rf"(?<!\w){re.escape(w)}(?!\w)" for w in words) + r"|[A-Za-z]:[\\/]+Users[\\/]", re.I)
-    pairs = list(files()); found = []
+    hold = [w.strip() for w in HOLD.read_text(encoding="utf-8").splitlines() if w.strip() and not w.startswith("#")] if HOLD.exists() else []
+    held = lambda d: any(fnmatch(d.as_posix(), h) for h in hold)
+    every = list(files()); pairs = [(f, d) for f, d in every if not held(d)]; found = []
+    if hold: print(f"held back: {len(every) - len(pairs)} files")
     for f, _ in pairs:
         if f.suffix.lower() in TEXT and "papermorph" not in f.as_posix():
             m = private.search(f.read_text(encoding="utf-8", errors="ignore"))
@@ -53,7 +58,7 @@ def save(message):
     git("fetch", "-q", "--tags", "origin", check=False)
     if git("rev-parse", "--verify", "-q", "origin/main", check=False) and git("rev-list", "HEAD..origin/main", "--count", check=False) not in ("", "0"):
         sys.exit("GitHub has changes that are not in the game yet. Run: python tools/publish.py --pull")
-    keep = {d.as_posix() for _, d in pairs} | {"CHANGELOG.md"}
+    keep = {d.as_posix() for _, d in every} | {"CHANGELOG.md"}
     for old in git("ls-files", "-z").split("\0"):
         if old and old not in keep: (PUBLIC / old).unlink(missing_ok=True)   # still kept in every earlier version
     for f, d in pairs:
