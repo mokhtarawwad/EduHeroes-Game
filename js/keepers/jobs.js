@@ -31,7 +31,7 @@
       this.things = Array.from({ length: n }, (_, i) => { const a = i * TAU / n - TAU / 4; return { x: cx + Math.cos(a) * 165, y: cy + Math.sin(a) * 135, kind: 'light', i, lit: 0, on: true }; }); this.order = []; while (this.order.length < len) { const x = int(0, n - 1); if (x !== this.order[this.order.length - 1]) this.order.push(x); } this.playOrder();
     },
     playOrder() { this.at = 0; this.demo = { k: 0, t: this.t + 0.9 }; this.things.forEach((s) => { s.on = true; }); this.tip('بص على الترتيب...'); },
-    nextJars() { const n = Math.min(this.o.young ? 5 : 8, this.goal - this.mission.done); const list = window.EduUI.shuffle(HIDE).slice(0, n); const all = window.EduUI.shuffle([...list, ...list]); this.things = this.spread(all.length, 150, 430, 112).map((p, i) => ({ ...p, kind: 'jar', v: all[i], open: 0 })); this.first = null; this.tip('افتح جرّتين فيهم نفس الحاجة.'); }
+    nextJars() { const n = Math.min(this.o.young ? 5 : 8, this.goal - this.mission.done); const list = window.EduUI.shuffle(HIDE).slice(0, n); const all = window.EduUI.shuffle([...list, ...list]); this.things = this.spread(all.length, 150, 430, 112).map((p, i) => ({ ...p, kind: 'jar', v: all[i], open: 0 })); this.first = null; this.tip('اقف عند جرّة تتفتح. لاقي اتنين زي بعض.'); }
   });
   wrap('jobStep', function (old, dt) {
     const m = this.mission.type; old(dt); if (!MINE.includes(m) || this.boss || this.finale || this.quest || this.waitJob) return; const h = this.hero;
@@ -54,7 +54,7 @@
       for (const s of this.things) { const r = dist(s, h) < 52; if (!r) { s.on = false; continue; } if (s.on) continue; s.on = true; s.lit = 0.5; if (s.i === this.order[this.at]) { this.at++; this.A.card(2 + s.i * 3); this.puff(s.x, s.y, STONE[s.i], 8); if (this.at >= this.order.length) { this.A.right(); this.say(h, 'الباب اتفتح!', '#047857'); this.green(h.x, h.y, 240); this.rain(4); this.progress(1); if (!this.boss) this.waitJob = this.t + 1.4; } } else { this.A.wrong(); this.say(s, 'قريبة! بص تاني', '#9a3412'); this.playOrder(); } break; }
     }
     if (m === 'jars') {
-      for (const j of this.things) { if (j.shut && this.t > j.shut) { j.shut = 0; j.open = 0; } const r = dist(j, h) < 48; if (!r) { j.on = false; continue; } if (j.on || j.open || j.done) continue; if (this.things.some((q) => q.shut)) continue; j.on = true; j.open = 1; this.A.card(5);
+      for (const j of this.things) { if (j.shut && this.t > j.shut) { j.shut = 0; j.open = 0; } const r = dist(j, h) < 48; if (!r) { j.on = false; j.hold = 0; continue; } if (j.on || j.open || j.done) continue; if (this.things.some((q) => q.shut)) continue; j.hold = (j.hold || 0) + dt; /* passing by does not open a jar, stopping at it does */ if (j.hold < 0.42) continue; j.hold = 0; j.on = true; j.open = 1; this.A.card(5);
         if (!this.first) this.first = j; else { const a = this.first; this.first = null; if (a.v === j.v) { a.done = j.done = true; this.A.right(); this.green(j.x, j.y, 170); this.green(a.x, a.y, 170); this.puff(j.x, j.y - 20, '#fde047', 14); this.say(j, `${j.v} ${j.v} زوج!`, '#047857'); this.rain(3); this.progress(1); if (!this.boss && this.things.every((q) => q.done)) this.waitJob = this.t + 1.8; } else { a.shut = j.shut = this.t + (this.o.young ? 1.8 : 1.2); this.say(j, 'افتكر مكانهم!', '#a16207'); } } break; }
     }
     if (m === 'meteors') {
@@ -90,7 +90,7 @@
   };
   wrap('jobDraw', function (old, c, o, sp, shade) {
     if (o.kind === 'field') { if (o.wet) for (let i = 0; i < 6; i++) { const g = Math.min(1, (this.t - o.wet) * 1.5 - i * 0.15); if (g > 0) sp(i % 2 ? 'sunflower' : 'f2', o.x - 45 + (i % 3) * 45, o.y - 4 + Math.floor(i / 3) * 34, 50 * g); } else { c.globalAlpha = 0.9; c.drawImage(this.S.drop, o.x - 17, o.y - 22 + Math.sin(this.t * 3 + o.x) * 4, 34, 34); c.globalAlpha = 1; } return; }
-    if (o.kind === 'jar') { shade(o.x, o.y + 18, 28); if (o.done) c.globalAlpha = 0.55; if (o.open) { c.fillStyle = '#fffaf0'; c.strokeStyle = '#b45309'; c.lineWidth = 5; c.beginPath(); c.arc(o.x, o.y - 16, 38, 0, TAU); c.fill(); c.stroke(); emoji(c, o.v, o.x, o.y - 14, 42); } else sp('jug', o.x, o.y + 24, 76); c.globalAlpha = 1; return; }
+    if (o.kind === 'jar') { shade(o.x, o.y + 18, 28); if (o.done) c.globalAlpha = 0.55; if (o.open) { c.fillStyle = '#fffaf0'; c.strokeStyle = '#b45309'; c.lineWidth = 5; c.beginPath(); c.arc(o.x, o.y - 16, 38, 0, TAU); c.fill(); c.stroke(); emoji(c, o.v, o.x, o.y - 14, 42); } else { sp('jug', o.x, o.y + 24, 76); if (o.hold > 0) { c.strokeStyle = '#f59e0b'; c.lineWidth = 8; c.beginPath(); c.arc(o.x, o.y - 14, 44, -TAU / 4, -TAU / 4 + TAU * Math.min(1, o.hold / 0.42)); c.stroke(); } } c.globalAlpha = 1; return; }
     if (o.kind === 'print' || o.kind === 'light' || o.kind === 'meteor') return; return old(c, o, sp, shade);
   });
   wrap('jobOver', function (old, c) {

@@ -1,5 +1,8 @@
 # Versions
 
+## v32 (2027-01-01)
+Jars open when you stop at them, smoother start of a stage, reading stars counter
+
 ## v31 (2027-01-01)
 One home page with stages, choose one of three games with stars, name and subject chosen once, hero turns with movement, five new desert jobs and twice the stages
 

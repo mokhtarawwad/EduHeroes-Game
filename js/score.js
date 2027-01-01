@@ -5,7 +5,7 @@
  */
 (function () {
   const KEY = 'eduheroes_score'; const FOCUS = 'eduheroes_focus'; const LOG = 'eduheroes_log'; const GO = 'eduheroes_go';
-  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_arcade', 'eduheroes_stars', 'eduheroes_xp', 'eduheroes_term', KEY, FOCUS];
+  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_arcade', 'eduheroes_stars', 'eduheroes_xp', 'eduheroes_term', 'eduheroes_read', KEY, FOCUS];
   const parse = (t, or) => { try { return JSON.parse(t) || or; } catch (e) { return or; } }; const read = (k, or) => parse(localStorage.getItem(k), or); const put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private mode: play on */ } };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const SUBJECTS = { all: ['كل المواد', '🌈'], arabic: ['عربي', '📖'], mathematics: ['رياضيات', '🔢'], english: ['إنجليزي', '🔤'], science: ['علوم', '🔬'], social_studies: ['دراسات', '🗺️'], religion: ['دين', '🕌'], french: ['فرنساوي', '🗼'], puzzles: ['ألغاز', '🧩'], play: ['الألعاب', '🎮'] };
