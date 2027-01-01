@@ -101,6 +101,13 @@
       const allowed = this.compatibleGames(q);
       if (!allowed.includes(gameId)) gameId = allowed[0];
 
+      // A race goes on with the next question instead of starting again.
+      if (q && this.currentEngine && this.currentGameId === gameId && typeof this.currentEngine.next === 'function' && this.currentEngine.root && this.container.contains(this.currentEngine.root)) {
+        const same = this.currentEngine; this.startedAt = Date.now(); same.mistakes = 0; same.hintsUsed = 0; let sent = false;
+        same.onComplete = (result) => { if (sent || this.currentEngine !== same) return; sent = true; this.handleQuestionComplete({ ...result, mistakes: same.mistakes || 0, hintsUsed: same.hintsUsed || 0, latencyMs: Date.now() - this.startedAt }); };
+        same.next(q, this.round); return;
+      }
+
       // 1. Strict cleanup of previous engine
       if (this.currentEngine) {
         try {
@@ -131,7 +138,7 @@
       let finished = false;
       const engine = new EngineClass({
         container: this.container,
-        question: q,
+        question: q, round: this.round,
         // Each engine reports once, and only while it is still the one on screen.
         onComplete: (result) => {
           if (finished || this.currentEngine !== engine) return;

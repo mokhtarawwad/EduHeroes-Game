@@ -57,11 +57,16 @@
       this.lane = 1;
       this.coins = 0;
       this.phase = 'run';
-      this.level = window.Living.level('runner');
+      this.level = window.Living.level('runner'); this.round = options.round || null; this.energy = 100; this.slide = 0; this.seg = Math.floor(Math.random() * 3);
     }
 
-    init() {
-      if (!this.container) return;
+    /** The next question of the same run: the road, the coins, the energy and the hero stay. */
+    next(q, round) {
+      this.question = q; this.round = round || this.round; this.read(); const stage = this.stage; this.render(true); this.stage.replaceWith(stage); this.stage = stage;
+      this.container.querySelector('.runner-coins b').textContent = this.coins; this.level = window.Living.level('runner'); this.showEnergy(); this.nextGates(true);
+    }
+
+    read() {
       const q = this.question;
       this.en = window.EduUI.isEnglish(q);
       this.steps = q.isSpelling ? [...q.optionsPool] : (q.sequence ? q.sequence.map(String) : [String(q.targetAnswer).trim()]);
@@ -69,6 +74,11 @@
       // Grade 4 spells from memory; grade 1 may keep looking at the word.
       this.fromMemory = !!q.isSpelling && q.grade === 'G4';
       this.stepIndex = 0;
+    }
+
+    init() {
+      if (!this.container) return;
+      this.read();
       this.render();
       this.build3D();
       this.nextGates(true);
@@ -84,7 +94,7 @@
     }
 
     // ---------- page ----------
-    render() {
+    render(again) {
       const q = this.question;
       const e = window.EduUI.esc;
       const en = this.en;
@@ -97,7 +107,7 @@
             <button type="button" id="btnRunnerAudio" class="runner-round" aria-label="${en ? 'Listen' : 'استمع'}">🔊</button>
           </div>
           <div class="runner-info">
-            <span class="game-level">${en ? 'Level' : 'المستوى'} ${this.level.toLocaleString(en ? 'en-US' : 'ar-EG')}</span><span class="runner-coins" aria-label="${en ? 'Coins' : 'عملات'}">🪙 <b>0</b>${Number(localStorage.getItem('eduheroes_runner_best')) ? ` <small>🏅 ${localStorage.getItem('eduheroes_runner_best')}</small>` : ''}</span>
+            <span class="game-level">${en ? 'Level' : 'المستوى'} ${this.level.toLocaleString(en ? 'en-US' : 'ar-EG')}</span>${this.round && this.round.total > 1 ? `<span class="runner-at">🚩 ${this.round.at} / ${this.round.total}</span>` : ''}<span class="runner-energy" role="img" aria-label="${en ? 'Energy' : 'الطاقة'}"><i></i><b></b></span><span class="runner-coins" aria-label="${en ? 'Coins' : 'عملات'}">🪙 <b>0</b>${Number(localStorage.getItem('eduheroes_runner_best')) ? ` <small>🏅 ${localStorage.getItem('eduheroes_runner_best')}</small>` : ''}</span>
             ${this.multi ? `<span class="runner-progress" dir="${/[\u0600-\u06FF]/.test(this.steps.join('')) ? 'rtl' : 'ltr'}"></span>` : ''}
             ${this.fromMemory ? `<button type="button" id="btnRunnerPeek" class="runner-peek">👁 ${en ? 'Show the word' : 'أرني الكلمة'}</button>` : ''}
           </div>
@@ -114,10 +124,18 @@
       if (peek) {
         peek.onclick = () => { this.hintsUsed++; this.flash(q.targetAnswer, 2500); };
         this.flash(q.targetAnswer, 3500);
-      } else {
-        this.flash(en ? 'Move: ⬅ ➡   Jump: ⬆' : 'يمين وشمال: ➡ ⬅ والنط: ⬆', 3200);
+      } else if (!again) {
+        this.flash(en ? 'Move: ⬅ ➡   Jump: ⬆   Duck: ⬇   Choose: Enter' : 'يمين وشمال: ➡ ⬅ نط: ⬆ انزل: ⬇ اختار: إنتر', 3000);
       }
-      this.showProgress();
+      this.showProgress(); this.showEnergy();
+    }
+
+    showEnergy() { const e = this.container.querySelector('.runner-energy'); if (!e) return; e.firstChild.style.width = `${this.energy}%`; e.lastChild.textContent = this.energy; e.classList.toggle('low', this.energy <= 40); }
+
+    /** A knock takes 10. At zero the run goes back to the start of this question with full energy; nothing else is lost. */
+    knock() {
+      this.energy = Math.max(0, this.energy - 10); this.stumble = 0.6; this.speed *= 0.4; this.showEnergy(); tone(180, 110, 0.18, 'square', 0.05);
+      if (this.energy > 0) return; this.energy = 100; this.showEnergy(); this.back = true; this.flash(this.en ? 'New energy! From the last gate.' : 'طاقة جديدة! نكمّل من آخر بوابة.', 2200);
     }
 
     flash(text, ms) {
@@ -138,14 +156,18 @@
     bind() {
       this.onKey = (ev) => {
         if (/INPUT|TEXTAREA/.test((ev.target || {}).tagName || '')) return;
-        const k = ev.key;
+        const k = ev.key; const b = (ev.target || {}).closest ? ev.target.closest('button, a') : null;
+        if (k === 'Enter' && b && !this.answersBox.contains(b)) return;
         if (k === 'ArrowLeft') this.move(-1);
         else if (k === 'ArrowRight') this.move(1);
         else if (k === 'ArrowUp') this.up();
+        else if (k === 'ArrowDown') this.duck();
+        // Enter takes the answer the hero stands at, from anywhere on the road. No mouse is needed.
+        else if (k === 'Enter') { if (!ev.repeat) this.choose(this.lane); }
         else return;
         ev.preventDefault();
       };
-      window.addEventListener('keydown', this.onKey);
+      window.addEventListener('keydown', this.onKey); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       let start = null;
       this.stage.onpointerdown = (ev) => { start = { x: ev.clientX, y: ev.clientY }; };
       this.stage.onpointerup = (ev) => {
@@ -155,6 +177,7 @@
         start = null;
         if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { this.move(Math.sign(dx)); return; }
         if (dy < -30) { this.up(); return; }
+        if (dy > 30) { this.duck(); return; }
         // A plain tap: pick the gate that was touched, or jump while running.
         if (this.phase === 'wait') {
           const box = this.stage.getBoundingClientRect();
@@ -169,6 +192,8 @@
       // In front of the gates, closed or missing gates are skipped.
       while (this.phase === 'wait' && this.gates[next] && !this.gates[next].open) next += d;
       if (next < 0 || next > 2 || (this.phase === 'wait' && !this.gates[next])) return;
+      // From the road a wagon is too high to step on sideways: use the ramp or jump.
+      if (this.phase !== 'wait' && this.floorAt(next) - this.y > 1) { this.stumble = 0.25; tone(170, 130, 0.08, 'square', 0.04); return; }
       this.lane = next;
       tone(320, 520, 0.09, 'triangle', 0.08);
       this.markLane();
@@ -176,10 +201,16 @@
 
     up() { if (this.phase === 'wait') this.choose(this.lane); else this.jump(); }
 
+    /** The height of the ground in a lane where the hero is: the road, a ramp, or the roof of a train. */
+    floorAt(lane) { let f = 0; this.items.forEach((t) => { if (t.kind !== 'train' || t.lane !== lane) return; if (t.z >= 0 && t.z - t.len <= 0) f = t.h; else if (t.ramp && t.z < 0 && t.z > -3.4) f = t.h * (1 + t.z / 3.4); }); return f; }
+
+    duck() { if (this.phase === 'done') return; if (this.y > this.floor + 0.05) this.vy = -15; this.slide = 0.75; tone(420, 200, 0.14, 'sine', 0.07); }
+
     jump() {
-      if (this.y > 0 || this.phase === 'done') return;
+      if (this.y > this.floor + 0.05 || this.phase === 'done') return;
+      this.slide = 0;
       this.vy = 9.5;
-      this.y = 0.01;
+      this.y += 0.06;
       tone(260, 640, 0.18, 'sine', 0.1);
     }
 
@@ -243,7 +274,7 @@
     }
 
     build3D() {
-      this.y = 0; this.vy = 0; this.time = 0; this.speed = 0; this.shake = 0; this.stumble = 0; this.magnet = 0;
+      this.y = 0; this.vy = 0; this.floor = 0; this.time = 0; this.speed = 0; this.shake = 0; this.stumble = 0; this.magnet = 0;
       this.gates = []; this.items = []; this.scenery = []; this.sparks = []; this.alive = [];
       const T = window.THREE; const L = window.Living;
       this.group = null;
@@ -465,7 +496,7 @@
         texts = window.EduUI.shuffle([right, ...pool.slice(0, 2)]);
       }
       this.clearGates();
-      const dist = first ? 46 + Math.min(54, (this.level - 1) * 9) : 26;
+      const at = this.round ? this.round.at : 1; const dist = first ? 62 + Math.min(40, (this.level - 1) * 4 + at * 2.5) : 26;
       this.gateZ = -dist;
       const lanes = texts.length === 3 ? [0, 1, 2] : (texts.length === 2 ? [0, 2] : [1]);
       this.gates = [null, null, null];
@@ -501,19 +532,37 @@
 
     glowTex() { return this.tex(64, 128, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 128); for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(0,0,0,${0.12 + (i % 3) * 0.12})`; c.fillRect(i * 4, 0, 2, 128); } }); }
 
-    /** Higher levels lay a longer, busier track: rolling jars, then hurdles in two lanes. Springs and magnets help. */
+    /** The road up to the gates: wagons with a ramp, tunnels, bars to duck under, hurdles, springs. The pieces take turns, so each stretch is different. */
     layTrack(dist) {
-      let lane = 1; let i0 = 0;
-      for (let z = -9; z > -dist + 12; z -= 9) {
-        lane = Math.floor(Math.random() * 3);
-        const hurdle = z < -9; const spring = hurdle && i0 % 3 === 2;
-        for (let i = 0; i < 4; i++) this.addCoin(lane, z - i * 1.7, spring ? 1.6 + Math.sin((i + 0.5) / 4 * Math.PI) * 2.6 : hurdle ? 0.9 + Math.sin((i + 0.5) / 4 * Math.PI) * 1.5 : 0.9);
-        if (spring) this.addThing('spring', lane, z + 1.4);
-        else if (hurdle) this.addThing(this.level > 2 && i0 % 2 ? 'jar' : 'hurdle', lane, z - 2.6);
-        if (hurdle && this.level > 4) this.addThing('hurdle', (lane + 1) % 3, z - 2.6);
-        if (i0 === 1) this.addThing('magnet', (lane + 2) % 3, z - 1);
-        i0++;
+      const g1 = this.question.grade === 'G1'; const at = this.round ? this.round.at : 1; const end = -dist + 15; let z = -13; const any = () => Math.floor(Math.random() * 3); const line = (lane, from, n, y = 0.9, arch = 0) => { for (let i = 0; i < n; i++) this.addCoin(lane, from - i * 1.7, y + Math.sin((i + 0.5) / n * Math.PI) * arch); };
+      const ROAD = ['hurdle', 'train', 'beam', 'tunnel', 'spring', 'trains', 'jar', 'beam', 'train', 'hurdle', 'tunnel'];
+      while (z > end + 6) {
+        let k = ROAD[this.seg++ % ROAD.length]; const lane = any(); if (k === 'tunnel' && z - 24 < end) k = 'beam'; if (/train/.test(k) && z - 20 < end) k = 'hurdle'; if (g1 && at < 3 && k === 'trains') k = 'train';
+        if (k === 'train' || k === 'trains') {
+          const len = 11; this.addLong('train', lane, z - 3.4, len, true); for (let i = 0; i < 2; i++) this.addCoin(lane, z - i * 1.7, 1.2 + i * 0.9); line(lane, z - 4.6, 5, 2.9); const two = (lane + 1) % 3;
+          if (k === 'trains') this.addLong('train', two, z - 3.4, len, false); else this.addThing(g1 ? 'hurdle' : 'beam', two, z - 8); if (this.seg % 2) this.addThing('magnet', (lane + 2) % 3, z - 6); z -= len + 9;
+        } else if (k === 'tunnel') { this.addLong('tunnel', 1, z, 20); this.addThing('beam', lane, z - 6); line(lane, z - 4, 4, 0.9); this.addThing(g1 ? 'beam' : 'hurdle', (lane + 1) % 3, z - 14); line((lane + 2) % 3, z - 11, 5); z -= 25; }
+        else if (k === 'spring') { this.addThing('spring', lane, z); line(lane, z - 1.5, 5, 1.8, 2.6); z -= 12; }
+        else if (k === 'beam') { this.addThing('beam', lane, z - 2); line(lane, z, 4, 0.9); if (!g1 || at > 4) this.addThing('hurdle', (lane + 2) % 3, z - 2); z -= 10; }
+        else { this.addThing(k === 'jar' && (this.level < 2 || g1) ? 'hurdle' : k, lane, z - 2.6); line(lane, z, 4, 0.9, 1.5); if (this.level > 4) this.addThing('hurdle', (lane + 1) % 3, z - 2.6); z -= 10; }
       }
+    }
+
+    /** Long things. z is the end that the hero reaches first. */
+    addLong(kind, lane, z, len, ramp) {
+      const it = { kind, lane, z, y: 0, len, ramp, h: 1.9, hue: this.seg % 3 };
+      if (this.gl) {
+        const P = (k, ...a) => this.part(this.shapes[k], ...a); const p = [];
+        if (kind === 'train') {
+          const c = [0xd8423a, 0x2f7fc4, 0x1f9a72][it.hue]; const n = 2; const L2 = len / n; for (let i = 0; i < n; i++) { const m = -L2 * (i + 0.5); p.push(P('box', c, 0, 1.05, m, 2.1, 1.3, L2 - 0.25, 0, 0, 0), P('box', 0xfff3d6, 0, 1.82, m, 2.2, 0.16, L2 - 0.15), P('box', 0x3b4a5e, 0, 0.34, m, 1.9, 0.22, L2 - 0.3)); [-1.06, 1.06].forEach((x) => { for (let k = 0; k < 3; k++) p.push(P('box', 0xbfe6f7, x, 1.25, m + (k - 1) * 1.45, 0.06, 0.6, 0.95)); for (let k = -1; k <= 1; k += 2) p.push(P('pipe', 0x2b3647, x * 0.9, 0.26, m + k * 1.5, 0.52, 0.2, 0.52, 0, 0, Math.PI / 2)); }); }
+          if (ramp) { const a = Math.atan2(1.9, 3.4); p.push(P('box', 0xffc94d, 0, 0.92, 1.7, 2.1, 0.14, 3.95, a)); for (let i = 0; i < 4; i++) p.push(P('box', 0xffffff, 0, 1.6 - i * 0.44, 0.55 + i * 0.8, 1.5, 0.08, 0.2, a)); } else { p.push(P('box', 0xffffff, 0, 1.05, 0, 1.5, 0.28, 0.06, 0, 0, 0.6), P('box', 0xffffff, 0, 1.05, 0, 1.5, 0.28, 0.06, 0, 0, -0.6)); }
+        } else {
+          const n = 5; const L2 = len / n; for (let i = 0; i < n; i++) { const m = -L2 * (i + 0.5); const s = i % 2 ? 0xd9b679 : 0xe8c990; p.push(P('box', s, -5, 2.9, m, 0.7, 5.8, L2), P('box', s, 5, 2.9, m, 0.7, 5.8, L2), P('box', i % 2 ? 0xb98a4c : 0xc79a5c, 0, 6.05, m, 10.7, 0.5, L2)); [-4.6, 4.6].forEach((x) => p.push(P('ball', 0xffe27a, x, 3.4, m, 0.3, 0.5, 0.3))); }
+          p.push(P('box', 0xf0d49a, 0, 7, 0.1, 12.4, 1.5, 0.7), P('box', 0x2ba58c, 0, 7.85, 0.1, 12.8, 0.3, 0.8), P('ball', 0xffd34d, 0, 7.05, 0.5, 1, 1, 0.3)); [-5.4, 5.4].forEach((x) => p.push(P('box', 0xf0d49a, x, 3.2, 0.1, 1.5, 6.4, 0.7)));
+        }
+        const g = it.obj = this.solid(p); g.position.set(kind === 'train' ? (lane - 1) * LANE : 0, 0, z); this.scene.add(g);
+      }
+      this.items.push(it);
     }
 
     addCoin(lane, z, y) {
@@ -530,6 +579,7 @@
       if (this.gl) {
         const P = (k, ...a) => this.part(this.shapes[k], ...a); let p = [];
         if (kind === 'hurdle') { for (let i = 0; i < 6; i++) p.push(P('box', i % 2 ? 0xffffff : 0xe0352b, -0.85 + i * 0.34, 0.72, 0, 0.34, 0.34, 0.18), P('box', i % 2 ? 0xe0352b : 0xffffff, -0.85 + i * 0.34, 0.36, 0, 0.34, 0.14, 0.14)); [-0.95, 0.95].forEach((x) => p.push(P('cyl', 0x475569, x, 0.45, 0, 0.16, 0.9, 0.16), P('box', 0x334155, x, 0.05, 0, 0.3, 0.1, 0.7), P('ball', 0xffb020, x, 1, 0, 0.26, 0.26, 0.26))); }
+        if (kind === 'beam') { for (let i = 0; i < 6; i++) p.push(P('box', i % 2 ? 0x2b3647 : 0xffc94d, -0.95 + i * 0.38, 1.85, 0, 0.38, 0.5, 0.24)); [-1.14, 1.14].forEach((q) => p.push(P('cyl', 0x56606e, q, 1.05, 0, 0.14, 2.1, 0.14))); }
         if (kind === 'jar') p = [P('ball', 0xc4622d, 0, 0, 0, 0.95, 1.4, 0.95, 0, 0, Math.PI / 2, 0xe89a5c), P('pipe', 0xf7d08a, 0.3, 0, 0, 0.93, 0.1, 0.93, 0, 0, Math.PI / 2), P('pipe', 0x1f7a8c, -0.1, 0, 0, 0.98, 0.12, 0.98, 0, 0, Math.PI / 2), P('pipe', 0x8f4420, 0.72, 0, 0, 0.46, 0.3, 0.46, 0, 0, Math.PI / 2)];
         if (kind === 'spring') p = [P('pipe', 0x1f9a72, 0, 0.1, 0, 1.7, 0.2, 1.7), P('ring', 0xffffff, 0, 0.26, 0, 1.4, 1.4, 1.4, Math.PI / 2), P('ring', 0xd8e2ec, 0, 0.4, 0, 1.4, 1.4, 1.4, Math.PI / 2), P('pipe', 0xff4f8b, 0, 0.56, 0, 1.7, 0.16, 1.7), P('pipe', 0xffe14d, 0, 0.65, 0, 0.9, 0.05, 0.9)];
         if (kind === 'magnet') { const half = new window.THREE.TorusGeometry(0.36, 0.14, 12, 18, Math.PI); p = [this.part(half, 0xe0352b, 0, 0, 0, 1, 1, 1, 0, 0, Math.PI), P('pipe', 0xe0352b, -0.36, 0.16, 0, 0.28, 0.32, 0.28), P('pipe', 0xe0352b, 0.36, 0.16, 0, 0.28, 0.32, 0.28), P('pipe', 0xf2f6fa, -0.36, 0.42, 0, 0.28, 0.22, 0.28), P('pipe', 0xf2f6fa, 0.36, 0.42, 0, 0.28, 0.22, 0.28)]; }
@@ -567,11 +617,10 @@
       this.pending = null;
       const btn = this.answersBox.querySelector(`[data-lane="${g.lane}"]`);
       if (!g.right) {
-        this.mistakes++;
+        this.mistakes++; this.knock(); this.back = false;
         g.open = false;
         if (btn) { btn.disabled = true; btn.classList.add('wrong'); }
         if (g.door) { g.door.material.opacity = 0.95; g.door.material.color.setHex(0x991b1b); }
-        this.stumble = 0.7;
         this.shake = calm() ? 0 : 0.35;
         tone(220, 130, 0.25, 'triangle', 0.14);
         const tip = String(this.question.explanation || '').trim();
@@ -579,7 +628,7 @@
         return;
       }
       this.phase = 'through';
-      if (btn) btn.classList.add('right');
+      if (btn) btn.classList.add('right'); this.energy = Math.min(100, this.energy + 10); this.showEnergy();
       this.answersBox.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       [523, 659, 784].forEach((f, i) => tone(f, f * 1.01, 0.18, 'triangle', 0.13, i * 0.08));
     }
@@ -592,17 +641,17 @@
       if (this.stepIndex < this.steps.length) { this.nextGates(false); return; }
       this.phase = 'done';
       this.doneAt = this.time;
-      this.vy = 10; this.y = 0.01;
+      this.vy = 9; this.y = 0.06;
       this.flash(this.multi ? this.question.targetAnswer : (this.en ? 'Well done!' : 'أحسنت!'), 2200);
       if (!this.mistakes) window.Living.levelUp('runner', this.question.grade === 'G1' ? 0.34 : 1);
-      this.doneTimer = setTimeout(() => this.onComplete({ success: true, xp: 50 }), 1500);
+      this.doneTimer = setTimeout(() => this.onComplete({ success: true, xp: 50 }), 450);
     }
 
     update(dt) {
       this.time += dt;
       this.magnet = Math.max(0, this.magnet - dt);
-      const target = { run: 12 + Math.min(7, this.level * 0.7), wait: 0, through: 19, done: 9 }[this.phase];
-      this.speed += (target - this.speed) * (1 - Math.exp(-(this.phase === 'wait' ? 9 : 4) * dt));
+      const target = { run: 12 + Math.min(7, this.level * 0.7), wait: 0, through: 27, done: 14 }[this.phase] * (this.phase === 'run' && this.pending !== null ? 2 : 1); /* an early answer is not kept waiting */
+      this.speed += (target - this.speed) * (1 - Math.exp(-(this.phase === 'wait' ? 12 : 8) * dt));
       const move = this.speed * dt;
 
       if (this.phase !== 'done') this.gateZ += move;
@@ -614,16 +663,18 @@
         this.passed(this.gates[this.lane]);
       }
 
-      // Jump, then a soft landing.
-      if (this.y > 0) {
+      // Jump, then a soft landing on the road, a ramp or a roof.
+      const was = this.floor; this.floor = this.floorAt(this.lane); this.slide = Math.max(0, this.slide - dt);
+      if (this.y > this.floor + 0.05 || this.vy > 0) {
         this.vy -= 26 * dt;
         this.y += this.vy * dt;
-        if (this.y <= 0) { this.y = 0; this.vy = 0; this.squash = 1; }
-      }
+        if (this.y <= this.floor) { this.y = this.floor; this.vy = 0; if (was <= this.floor) this.squash = 1; }
+      } else { this.y = this.floor; this.vy = 0; }
       this.squash = Math.max(0, (this.squash || 0) - dt * 5);
       this.stumble = Math.max(0, this.stumble - dt);
       this.shake = Math.max(0, this.shake - dt);
       this.collide(move);
+      if (this.back) { this.back = false; if (this.phase === 'run') { this.items.forEach((it) => this.drop(it.obj, it.kind === 'coin')); this.items = []; this.y = 0; this.vy = 0; this.nextGates(true); } }
       if (this.gl) this.draw(dt, move); else if (this.flat) this.flat.draw(dt, move);
     }
 
@@ -631,11 +682,16 @@
       this.items = this.items.filter((it) => {
         it.z += move + (it.kind === 'jar' ? move * 0.35 : 0);
         if (it.obj) it.obj.position.z = it.z;
+        if (it.kind === 'train' || it.kind === 'tunnel') {
+          // A wagon without a ramp is a wall: the hero bumps and moves to a free lane.
+          if (it.kind === 'train' && !it.ramp && !it.hit && it.lane === this.lane && it.z > -0.6 && it.z < 3 && this.y < it.h - 0.5) { it.hit = true; this.knock(); const free = [this.lane - 1, this.lane + 1].find((l) => l >= 0 && l <= 2 && this.floorAt(l) < 1); if (free !== undefined) { this.lane = free; this.markLane(); } }
+          if (it.z - it.len > 9) { this.drop(it.obj); return false; } return true;
+        }
         let near = Math.abs(it.z) < 0.7 && it.lane === this.lane;
         // With the magnet on, coins fly to the hero by themselves.
         if (this.flat && it.kind === 'coin' && this.magnet > 0 && Math.abs(it.z) < 0.9) { near = true; it.y = 0.9 + this.y; }
         else if (!this.flat && it.kind === 'coin' && this.magnet > 0 && it.z > -7 && it.z < 1 && it.obj) { const p = it.obj.position; const hx = this.hero.position.x; p.x += (hx - p.x) * 0.2; p.y += (1.2 + this.y - p.y) * 0.2; if (Math.abs(p.x - hx) < 0.6 && it.z > -1.2) { near = true; it.y = 0.9 + this.y; } }
-        if (it.kind === 'spring' && near && !it.hit && this.y < 0.5) { it.hit = true; this.vy = 14; this.y = 0.02; tone(300, 1100, 0.35, 'sine', 0.12); this.burst((it.lane - 1) * LANE, 0.6, 0, [0xff4f8b, 0xffe14d], 14); }
+        if (it.kind === 'spring' && near && !it.hit && this.y < 0.5 && this.floor < 0.5) { it.hit = true; this.vy = 14; this.y = 0.02; tone(300, 1100, 0.35, 'sine', 0.12); this.burst((it.lane - 1) * LANE, 0.6, 0, [0xff4f8b, 0xffe14d], 14); }
         if (it.kind === 'magnet' && near && this.y < 1.4) { this.magnet = 5; [660, 880, 1320].forEach((f, i) => tone(f, f * 1.1, 0.14, 'triangle', 0.1, i * 0.07)); this.burst((it.lane - 1) * LANE, 1.2, 0, [0xe0352b, 0xffffff, 0x6fd3ff], 18); this.drop(it.obj); return false; }
         if (it.kind === 'coin' && near && Math.abs(it.y - 0.9 - this.y) < 1.1) {
           this.coins++;
@@ -647,11 +703,9 @@
           return false;
         }
         if ((it.kind === 'hurdle' || it.kind === 'jar') && near && !it.hit && this.y < 0.6) {
-          it.hit = true; // Costs nothing: the hero only trips.
-          this.stumble = 0.6;
-          this.speed *= 0.35;
-          tone(180, 110, 0.18, 'square', 0.05);
+          it.hit = true; this.knock();
         }
+        if (it.kind === 'beam' && near && !it.hit && this.slide <= 0 && this.y < 1.7) { it.hit = true; this.knock(); }
         if (it.z > 9) { this.drop(it.obj, it.kind === 'coin'); return false; }
         return true;
       });
@@ -662,16 +716,16 @@
       const calmMode = calm();
       const tx = (this.lane - 1) * LANE;
       const dx = tx - h.position.x;
-      h.position.x += dx * (1 - Math.exp(-13 * dt));
+      h.position.x += dx * (1 - Math.exp(-24 * dt));
       h.position.y = this.y;
       h.rotation.z = -dx * 0.12;
       h.rotation.y = -dx * 0.16;
       h.rotation.x = this.stumble > 0 ? -Math.sin(this.stumble / 0.7 * Math.PI) * 0.45 : -this.speed * 0.008;
       const pace = Math.min(1, this.speed / 8);
       this.cycle = (this.cycle || 0) + dt * (5 + this.speed * 0.75);
-      const swing = Math.sin(this.cycle) * (this.y > 0 ? 0.5 : 0.12 + pace);
+      const swing = Math.sin(this.cycle) * (this.y > this.floor + 0.05 ? 0.5 : 0.12 + pace);
       this.legs[0].rotation.x = swing; this.legs[1].rotation.x = -swing;
-      const air = this.y > 0; this.legs.forEach((l, i) => { const k = (i ? -1 : 1) * Math.cos(this.cycle); l.low.rotation.x = air ? 1.1 : (0.15 + Math.max(0, k) * 1.5) * (0.15 + pace); });
+      const air = this.y > this.floor + 0.05; this.legs.forEach((l, i) => { const k = (i ? -1 : 1) * Math.cos(this.cycle); l.low.rotation.x = air ? 1.1 : (0.15 + Math.max(0, k) * 1.5) * (0.15 + pace); });
       this.arms[0].rotation.x = -swing * 0.9; this.arms[1].rotation.x = swing * 0.9;
       this.arms.forEach((a) => { a.low.rotation.x = -0.35 - pace * 0.9; });
       this.ties.forEach((m, i) => { m.rotation.x = Math.sin(this.time * 9 + i) * 0.3 - 0.1; });
@@ -684,9 +738,10 @@
       if (cheer && !calmMode) h.rotation.y = Math.min(1, (this.time - this.doneAt) / 0.75) * Math.PI * 2;
       const bob = Math.abs(Math.sin(this.cycle)) * 0.09 * (0.3 + pace);
       this.body.position.y = 1.15 + bob; this.head.position.y = 1.98 + bob * 1.4;
-      h.scale.set(1 + this.squash * 0.18, 1 - this.squash * 0.24, 1 + this.squash * 0.18);
-      this.shadow.position.x = h.position.x;
-      this.shadow.scale.setScalar(1 / (1 + this.y * 0.5));
+      this.low = (this.low || 0) + ((this.slide > 0 ? 1 : 0) - (this.low || 0)) * (1 - Math.exp(-20 * dt));
+      h.scale.set(1 + this.squash * 0.18 + this.low * 0.15, (1 - this.squash * 0.24) * (1 - this.low * 0.52), 1 + this.squash * 0.18 + this.low * 0.3);
+      this.shadow.position.x = h.position.x; this.shadow.position.y = this.floor + 0.05;
+      this.shadow.scale.setScalar(1 / (1 + (this.y - this.floor) * 0.5)); this.lift = (this.lift || 0) + (this.floor * 0.75 - (this.lift || 0)) * (1 - Math.exp(-6 * dt));
 
       const a = this.cape.geometry.attributes.position;
       for (let i = 0; i < a.count; i++) {
@@ -721,9 +776,9 @@
       const j = this.shake > 0 ? Math.sin(this.time * 70) * this.shake * 0.35 : 0;
       const follow = this.phase === 'wait' ? 0.12 : 0.45;
       cam.position.x += (h.position.x * follow - cam.position.x) * (1 - Math.exp(-5 * dt));
-      cam.position.y = 4.3 + this.y * 0.15 + j;
+      cam.position.y = 4.3 + this.lift + (this.y - this.floor) * 0.15 + j;
       cam.position.z = back;
-      cam.lookAt(cam.position.x * 0.7, 2 + j, -7);
+      cam.lookAt(cam.position.x * 0.7, 2 + this.lift + j, -7);
       const fov = (this.narrow ? 76 : 58) + (this.phase === 'through' && !calmMode ? 9 : 0);
       cam.fov += (fov - cam.fov) * (1 - Math.exp(-6 * dt));
       cam.updateProjectionMatrix();

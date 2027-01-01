@@ -1,5 +1,8 @@
 # Versions
 
+## v26 (2027-01-01)
+Race: one long run of 10 to 15 questions with trains, tunnels, bars, energy and Enter to choose; maze: one press is one tile and the hero turns
+
 ## v25 (2027-01-01)
 لعبة السباق بتظهر دايمًا حتى لو الرسم التلاتي الأبعاد مقفول
 

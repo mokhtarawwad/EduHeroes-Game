@@ -363,7 +363,7 @@ class EduHeroesApp {
     pool = pool.filter((q) => !/^G4_AR_(T1_N01_05_[13]|T1_N03_01_2|T2_N05_01_[25])$/.test(q.id));
     if (!pool.length) return false; const journey = id === 'space_garden' || id === 'concept_links'; if (!own) pool = DB.shuffleArray(pool).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id));
     // A round is five questions for the young and eight for Grade 4; each subject comes once before any comes again.
-    const long = g1 ? 5 : 8; const fresh = pool.filter((q) => !seen.includes(q.id)); const list = fresh.length >= long ? fresh : [...fresh, ...pool.filter((q) => !fresh.includes(q))]; const pick = []; const same = (q) => pick.some((p) => p.id === q.id || String(p.prompt).trim() === String(q.prompt).trim());
+    const long = id === 'runner' ? (g1 ? 10 : 15) : g1 ? 5 : 8; const fresh = pool.filter((q) => !seen.includes(q.id)); const list = fresh.length >= long ? fresh : [...fresh, ...pool.filter((q) => !fresh.includes(q))]; const pick = []; const same = (q) => pick.some((p) => p.id === q.id || String(p.prompt).trim() === String(q.prompt).trim());
     for (const q of list) if (pick.length < long && !same(q) && !pick.some((p) => p.subjectNameAr === q.subjectNameAr)) pick.push(q);
     for (const q of list) if (pick.length < long && !same(q)) pick.push(q);
     if (id === 'word_builder' && own) pick.splice(0, pick.length, ...own); // a round of words is the whole list
@@ -558,6 +558,7 @@ class EduHeroesApp {
 
     // Render picker pills and load into GameRouter
     if (window.GameRouter) {
+      window.GameRouter.round = { at: this.activeQuestionIndex + 1, total: this.activeQuestions.length };
       window.GameRouter.loadQuestion(q, this.station || null);
       window.GameRouter.updatePillsUI();
     }
@@ -604,7 +605,7 @@ class EduHeroesApp {
     this.showCelebrationToast(xp, stars, q.explanation);
 
     clearTimeout(this.advanceTimer);
-    this.advanceTimer = setTimeout(() => this.nextQuestion(), q.explanation ? 2600 : 1400);
+    this.advanceTimer = setTimeout(() => this.nextQuestion(), window.GameRouter.currentEngine && window.GameRouter.currentEngine.next ? 500 : q.explanation ? 2600 : 1400);
   }
 
   updateHUD() {
