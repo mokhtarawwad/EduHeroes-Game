@@ -58,7 +58,7 @@
       if (this.plain) { super.step(dt); return; } const c = this.c; const { u, t } = this; const P = (q) => [this.ox + q[0] * u, this.oy + q[1] * u]; c.drawImage(this.base, 0, 0, this.w, this.h); for (const m of this.mirrors) this.disc(m, dt, this.hold && this.hold.m === m);
       const wide = this.need === 'concave'; for (const g of this.gems) { if (g.o.gone) continue; const [x, y] = this.p(g.x, g.y); c.save(); c.setLineDash([5, 6]); c.lineWidth = 3; c.strokeStyle = g.o === this.lit ? '#fff' : 'rgba(255,240,170,.75)'; c.beginPath(); c.arc(x, y, u * (wide ? 0.5 : 0.4), 0, TAU); c.stroke(); c.restore(); }
       for (const b of this.beams) this.light(b.pts.map(P), this.suns[0].c[0], this.suns[0].c[2], 0.5);
-      for (const m of this.mirrors) { const [x, y] = this.p(m.x, m.y); this.glass(x, y, m.th, 0.96); if (this.kb && this.cur === m) this.ring(x, y); } const s = this.suns[0]; this.sun(...P([s.x, s.y]), s.c[1], s.c[0]);
+      for (const m of this.mirrors) { const [x, y] = this.p(m.x, m.y); this.glass(x, y, m.th, 0.96); this.angles(m); if (this.kb && this.cur === m) this.ring(x, y); } const s = this.suns[0]; this.sun(...P([s.x, s.y]), s.c[1], s.c[0]);
       for (const g of this.gems) { if (g.o.gone) continue; const [x, y] = this.p(g.x, g.y); const n = (this.on.get(g.o) || 0) / 5; const lit = g.o === this.lit; g.o.nudge = Math.max(0, (g.o.nudge || 0) - dt); c.globalAlpha = lit ? 1 : 0.85; L.gem(c, x + Math.sin(g.o.nudge * 40) * 4, y, u * (lit ? 0.33 + 0.03 * Math.sin(t * 7) : 0.27) * (wide ? 1.2 : 0.9), g.o.gem, lit ? 1 : 0.15 + 0.3 * n); c.globalAlpha = 1; if (lit && !wide) { c.fillStyle = L.glow(c, x, y, u * 0.3, '#ffffff', 'rgba(255,255,255,0)'); c.beginPath(); c.arc(x, y, u * 0.3, 0, TAU); c.fill(); } }
       for (const l of this.lenses) this.lens(l, dt); for (const g of this.gems) if (!g.o.gone && g.o.text.length <= 14) { const [x, y] = this.p(g.x, g.y); this.label(g.o.text, x, y + u * 0.56, u * 1.5, Math.max(14, Math.min(21, u * 0.26)), g.o.hex); }
     }
@@ -74,7 +74,4 @@
   }
   L.Lens = Lens;
 
-  // Rounds take turns: tap the mirrors, turn the mirrors, and from level 4 (level 6 for the young) the lenses too. ?round=lens opens one kind, for grown-ups who want to look.
-  const KEY = 'eduheroes_mirror_round'; function Round(o) { const n = Number(localStorage.getItem(KEY)) || 0; localStorage.setItem(KEY, String(n + 1)); const ask = new URLSearchParams(location.search).get('round'); const lens = L.level('mirrors') >= ((o.question || {}).grade === 'G1' ? 6 : 4); const list = lens ? [Lens, Spin, Mirrors] : [Mirrors, Spin]; const K = { lens: Lens, turn: Spin, tap: Mirrors }[ask] || list[n % list.length]; return new K(o); } Object.assign(Round, { ID: Mirrors.ID, ICON: Mirrors.ICON, SUB: Mirrors.SUB });
-  window.GameRouter.registerEngine('mirrors', Round);
 })(window);

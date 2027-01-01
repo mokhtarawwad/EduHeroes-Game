@@ -12,6 +12,8 @@
       let ok = false; for (let k = 0; k < 1500 && !ok; k++) ok = this.make(k < 900 ? need : k < 1200 ? Math.min(2, need) : 1, spare, k < 700 ? rocks : 0) && (k > 800 || this.clear()); for (let k = 0; k < 4000 && !ok; k++) ok = this.make(1 + (k % 2), 3, 0); if (!ok) this.simple();
       this.trace(); this.tip('المس المرايا عشان تلف، ووصّل الضوء. وبعدين المس الجوهرة المنوّرة.', 'Tap the mirrors to turn them and guide the light. Then tap the lit gem.');
     }
+    /** After a win, one line says what the light did. */
+    pick(o, x, y) { const won = super.pick(o, x, y); if (this.over && this.constructor.FACT && !this.plain) this.tipEl.textContent += ` 💡 ${this.constructor.FACT[this.en ? 1 : 0]}`; return won; }
     /** No answer label may lie on a mirror. */
     clear() { return [...this.cells.values()].every((m) => m.type !== 'gem' || (this.cells.get(this.k(m.x, m.y + 1)) || {}).type !== 'mirror'); }
     k(x, y) { return y * 100 + x; }

@@ -1,7 +1,7 @@
 /**
  * Mirrors that turn all the way round (360 degrees). The child holds a mirror and turns it; the light follows at once and the child aims it.
  * Later levels: two or three suns whose light has to meet on the same gem, a second mirror on the way, and stones in between.
- * Every gem can be reached, so the light alone never gives the answer away. mirrors_lens.js decides whose turn it is.
+ * Every gem can be reached, so the light alone never gives the answer away. mirrors_light.js decides whose turn it is.
  */
 (function (window) {
   'use strict';
@@ -79,11 +79,15 @@
       const c = this.c; const { u, t } = this; const P = (q) => [this.ox + q[0] * u, this.oy + q[1] * u]; c.drawImage(this.base, 0, 0, this.w, this.h);
       for (const m of this.mirrors) this.disc(m, dt, this.hold && this.hold.m === m);
       this.beams.forEach((b, i) => { const s = this.suns[i]; this.light(b.pts.map(P), s.c[0], s.c[2]); });
-      for (const m of this.mirrors) { const [x, y] = this.p(m.x, m.y); this.glass(x, y, m.th); if (this.kb && this.cur === m) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([8, 6]); c.beginPath(); c.arc(x, y, u * 0.56, 0, TAU); c.stroke(); c.setLineDash([]); } }
+      for (const m of this.mirrors) { const [x, y] = this.p(m.x, m.y); this.glass(x, y, m.th); this.angles(m); if (this.kb && this.cur === m) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([8, 6]); c.beginPath(); c.arc(x, y, u * 0.56, 0, TAU); c.stroke(); c.setLineDash([]); } }
       for (const s of this.suns) this.sun(...P([s.x, s.y]), s.c[1], s.c[0]);
       for (const g of this.gems) { if (g.o.gone) continue; const [x, y] = this.p(g.x, g.y); const n = this.on.get(g.o) || 0; const won = this.over && g.o.right; g.o.nudge = Math.max(0, (g.o.nudge || 0) - dt); L.gem(c, x + Math.sin(g.o.nudge * 40) * 4, y - u * 0.08, u * (won ? 0.42 + 0.05 * Math.sin(t * 6) : n ? 0.34 + 0.02 * Math.sin(t * 7) : 0.3), g.o.gem, won ? 1 : n ? 0.4 + 0.6 * n / this.suns.length : 0.2);
         if (this.suns.length > 1) this.suns.forEach((s, i) => { const q = this.beams[i].o === g.o; const a = x + (i - (this.suns.length - 1) / 2) * u * 0.24; c.beginPath(); c.arc(a, y - u * 0.46, u * 0.085, 0, TAU); c.fillStyle = q ? s.c[1] : 'rgba(10,15,30,.75)'; c.fill(); c.lineWidth = 2; c.strokeStyle = q ? '#fff' : s.c[1]; c.stroke(); }); }
       for (const g of this.gems) if (!g.o.gone && g.o.text.length <= 14) { const [x, y] = this.p(g.x, g.y); this.label(g.o.text, x, y + u * 0.38, u * 1.3, Math.max(14, Math.min(21, u * 0.26)), g.o.hex); }
+    }
+    /** While a mirror is held: the line square to the glass and the two angles, always equal. */
+    angles(m) {
+      if (!(this.hold && this.hold.m === m) && !(this.kb && this.cur === m) && !(m.hint > 0)) return; const list = this.beams.flatMap((b) => b.hits.filter((h) => h.m === m)); const h = list[list.length >> 1]; if (!h) return; const c = this.c; const u = this.u; const x = this.ox + h.p[0] * u; const y = this.oy + h.p[1] * u; const back = h.a + Math.PI; let n = m.th + Math.PI / 2; if (Math.cos(n - back) < 0) n += Math.PI; const d = norm(back - n); const r = u * 0.72; c.save(); c.setLineDash([6, 5]); c.lineWidth = 2.5; c.strokeStyle = '#9be7ff'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(n) * u, y + Math.sin(n) * u); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(56,189,248,.35)'; for (const q of [d, -d]) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, n, n + q, q < 0); c.closePath(); c.fill(); } const deg = Math.round(Math.abs(d) * 180 / Math.PI); if (!this.young && deg > 14) for (const q of [d, -d]) { const a = n + q / 2; c.font = `800 ${Math.max(13, u * 0.2)}px ${L.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr'; c.lineWidth = 4; c.strokeStyle = '#0b2233'; c.fillStyle = '#fff'; c.strokeText(`${deg}°`, x + Math.cos(a) * r * 1.18, y + Math.sin(a) * r * 1.18); c.fillText(`${deg}°`, x + Math.cos(a) * r * 1.18, y + Math.sin(a) * r * 1.18); } c.restore();
     }
     /** The wooden wheel of a mirror, with small marks and two arrows that say: turn me. */
     disc(m, dt, held) {
