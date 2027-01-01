@@ -3815,3 +3815,5 @@ body.young .btn-memory-ladder:nth-of-type(n+3) { display: none; }
 
 .weight-dots { display: block; max-width: 64px; margin: 2px auto 0; font-size: 11px; line-height: 12px; letter-spacing: 2px; overflow-wrap: anywhere; color: #0369a1; }
 .runner-coins small { font-size: .8em; }
+
+.runner-flash { direction: inherit; }

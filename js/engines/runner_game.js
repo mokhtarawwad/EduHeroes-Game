@@ -16,12 +16,16 @@
 
   // One WebGL renderer for the whole session: browsers allow only a few.
   let renderer = null;
+  // 3D drawing can be switched off in the browser, or stop in the middle of a game. Then js/engines/runner_flat.js draws the same race.
+  let active = null; let lost = 0;
   function getRenderer() {
-    if (renderer) return renderer;
+    if (renderer && !renderer.getContext().isContextLost()) return renderer;
+    if (lost > 1) throw new Error('3D drawing is not available');
     renderer = new window.THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = window.THREE.PCFSoftShadowMap;
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost++; renderer = null; if (active) active.goFlat(); });
     return renderer;
   }
 
@@ -111,7 +115,7 @@
         peek.onclick = () => { this.hintsUsed++; this.flash(q.targetAnswer, 2500); };
         this.flash(q.targetAnswer, 3500);
       } else {
-        this.flash(en ? 'Jump: ⬆ or tap the road' : 'اقفز: ⬆ أو المس الطريق', 2200);
+        this.flash(en ? 'Move: ⬅ ➡   Jump: ⬆' : 'يمين وشمال: ➡ ⬅ والنط: ⬆', 3200);
       }
       this.showProgress();
     }
@@ -243,8 +247,9 @@
       this.gates = []; this.items = []; this.scenery = []; this.sparks = []; this.alive = [];
       const T = window.THREE; const L = window.Living;
       this.group = null;
-      if (!T) return;
-      try { this.gl = getRenderer(); } catch (err) { this.gl = null; return; }
+      active = this;
+      if (!T) { this.goFlat(); return; }
+      try { this.gl = getRenderer(); } catch (err) { lost = 2; this.goFlat(); return; }
       const scene = this.scene = new T.Scene();
       // Every third level is played at another hour: morning, golden evening, starry night.
       const hour = Math.floor((this.level - 1) / 2) % 3; this.hour = hour;
@@ -401,6 +406,13 @@
       this.shadow = this.mesh(sh, 0x000000, 0, 0.05, 0, this.scene, { transparent: true, opacity: 0.16, depthWrite: false });
     }
 
+    /** Goes on with the plain drawing. Coins, gates and the question stay as they are. */
+    goFlat() {
+      if (this.flat || !this.stage || !window.RunnerFlat) return;
+      if (this.gl && this.gl.domElement.parentNode) this.gl.domElement.remove();
+      this.gl = null; this.flat = new window.RunnerFlat(this);
+    }
+
     resize() {
       if (!this.gl || !this.stage) return;
       const w = this.stage.clientWidth || 640;
@@ -529,6 +541,7 @@
     }
 
     burst(x, y, z, colors, n) {
+      if (this.flat) this.flat.burst(x, y, z, colors, calm() ? 6 : n);
       if (!this.gl) return;
       for (let i = 0; i < (calm() ? 6 : n); i++) {
         const m = this.mesh(this.shapes.box, colors[i % colors.length], x, y, z, this.scene);
@@ -611,7 +624,7 @@
       this.stumble = Math.max(0, this.stumble - dt);
       this.shake = Math.max(0, this.shake - dt);
       this.collide(move);
-      if (this.gl) this.draw(dt, move);
+      if (this.gl) this.draw(dt, move); else if (this.flat) this.flat.draw(dt, move);
     }
 
     collide(move) {
@@ -620,7 +633,8 @@
         if (it.obj) it.obj.position.z = it.z;
         let near = Math.abs(it.z) < 0.7 && it.lane === this.lane;
         // With the magnet on, coins fly to the hero by themselves.
-        if (it.kind === 'coin' && this.magnet > 0 && it.z > -7 && it.z < 1 && it.obj) { const p = it.obj.position; const hx = this.hero.position.x; p.x += (hx - p.x) * 0.2; p.y += (1.2 + this.y - p.y) * 0.2; if (Math.abs(p.x - hx) < 0.6 && it.z > -1.2) { near = true; it.y = 0.9 + this.y; } }
+        if (this.flat && it.kind === 'coin' && this.magnet > 0 && Math.abs(it.z) < 0.9) { near = true; it.y = 0.9 + this.y; }
+        else if (!this.flat && it.kind === 'coin' && this.magnet > 0 && it.z > -7 && it.z < 1 && it.obj) { const p = it.obj.position; const hx = this.hero.position.x; p.x += (hx - p.x) * 0.2; p.y += (1.2 + this.y - p.y) * 0.2; if (Math.abs(p.x - hx) < 0.6 && it.z > -1.2) { near = true; it.y = 0.9 + this.y; } }
         if (it.kind === 'spring' && near && !it.hit && this.y < 0.5) { it.hit = true; this.vy = 14; this.y = 0.02; tone(300, 1100, 0.35, 'sine', 0.12); this.burst((it.lane - 1) * LANE, 0.6, 0, [0xff4f8b, 0xffe14d], 14); }
         if (it.kind === 'magnet' && near && this.y < 1.4) { this.magnet = 5; [660, 880, 1320].forEach((f, i) => tone(f, f * 1.1, 0.14, 'triangle', 0.1, i * 0.07)); this.burst((it.lane - 1) * LANE, 1.2, 0, [0xe0352b, 0xffffff, 0x6fd3ff], 18); this.drop(it.obj); return false; }
         if (it.kind === 'coin' && near && Math.abs(it.y - 0.9 - this.y) < 1.1) {
@@ -747,7 +761,9 @@
         if (this.gl.domElement.parentNode) this.gl.domElement.remove();
         this.gl.renderLists.dispose();
       }
-      this.gl = null;
+      if (active === this) active = null;
+      if (this.flat) this.flat.end();
+      this.flat = null; this.gl = null;
       if (this.container) this.container.innerHTML = '';
     }
   }
