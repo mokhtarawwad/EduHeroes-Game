@@ -37,7 +37,9 @@
 .alive .cl-wrap { background: transparent !important; } .alive .cl-title { background: #fff9e8; border-radius: 14px; padding: 4px 18px; align-self: center; }
 .alive .seesaw-stage-area > div:first-child { background: #fff9e8; border-radius: 14px; }
 .alive .seesaw-beam { background: linear-gradient(#e9a04e, #a85a1c 45%, #6b3410) !important; border-color: #5b2a0a !important; box-shadow: 0 8px 16px rgba(40, 20, 5, .4), inset 0 3px 0 #ffd59a !important; }
-.alive .builder-slot { background: rgba(60, 28, 8, .55) !important; border: 3px dashed #ffe0a0 !important; box-shadow: inset 0 5px 12px rgba(0, 0, 0, .45); } .alive .builder-slot .slot-placeholder { color: #fff3d0 !important; }
+.alive .builder-slot { background: #fffaf0 !important; border: 4px dashed #b45f12 !important; box-shadow: 0 4px 0 rgba(90, 42, 8, .45); } .alive .builder-slot .slot-placeholder { color: #6b4a2a !important; font-size: 20px; }
+.alive .builder-slot.filled { background: #ffe27a !important; border-style: solid !important; } .alive .builder-slot.slot-wrong { background: #ffd0b0 !important; } .alive .builder-slot .tile-token { color: #2a1626 !important; }
+.alive #wordStatusPill { background: #fffaf0; color: #2a1626; border-color: #b45f12; font-size: 20px; }
 .alive .word-sockets-area > div:first-child { color: #3a1f0c !important; background: #fff9e8; border-radius: 10px; padding: 4px 12px; font-size: 16px !important; }
 .alive .word-builder-root > div:last-child, .alive .seesaw-game-root > div:last-child, .alive #puzzleDock { background: linear-gradient(#b3743a, #7a451a) !important; border: 4px solid #5b2f10 !important; box-shadow: inset 0 3px 0 #dda463, 0 8px 16px rgba(40, 20, 5, .4); }
 .alive .anthropic-card .edu-visual { max-height: 92px; }
@@ -90,3 +92,8 @@ body.station .btn-game-pill { min-height: 56px; }
 /* The help button always stays on screen, however tall the picture or the hint is. */
 .quest-stage { min-height: 220px; } .quest-root { overflow-y: auto; } .quest-bar { flex-shrink: 0; position: sticky; bottom: 0; z-index: 3; flex-wrap: nowrap; } .quest-tip { flex: 1 1 auto; min-width: 0; max-height: 88px; overflow-y: auto; } .quest-help { flex-shrink: 0; white-space: nowrap; }
 .quest-root .edu-visual { max-height: 84px; }
+
+.alive .builder-slot.given { background: #c9efb8 !important; border-color: #2f7d32 !important; }
+.alive .btn-builder-tile.used { opacity: .22 !important; } .alive #btnGiveLetter { min-height: 64px; padding: 8px 16px; font-size: 19px; background: #ffe27a; color: #2a1626; border-radius: 10px; }
+
+@media (max-width: 600px) { .alive .word-builder-root { padding: 6px !important; } .alive .word-builder-root > div:last-child { flex-direction: column; gap: 10px; padding: 10px !important; } .alive #tilesPoolContainer { width: 100%; flex: none; } .alive .word-sockets-area { padding: 10px 4px !important; } .alive #socketsContainer { gap: 6px !important; flex-wrap: nowrap !important; } .alive #socketsContainer .builder-slot:not(.word-mode) { flex: 1 1 0; min-width: 0 !important; width: 56px !important; max-width: 64px !important; } .alive #btnGiveLetter, .alive #btnResetWord { width: 100%; min-height: 56px; font-size: 20px !important; } }

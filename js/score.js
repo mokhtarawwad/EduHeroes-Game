@@ -5,10 +5,10 @@
  */
 (function () {
   const KEY = 'eduheroes_score'; const FOCUS = 'eduheroes_focus'; const LOG = 'eduheroes_log'; const GO = 'eduheroes_go';
-  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_stars', 'eduheroes_xp', KEY, FOCUS];
+  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_arcade', 'eduheroes_stars', 'eduheroes_xp', KEY, FOCUS];
   const parse = (t, or) => { try { return JSON.parse(t) || or; } catch (e) { return or; } }; const read = (k, or) => parse(localStorage.getItem(k), or); const put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private mode: play on */ } };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const SUBJECTS = { all: ['كل المواد', '🌈'], arabic: ['عربي', '📖'], mathematics: ['رياضيات', '🔢'], english: ['إنجليزي', '🔤'], science: ['علوم', '🔬'], social_studies: ['دراسات', '🗺️'], religion: ['دين', '🕌'], french: ['فرنساوي', '🗼'], puzzles: ['ألغاز', '🧩'] };
+  const SUBJECTS = { all: ['كل المواد', '🌈'], arabic: ['عربي', '📖'], mathematics: ['رياضيات', '🔢'], english: ['إنجليزي', '🔤'], science: ['علوم', '🔬'], social_studies: ['دراسات', '🗺️'], religion: ['دين', '🕌'], french: ['فرنساوي', '🗼'], puzzles: ['ألغاز', '🧩'], play: ['الألعاب', '🎮'] };
   const CODE = { AR: 'arabic', MA: 'mathematics', EN: 'english', SCI: 'science', SOC: 'social_studies', REL: 'religion' };
   const HAS = { G1: ['arabic', 'mathematics', 'english', 'science', 'french'], G4: ['arabic', 'mathematics', 'english', 'science', 'social_studies', 'religion', 'french'] };
   /* Which games have questions of a subject. tests/test_app.js counts them in the real question bank. */
@@ -33,9 +33,9 @@
   const restore = (id, o) => { if (db().active === id) OWN.forEach((k) => (o[k] === undefined ? localStorage.removeItem(k) : put(k, o[k]))); else put(shelf(id), o); };
   window.EduSave = { OWN, dump, restore, shelf, device, CODE };
 
-  /* ---------- counting ---------- */
+  /* ---------- counting: the stars of the playing section ('play') never join the total of the lessons ---------- */
   const sums = (o) => { const out = {}; Object.values(parse(o[KEY], {}).d || {}).forEach((dev) => Object.entries(dev).forEach(([k, v]) => { const a = out[k] = out[k] || [0, 0, 0, 0]; v.forEach((n, i) => { a[i] += Number(n) || 0; }); })); return out; };
-  const total = (s, subject) => (subject === 'all' ? Object.values(s).reduce((a, v) => a + v[0], 0) : (s[subject] || [0])[0]);
+  const total = (s, subject) => (subject === 'all' ? Object.entries(s).reduce((a, [k, v]) => a + (k === 'play' ? 0 : v[0]), 0) : (s[subject] || [0])[0]);
   const bump = (subject, a) => { const s = parse(withScore({ [KEY]: localStorage.getItem(KEY) || '', eduheroes_map: localStorage.getItem('eduheroes_map'), eduheroes_french: localStorage.getItem('eduheroes_french') })[KEY], {}); s.d = s.d || {}; const dev = s.d[device()] = s.d[device()] || {}; const v = dev[subject] = dev[subject] || [0, 0, 0, 0]; a.forEach((n, i) => { v[i] += n; }); put(KEY, s); };
   let round = null;
 
@@ -66,7 +66,7 @@
     goal: (x) => [10, 25, 50, 100, 200, 300, 500, 750, 1000].find((g) => g > x) || (Math.floor(x / 500) + 1) * 500,
     rows(subject) {
       const d = db(); const list = d.list.length ? d.list : [{ id: null, name: 'إنت', face: '🎒', book: grade() }];
-      return list.filter((p) => subject === 'all' || HAS[gradeOf(p)].includes(subject)).map((p) => ({ id: p.id, name: p.name, face: p.face, g: gradeOf(p), me: p.id === d.active, stars: total(sums(dump(p.id)), subject) })).sort((a, b) => b.stars - a.stars || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+      return list.filter((p) => subject === 'all' || subject === 'play' || HAS[gradeOf(p)].includes(subject)).map((p) => ({ id: p.id, name: p.name, face: p.face, g: gradeOf(p), me: p.id === d.active, stars: total(sums(dump(p.id)), subject) })).sort((a, b) => b.stars - a.stars || (b.me ? 1 : 0) - (a.me ? 1 : 0));
     },
     /** Every player runs on one track to the next flag. gain: stars of the round that just ended. */
     board(subject = 'all', gain = 0) {

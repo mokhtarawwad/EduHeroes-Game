@@ -365,6 +365,7 @@ class EduHeroesApp {
     const fresh = pool.filter((q) => !seen.includes(q.id)); const list = fresh.length >= 3 ? fresh : pool; const pick = [];
     for (const q of list) if (pick.length < 3 && !pick.some((p) => p.subjectNameAr === q.subjectNameAr)) pick.push(q);
     for (const q of list) if (pick.length < 3 && !pick.includes(q)) pick.push(q);
+    if (id === 'word_builder' && own) pick.splice(0, pick.length, ...own); // a round of words is the whole list
     if (journey) pick.length = 1; // one long journey is one round
     window.Hunt.saw(pick.map((q) => q.id));
     this.station = id; this.activeLessonKey = null; this.activeQuestions = pick;
@@ -570,7 +571,7 @@ class EduHeroesApp {
   handleQuestionComplete(result = {}) {
     const q = result.question || this.currentQuestion;
     const mistakes = result.mistakes || 0;
-    const firstTry = !!result.success && mistakes === 0;
+    const firstTry = !!result.success && mistakes === 0 && !result.helped; // a word built with help is fine, but not a first try
     const isRetry = this.retried.has(q.id);
     if (window.EduLog) {
       window.EduLog.attemptSubmitted(q.lessonId, q.id, firstTry, result.hintsUsed, result.latencyMs);

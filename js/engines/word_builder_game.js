@@ -106,7 +106,7 @@
           <!-- Construction Board: Drop Sockets Area -->
           <div class="word-sockets-area relative w-full max-w-3xl flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-sky-50 to-white rounded-2xl border-2 border-slate-200 shadow-sm min-h-[220px]">
             <div class="text-xs font-bold text-slate-500 mb-3">
-              ${this.isArabic ? '◄ الترتيب الصوتي يبدأ من اليمين إلى اليسار' : 'Order starts from left to right ►'}
+              ${this.isArabic ? '◄ ابدأ من اليمين' : 'Start from the left ►'}
             </div>
 
             <!-- Target Sockets Bar strictly obeying direction and wrapping -->
@@ -120,7 +120,7 @@
 
             <!-- Status Pill -->
             <div id="wordStatusPill" class="mt-4 px-6 py-1.5 rounded-full font-bold text-sm bg-slate-100 text-slate-700 border border-slate-300">
-              ${isEn ? 'Tap or drag the tiles into place' : (this.isWordMode ? 'اختر الكلمة الأولى لوضعها في الخانة #1' : 'اختر الحرف الأول لوضعه في الخانة #1')}
+              ${isEn ? 'Tap or drag the tiles into place' : (this.isWordMode ? 'دوس على الكلمات بالترتيب.' : 'دوس على الحروف بالترتيب.')}
             </div>
           </div>
 
@@ -134,8 +134,9 @@
               `).join('')}
             </div>
 
+            ${this.isWordMode ? '' : `<button id="btnGiveLetter" class="btn-hud-action btn-amber whitespace-nowrap">💡 ${isEn ? 'Give me a letter' : 'حرف'}</button>`}
             <button id="btnResetWord" class="btn-hud-action btn-amber whitespace-nowrap">
-              🔄 ${isEn ? 'Start again' : 'إعادة الترتيب'}
+              🔄 ${isEn ? 'Start again' : 'من الأول'}
             </button>
           </div>
         </div>
@@ -171,7 +172,23 @@
         btnReset.onclick = () => this.reset();
       }
 
+      const btnGive = this.container.querySelector('#btnGiveLetter');
+      if (btnGive) btnGive.onclick = () => { this.helped = (this.helped || 0) + 1; this.giveLetter(); };
       this.bindTileEvents();
+      // Easy rounds start with a letter or two already in place, never the whole word.
+      const open = this.slots.map((s, i) => i); this.shuffle(open);
+      if (!this.isWordMode) open.slice(0, Math.min(this.question.gift || 0, this.slots.length - 2)).forEach((i) => this.giveLetter(i, true));
+    }
+
+    /** Puts one right letter in its place. It stays there. */
+    giveLetter(at, quiet) {
+      const i = at !== undefined ? at : this.slots.findIndex((s, k) => !this.placedTiles[k] || this.placedTiles[k].token !== s.expected); if (i < 0) return;
+      if (this.placedTiles[i]) this.returnTileFromSlot(i);
+      const right = (k) => this.placedTiles[k] && this.placedTiles[k].token === this.slots[k].expected; const want = this.slots[i].expected;
+      let btn = [...this.container.querySelectorAll('.btn-builder-tile:not(.used)')].find((b) => b.getAttribute('data-token') === want);
+      if (!btn) { const k = this.placedTiles.findIndex((t, q) => t && t.token === want && !right(q)); if (k < 0) return; btn = this.placedTiles[k].btnEl; this.returnTileFromSlot(k); }
+      const audio = this.onPlayAudio; if (quiet) this.onPlayAudio = () => {}; this.placeTileInSlot(i, { id: btn.getAttribute('data-tile-id'), token: want, btnEl: btn, given: true }); this.onPlayAudio = audio;
+      const el = this.container.querySelector(`.builder-slot[data-slot-idx="${i}"]`); if (el) el.classList.add('given');
     }
 
     bindTileEvents() {
@@ -322,7 +339,7 @@
 
     returnTileFromSlot(slotIdx) {
       const tileObj = this.placedTiles[slotIdx];
-      if (!tileObj) return;
+      if (!tileObj || tileObj.given) return;
 
       tileObj.btnEl.classList.remove('used', 'opacity-25', 'pointer-events-none');
       this.placedTiles[slotIdx] = null;
@@ -374,7 +391,7 @@
         this.onPlayAudio(this.rawTarget);
 
         setTimeout(() => {
-          this.onComplete({ success: true, score: 100, stars: 3, xp: 50 });
+          this.onComplete({ success: true, score: 100, stars: this.helped ? 2 : 3, xp: 50, mistakes: this.mistakes || 0, hintsUsed: this.helped || 0, helped: !!this.helped });
         }, 1500);
       } else {
         this.mistakes = (this.mistakes || 0) + 1;

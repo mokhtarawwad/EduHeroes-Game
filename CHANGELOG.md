@@ -1,5 +1,8 @@
 # Versions
 
+## v16 (2027-01-01)
+رحلة حوالين الدنيا: 30 مكان و300 مرحلة بالبكسل، وطاقة وبوابات وألغاز. ولعبة الحروف: 10 لـ20 كلمة ومساعدة وألوان أوضح
+
 ## v15 (2027-01-01)
 Space Garden and Causes game added to the app; planet licence noted
 

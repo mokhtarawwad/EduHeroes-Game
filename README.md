@@ -51,4 +51,6 @@ Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) th
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
 
+Pixel games (`arcade.html`, `js/arcade/`): every character, animal, place and sound is drawn or played by code written for this project. No outside picture, sound or game file is used.
+
 No licence has been chosen yet for the rest of the project.

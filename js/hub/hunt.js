@@ -31,7 +31,7 @@
     target() { const h = load(); return h.path[h.step] || null; },
     /** A round was finished. Returns true when it was the game of the riddle. */
     played(id) { const h = load(); h.plays[id] = (h.plays[id] || 0) + 1; h.at = id; const hit = h.path.length > h.step && h.path[h.step] === id; if (hit) { h.step++; h.news = id; } save(h); return hit; },
-    saw(ids) { const h = load(); h.seen = h.seen.filter((x) => !ids.includes(x)).concat(ids).slice(-150); save(h); },
+    saw(ids) { const h = load(); h.seen = h.seen.filter((x) => !ids.includes(x)).concat(ids).slice(-400); save(h); },
     /** The treasure was dug up: the next hunt starts. */
     dug(max) { const h = load(); h.got = Math.min(max, h.got + 1); h.n++; h.step = 0; h.path = []; h.news = ''; save(h); return h; }
   };
