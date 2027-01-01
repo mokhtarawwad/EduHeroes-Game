@@ -1,11 +1,11 @@
-"""Records every English text of the game with one British child's voice (en-GB-MaisieNeural, Microsoft Edge TTS), the voice of Listen and Find.
+"""Records every English text of the game with one British child's voice (en-GB-HollieNeural, Microsoft Edge TTS), the voice of Listen and Find.
 Reads data/words.js, the lessons and the older clip list. Needs the internet while recording; the game plays the saved MP3 files.
 Only game text is sent, never anything about a child. Existing clips are kept. Run from the project folder: python tools/build_english_voice.py"""
 import asyncio, hashlib, json, re, subprocess
 from pathlib import Path
 import edge_tts
 FRONT = next(p for p in (Path("06_Application/frontend"), Path(".")) if (p / "data/words.js").exists())
-OUT = FRONT / "assets/audio/english"; OUT.mkdir(parents=True, exist_ok=True); WHO, RATE = "en-GB-MaisieNeural", "-10%"
+OUT = FRONT / "assets/audio/english"; OUT.mkdir(parents=True, exist_ok=True); WHO, RATE = "en-GB-HollieNeural", "-10%"
 NODE = r"""
 const fs = require('fs'), F = './FRONT/'; global.window = { addEventListener(){} }; const out = [];
 require(F + 'data/words.js'); const B = window.WordBank; for (const g of ['G1', 'G4']) for (const s of B[g]) { out.push(s.en); for (const w of s.words) out.push(w.en === 'earth' ? 'Earth' : w.en, w.clue, ...B.ask.map(a => a(w))); } out.push(...B.cheers, ...B.lines);

@@ -39,11 +39,11 @@ python -m http.server 4791
 
 - الأسئلة مكتوبة على مواضيع المنهج المصري بمساعدة الذكاء الاصطناعي، و**لسه ما راجعهاش مدرّس**، وخصوصًا أسئلة الدين.
 - ده مشروع شخصي، ومش تابع لوزارة التربية والتعليم. الكتب المدرسية نفسها مش موجودة هنا.
-- أصوات الكلام متسجّلة مسبقًا بصوت آلي (Microsoft Edge TTS). الفرنساوي بصوت Piper fr_FR-siwis-medium (رخصة CC BY 4.0، قاعدة SIWIS، جامعة إدنبرة).
+- أصوات الكلام متسجّلة مسبقًا بصوت آلي (Microsoft Edge TTS). الفرنساوي بصوت fr-FR-YvetteNeural من نفس الخدمة، وأصوات الحروف المنفردة بصوت Piper fr_FR-siwis-medium (رخصة CC BY 4.0، قاعدة SIWIS، جامعة إدنبرة).
 
 ## Third-party parts
 
-Voice: Piper fr_FR-siwis-medium, CC BY 4.0, SIWIS database (University of Edinburgh); Piper is GPL-3.0 and only used offline to record.
+Voice (2027): words and sentences fr-FR-YvetteNeural, Microsoft Edge TTS, recorded by `tools/build_french_voice.py`. Single sounds and older clips: Piper fr_FR-siwis-medium, CC BY 4.0, SIWIS database (University of Edinburgh); Piper is GPL-3.0 and only used offline to record.
 
 French stories: 150 were written for this game with AI help. 50 come from [African Storybook](https://www.africanstorybook.org) and [Global Storybooks](https://globalstorybooks.net); 29 of these are read by Monique Bournot-Trites. Each story names its author, illustrator, translator, reader and licence (CC BY or CC BY-NC) in `data/french_stories.js`, on the story page and in the grown-ups corner. Texts of the 20 stories without a reader were lightly corrected. Stories marked BY-NC may not be used commercially.
 
@@ -51,7 +51,7 @@ Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) th
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
 
-English voice (`assets/audio/english/`, 2026): machine voice en-GB-MaisieNeural, Microsoft Edge TTS, recorded by `tools/build_english_voice.py` from `data/words.js` and the lessons. The crossword (`crossword.html`) and the word bank were written for this project; its pictures are the emoji of the device.
+English voice (`assets/audio/english/`, 2026): machine voice en-GB-HollieNeural, Microsoft Edge TTS, recorded by `tools/build_english_voice.py` from `data/words.js` and the lessons. The crossword (`crossword.html`) and the word bank were written for this project; its pictures are the emoji of the device.
 
 Pixel games (`arcade.html`, `birds.html`, `js/arcade/`): every character, animal, place and sound is drawn or played by code written for this project. No outside picture, sound or game file is used.
 

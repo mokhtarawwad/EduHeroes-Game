@@ -13,7 +13,7 @@ async def main():
     texts = list(dict.fromkeys(map(key, json.loads(subprocess.run(["node", "-e", NODE], capture_output=True, text=True, encoding="utf-8", check=True).stdout))))
     gate, done, bad = asyncio.Semaphore(6), {}, []
     async def one(t):
-        who = "ar-EG-SalmaNeural" if re.search(r"[\u0621-\u064A]", t) else "en-GB-MaisieNeural"
+        who = "ar-EG-SalmaNeural" if re.search(r"[\u0621-\u064A]", t) else "en-GB-HollieNeural"
         p = OUT / f"{hashlib.md5((who + t).encode()).hexdigest()[:12]}.mp3"
         async with gate:
             for k in range(4):

@@ -6,7 +6,7 @@ from pathlib import Path
 import edge_tts
 FRONT = Path("06_Application/frontend"); OUT = FRONT / "assets/audio/keepers"; OUT.mkdir(parents=True, exist_ok=True)
 VOICE, RATE = "ar-EG-SalmaNeural", "-10%"
-ENGLISH = "en-GB-MaisieNeural"
+ENGLISH = "en-GB-HollieNeural"
 NODE = r"""
 global.window = { addEventListener(){} }; global.addEventListener = () => {}; global.matchMedia = () => ({}); const f = './06_Application/frontend/';
 require(f + 'data/lesson_pack.js'); require(f + 'js/keepers/world.js');
