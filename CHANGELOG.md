@@ -1,5 +1,8 @@
 # Versions
 
+## v27 (2027-01-01)
+Race: a trip through thirty places, each with its landmarks and a fact, and little mazes of wagons
+
 ## v26 (2027-01-01)
 Race: one long run of 10 to 15 questions with trains, tunnels, bars, energy and Enter to choose; maze: one press is one tile and the hero turns
 

@@ -57,7 +57,7 @@
       this.lane = 1;
       this.coins = 0;
       this.phase = 'run';
-      this.level = window.Living.level('runner'); this.round = options.round || null; this.energy = 100; this.slide = 0; this.seg = Math.floor(Math.random() * 3);
+      this.level = window.Living.level('runner'); this.round = options.round || null; this.energy = 100; this.slide = 0; this.place = window.RacePlaces.list[window.RacePlaces.at()]; this.seg = window.RacePlaces.at() * 2;
     }
 
     /** The next question of the same run: the road, the coins, the energy and the hero stay. */
@@ -88,7 +88,7 @@
         this.raf = requestAnimationFrame(loop);
         const dt = Math.min(0.05, (t - (this.last || t)) / 1000);
         this.last = t;
-        this.update(dt);
+        if (!this.paused) this.update(dt);
       };
       this.raf = requestAnimationFrame(loop);
     }
@@ -106,7 +106,7 @@
             <h3 class="game-question-title">${e(title)}</h3>
             <button type="button" id="btnRunnerAudio" class="runner-round" aria-label="${en ? 'Listen' : 'استمع'}">🔊</button>
           </div>
-          <div class="runner-info">
+          <div class="runner-info"><button type="button" class="runner-place">📍 ${e(this.place.name)}</button>
             <span class="game-level">${en ? 'Level' : 'المستوى'} ${this.level.toLocaleString(en ? 'en-US' : 'ar-EG')}</span>${this.round && this.round.total > 1 ? `<span class="runner-at">🚩 ${this.round.at} / ${this.round.total}</span>` : ''}<span class="runner-energy" role="img" aria-label="${en ? 'Energy' : 'الطاقة'}"><i></i><b></b></span><span class="runner-coins" aria-label="${en ? 'Coins' : 'عملات'}">🪙 <b>0</b>${Number(localStorage.getItem('eduheroes_runner_best')) ? ` <small>🏅 ${localStorage.getItem('eduheroes_runner_best')}</small>` : ''}</span>
             ${this.multi ? `<span class="runner-progress" dir="${/[\u0600-\u06FF]/.test(this.steps.join('')) ? 'rtl' : 'ltr'}"></span>` : ''}
             ${this.fromMemory ? `<button type="button" id="btnRunnerPeek" class="runner-peek">👁 ${en ? 'Show the word' : 'أرني الكلمة'}</button>` : ''}
@@ -119,15 +119,26 @@
       this.stage = this.container.querySelector('.runner-stage');
       this.answersBox = this.container.querySelector('.runner-answers');
       this.flashBox = this.container.querySelector('.runner-flash');
+      this.container.querySelector('.runner-place').onclick = () => this.places();
       this.container.querySelector('#btnRunnerAudio').onclick = () => this.onPlayAudio(this.fromMemory ? q.targetAnswer : q.prompt);
       const peek = this.container.querySelector('#btnRunnerPeek');
       if (peek) {
         peek.onclick = () => { this.hintsUsed++; this.flash(q.targetAnswer, 2500); };
         this.flash(q.targetAnswer, 3500);
       } else if (!again) {
-        this.flash(en ? 'Move: ⬅ ➡   Jump: ⬆   Duck: ⬇   Choose: Enter' : 'يمين وشمال: ➡ ⬅ نط: ⬆ انزل: ⬇ اختار: إنتر', 3000);
+        this.welcome(); setTimeout(() => { if (this.root && this.root.isConnected) this.flash(en ? 'Move: ⬅ ➡   Jump: ⬆   Duck: ⬇   Choose: Enter' : 'يمين وشمال: ➡ ⬅ نط: ⬆ انزل: ⬇ اختار: إنتر', 3000); }, 3200);
       }
       this.showProgress(); this.showEnergy();
+    }
+
+    /** The name of the place and one thing worth knowing about it. */
+    welcome() { const R = window.RacePlaces; const q = this.place; const d = document.createElement('div'); d.className = 'runner-hello'; d.dir = 'rtl'; d.innerHTML = `<img src="${R.url(q.id, 0)}" alt=""><div><small>${q.group} ${(R.list.indexOf(q) % 10) + 1} / 10</small><b>${q.name}</b><p>${q.fact}</p></div>`; this.container.querySelector('.runner-root').appendChild(d); setTimeout(() => d.remove(), 3400); }
+
+    /** The book of places: the child goes to any open one. The race waits. */
+    places() {
+      const R = window.RacePlaces; this.paused = true; const open = R.open(); const box = document.createElement('div'); box.className = 'runner-places'; box.dir = 'rtl'; const groups = [...new Set(R.list.map((x) => x.group))];
+      box.innerHTML = `<div><header><b>🗺️ رحلة السباق: ${Math.min(open, R.list.length)} من ${R.list.length}</b><button type="button" data-x>كمّل السباق</button></header>${groups.map((g) => `<h4>${g}</h4><section>${R.list.map((x, i) => (x.group !== g ? '' : `<button type="button" data-i="${i}"${i >= open ? ' disabled' : ''}${x === this.place ? ' class="now"' : ''}><img src="${R.url(x.id, 0)}" alt="" loading="lazy"><span>${i >= open ? '🔒 ' : ''}${x.name}</span></button>`)).join('')}</section>`).join('')}</div>`;
+      this.container.querySelector('.runner-root').appendChild(box); const shut = () => { box.remove(); this.paused = false; this.last = 0; }; box.onclick = (ev) => { const b = ev.target.closest('button'); if (!b && ev.target !== box) return; if (b && b.dataset.i !== undefined && Number(b.dataset.i) !== R.list.indexOf(this.place)) { R.go(Number(b.dataset.i)); if (window.app && window.app.station) window.app.startStation('runner', true); else { const q = this.question; this.paused = false; window.GameRouter.currentEngine = null; this.destroy(); window.GameRouter.loadQuestion(q, 'runner'); } return; } shut(); }; box.querySelector('[data-x]').focus();
     }
 
     showEnergy() { const e = this.container.querySelector('.runner-energy'); if (!e) return; e.firstChild.style.width = `${this.energy}%`; e.lastChild.textContent = this.energy; e.classList.toggle('low', this.energy <= 40); }
@@ -156,6 +167,7 @@
     bind() {
       this.onKey = (ev) => {
         if (/INPUT|TEXTAREA/.test((ev.target || {}).tagName || '')) return;
+        if (this.paused) return;
         const k = ev.key; const b = (ev.target || {}).closest ? ev.target.closest('button, a') : null;
         if (k === 'Enter' && b && !this.answersBox.contains(b)) return;
         if (k === 'ArrowLeft') this.move(-1);
@@ -283,12 +295,12 @@
       try { this.gl = getRenderer(); } catch (err) { lost = 2; this.goFlat(); return; }
       const scene = this.scene = new T.Scene();
       // Every third level is played at another hour: morning, golden evening, starry night.
-      const hour = Math.floor((this.level - 1) / 2) % 3; this.hour = hour;
-      const H = [
+      const hour = this.place.land.sky; this.hour = hour;
+      const land = this.place.land; const H = { ...[
         { sky: ['#1f8fe0', '#7fd0f5', '#fff1cf'], fog: 0xe9eedd, hemi: [0xdff3ff, 0xf0c78a, 0.62], sun: [0xfff0cf, 0.78], sand: '#f0cd85', water: '#2a9fd4' },
         { sky: ['#54418f', '#e0697c', '#ffd58c'], fog: 0xf7bd8c, hemi: [0xffd9c9, 0xc98a5e, 0.58], sun: [0xffb066, 0.86], sand: '#eab36c', water: '#c46f7e' },
         { sky: ['#0a1240', '#2a3b80', '#7583c4'], fog: 0x4c5a96, hemi: [0xaebcff, 0x565b8c, 0.72], sun: [0xc9d6ff, 0.55], sand: '#9a94b0', water: '#2b4691' }
-      ][hour];
+      ][hour], sand: land.sand, water: land.water };
       this.palette = H;
       scene.background = this.tex(1024, 512, (c, w, h) => {
         c.fillStyle = L.grad(c, 0, 0, 0, h * 0.62, ...H.sky); c.fillRect(0, 0, w, h);
@@ -314,7 +326,7 @@
       const add = (w, x, y, per, paint, shiny) => { const t = this.tex(256, 256, paint, w / per, 130 / per); this.flow.push({ t, per }); return strip(w, x, y, t, shiny); };
       add(120, -4, -0.08, 9, speck(H.sand, '#fff0c4', '#b9803f'));
       add(26, 25, -0.05, 9, (c, w, h) => { c.fillStyle = H.water; c.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const x = (i * 97) % w; const y = (i * 61) % h; c.strokeStyle = i % 3 ? 'rgba(255,255,255,.42)' : 'rgba(10,50,90,.25)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y - 7, x + 36, y); c.stroke(); } }, true);
-      add(5.6, 9.6, -0.03, 4, (c, w, h) => { c.fillStyle = hour === 2 ? '#3a6b58' : '#62ad45'; c.fillRect(0, 0, w, h); const r = L.seeded(8); for (let i = 0; i < 900; i++) { const x = r() * w; const y = r() * h; c.strokeStyle = r() < 0.5 ? 'rgba(200,255,120,.5)' : 'rgba(15,80,30,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r() * 6 - 3, y - 9); c.stroke(); } });
+      add(5.6, 9.6, -0.03, 4, (c, w, h) => { c.fillStyle = land.grass2; c.fillRect(0, 0, w, h); const r = L.seeded(8); for (let i = 0; i < 900; i++) { const x = r() * w; const y = r() * h; c.strokeStyle = r() < 0.5 ? 'rgba(200,255,120,.5)' : 'rgba(15,80,30,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r() * 6 - 3, y - 9); c.stroke(); } });
       const road = LANE * 3 + 0.9;
       add(road, 0, 0, road, (c, w, h) => { const r = L.seeded(4); c.fillStyle = '#6d5a4d'; c.fillRect(0, 0, w, h); for (let y = 0, k = 0; y < h; y += 32, k++) for (let x = -(k % 2) * 16; x < w; x += 32) { const l = 60 + r() * 13; c.fillStyle = `hsl(${26 + r() * 12} 17% ${l}%)`; L.round(c, x + 1.5, y + 1.5, 29, 29, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x + 5, y + 3, 21, 2); c.fillStyle = 'rgba(40,20,10,.18)'; c.fillRect(x + 5, y + 27, 21, 2.5); } L.grain(c, 0, 0, w, h, 0.18); });
       [-1, 1].forEach((s) => add(0.5, s * (road / 2 + 0.2), 0.06, 1.6, (c, w, h) => { c.fillStyle = '#fff3d6'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8452f'; c.fillRect(0, 0, w, h / 2); L.grain(c, 0, 0, w, h, 0.16); }));
@@ -330,18 +342,16 @@
       };
       const P = (g, ...a) => this.part(shapes[g], ...a);
 
-      // Pyramids with stone courses stay on the horizon.
-      const stones = this.tex(256, 256, (c, w, h) => { L.wall(c, w, h, 21, 6, hour === 2 ? 2 : 0); }, 3, 2);
-      [[-27, -66, 25], [-46, -74, 33], [-13, -80, 16]].forEach(([x, z, s]) => {
-        const p = new T.Mesh(new T.ConeGeometry(1, 1, 4, 1), this.mat(hour === 2 ? 0x8f94c4 : 0xffe2a6, { map: stones })); p.scale.set(s, s * 0.8, s); p.position.set(x, s * 0.4 + 1.6, z); p.rotation.y = Math.PI / 4 + 0.35; p.material.fog = false; scene.add(p);
-      });
+      // The landmarks of the place stand on the horizon and pass by the road.
+      const mark = (k, size) => { const im = window.RacePlaces.pic(this.place.id, k); const t = new T.Texture(im); const set = () => { t.needsUpdate = true; }; if (im.complete && im.naturalWidth) set(); else im.addEventListener('load', set); const g = new T.PlaneGeometry(size, size); const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.4, side: T.DoubleSide, fog: false })); m.position.y = size / 2; return m; };
+      [[-30, -74, 30, 0], [-58, -80, 24, 1], [34, -78, 24, 1]].forEach(([x, z, size, k]) => { const m = mark(k, size); m.position.set(x, size / 2 - 0.4, z); scene.add(m); });
 
       // One palm shape: a curved, ringed trunk and arching leaves cut from a painted leaf.
       const leaf = new T.PlaneGeometry(1, 3.1, 4, 9); { const a = leaf.attributes.position; for (let i = 0; i < a.count; i++) { const k = (a.getY(i) + 1.55) / 3.1; const x = a.getX(i); const w = Math.sin(Math.min(1, k * 0.94 + 0.08) * Math.PI) * 0.9; a.setXYZ(i, x * w, Math.sin(k * 2.15) * 0.85 - Math.abs(x) * 0.42 * w, k * 2.5); } leaf.computeVertexNormals(); }
       const G = hour === 2 ? [0x1c4d3c, 0x3f8f68] : [0x23702f, 0x8fce4b];
       const palmGeo = this.merge([...Array.from({ length: 11 }, (_, i) => P('cyl', i % 2 ? 0x8b5a2d : 0xb27a42, Math.sin(i * 0.16) * 0.5, 0.2 + i * 0.36, 0, 0.46 - i * 0.016, 0.42, 0.46 - i * 0.016, 0, 0, -0.07)), ...Array.from({ length: 13 }, (_, i) => this.part(leaf, G[0], 0.48, 4.06 + (i % 3) * 0.1, 0, 1, 1, 1, (i % 3) * -0.2, i / 13 * Math.PI * 2, 0, G[1])), ...Array.from({ length: 6 }, (_, i) => P('ball', 0xa3401a, 0.48 + Math.cos(i) * 0.24, 3.84, Math.sin(i) * 0.24, 0.2, 0.25, 0.2))]);
       const palmMat = this.mat(0xffffff, { vertexColors: true, side: T.DoubleSide });
-      const palm = () => { const m = new T.Mesh(palmGeo, palmMat); m.castShadow = true; m.scale.setScalar(rand(0.9, 1.25)); m.rotation.y = rand(0, 6); this.alive.push((t) => { m.rotation.z = Math.sin(t * 1.1 + m.position.x) * 0.025; }); return m; };
+      const wood = land.tree; const palm = () => { if (wood !== 'palm') { const q = [P('cyl', 0x8b5a2d, 0, 1.2, 0, 0.5, 2.4, 0.5)]; if (wood === 'pine') for (let i = 0; i < 4; i++) q.push(P('cone', 0x2f7d46, 0, 2.4 + i * 1.05, 0, 1.9 - i * 0.4, 1.7, 1.9 - i * 0.4, 0, i, 0, 0x6fbf7a)); else [[0, 4.4, 0, 2.5], [1, 3.5, 0.4, 2], [-1, 3.6, -0.3, 2], [0.2, 3.5, 1, 1.9], [0, 3.6, -1, 1.9]].forEach(([x, y, z, s]) => q.push(P('ball', wood === 'pink' ? 0xf08ab2 : 0x3f8f42, x, y, z, s, s, s, 0, 0, 0, wood === 'pink' ? 0xffe3ee : 0xa4d86a))); const m = this.solid(q); m.scale.setScalar(rand(0.9, 1.25)); return m; } const m = new T.Mesh(palmGeo, palmMat); m.castShadow = true; m.scale.setScalar(rand(0.9, 1.25)); m.rotation.y = rand(0, 6); this.alive.push((t) => { m.rotation.z = Math.sin(t * 1.1 + m.position.x) * 0.025; }); return m; };
 
       // Houses have painted fronts: shutters, balconies, washing on the line.
       const front = (a, b, k) => this.tex(256, 256, (c, w, h) => {
@@ -372,7 +382,8 @@
       const camel = () => { const body = [P('ball', 0xc98d4e, 0, 1.75, 0, 1, 1, 2.1, 0, 0, 0, 0xe8b473), P('ball', 0xd9a05e, 0, 2.25, 0.1, 0.8, 0.95, 0.9), P('cyl', 0xd9a05e, 0, 2.1, -1.25, 0.4, 1.3, 0.4, -0.75), P('ball', 0xe0aa68, 0, 2.72, -1.8, 0.5, 0.46, 0.84), P('ball', 0x241a14, 0.2, 2.82, -1.9, 0.09, 0.11, 0.09), P('ball', 0x241a14, -0.2, 2.82, -1.9, 0.09, 0.11, 0.09), P('box', 0xc0392b, 0, 2.28, 0.15, 1.06, 0.5, 1), P('box', 0xf7c33c, 0, 2.06, 0.15, 1.1, 0.12, 1.04)]; [[-0.28, -0.7], [0.28, -0.7], [-0.28, 0.7], [0.28, 0.7]].forEach(([x, z]) => body.push(P('cyl', 0xb77f44, x, 0.7, z, 0.22, 1.4, 0.22))); const m = this.solid(body); this.alive.push((t) => { m.rotation.x = Math.sin(t * 1.5 + m.position.z * 0.01) * 0.03; }); m.rotation.y = 0.5; return m; };
       const bed = () => { const p = [P('box', 0xe9d2a4, 0, 0.18, 0, 1.2, 0.36, 3.4), P('box', 0x5b3a20, 0, 0.36, 0, 1, 0.06, 3.2)]; for (let i = 0; i < 16; i++) { const x = rand(-0.4, 0.4); const z = rand(-1.5, 1.5); const y = rand(0.55, 0.85); p.push(P('cyl', 0x3d9142, x, y - 0.2, z, 0.05, 0.5, 0.05), P('ball', [0xff4f8b, 0xffb020, 0xa66bff, 0xff6a4d, 0xffffff][i % 5], x, y, z, 0.3, 0.2, 0.3), P('ball', 0xffe14d, x, y + 0.07, z, 0.12, 0.12, 0.12)); } return this.solid(p); };
       for (let i = 0; i < 9; i++) { this.addScenery(palm(), i % 2 ? 7.8 : 10.8, -i * 11); this.addScenery(i % 2 ? lamp() : bed(), 5.4, -i * 11 - 5.5); }
-      for (let i = 0; i < 9; i++) { const k = i % 4; this.addScenery(k === 3 ? camel() : k === 2 ? palm() : house(), k === 3 ? -7.4 : k === 2 ? -6.7 : -8.6, -i * 11 - 4); if (k === 2) this.addScenery(palm(), -11, -i * 11 - 8); if (i % 2) this.addScenery(lamp(), -5.4, -i * 11 - 9.5); }
+      for (let i = 0; i < 9; i++) { const k = i % 4; this.addScenery(k === 3 ? (wood === 'palm' ? camel() : bed()) : k === 2 || this.place.group === 'دول العالم' ? palm() : house(), k === 3 ? -7.4 : k === 2 ? -6.7 : -8.6, -i * 11 - 4); if (k === 2) this.addScenery(palm(), -11, -i * 11 - 8); if (i % 2) this.addScenery(lamp(), -5.4, -i * 11 - 9.5); }
+      for (let i = 0; i < 4; i++) { const g = new T.Group(); const m = mark(i % 2, 9); m.rotation.y = i % 2 ? -0.35 : 0.35; g.add(m); this.addScenery(g, i % 2 ? 13.4 : -13.6, -i * 24 - 16); }
       for (let i = 0; i < 3; i++) this.addScenery(boat(), 17 + i * 3, -i * 33 - 10);
       // Paper flags hang over the road.
       for (let i = 0; i < 3; i++) { const p = []; for (let k = 0; k < 15; k++) { const u = k / 14 * 2 - 1; const f = new T.CircleGeometry(0.34, 3, -Math.PI / 2); p.push(this.part(f, [0xe11d48, 0xf7c33c, 0x1f9a72, 0x2f7fc4, 0xffffff][k % 5], u * 5.3, 6.5 - (1 - u * u) * 0.9, 0)); } p.push(P('cyl', 0x7a4a24, -5.4, 3.3, 0, 0.16, 6.6, 0.16), P('cyl', 0x7a4a24, 5.4, 3.3, 0, 0.16, 6.6, 0.16)); this.addScenery(this.solid(p), 0, -i * 33 - 20); }
@@ -496,7 +507,7 @@
         texts = window.EduUI.shuffle([right, ...pool.slice(0, 2)]);
       }
       this.clearGates();
-      const at = this.round ? this.round.at : 1; const dist = first ? 62 + Math.min(40, (this.level - 1) * 4 + at * 2.5) : 26;
+      const at = this.round ? this.round.at : 1; const dist = first ? 62 + Math.min(40, (this.level - 1) * 4 + at * 2.5) + (this.met ? 0 : 26) : 26;
       this.gateZ = -dist;
       const lanes = texts.length === 3 ? [0, 1, 2] : (texts.length === 2 ? [0, 2] : [1]);
       this.gates = [null, null, null];
@@ -534,14 +545,16 @@
 
     /** The road up to the gates: wagons with a ramp, tunnels, bars to duck under, hurdles, springs. The pieces take turns, so each stretch is different. */
     layTrack(dist) {
-      const g1 = this.question.grade === 'G1'; const at = this.round ? this.round.at : 1; const end = -dist + 15; let z = -13; const any = () => Math.floor(Math.random() * 3); const line = (lane, from, n, y = 0.9, arch = 0) => { for (let i = 0; i < n; i++) this.addCoin(lane, from - i * 1.7, y + Math.sin((i + 0.5) / n * Math.PI) * arch); };
-      const ROAD = ['hurdle', 'train', 'beam', 'tunnel', 'spring', 'trains', 'jar', 'beam', 'train', 'hurdle', 'tunnel'];
+      const g1 = this.question.grade === 'G1'; const at = this.round ? this.round.at : 1; const end = -dist + 15; let z = this.met ? -13 : -38; this.met = true; /* time to read about the place first */ const any = () => Math.floor(Math.random() * 3); const line = (lane, from, n, y = 0.9, arch = 0) => { for (let i = 0; i < n; i++) this.addCoin(lane, from - i * 1.7, y + Math.sin((i + 0.5) / n * Math.PI) * arch); };
+      const ROAD = ['hurdle', 'train', 'beam', 'tunnel', 'spring', 'trains', 'jar', 'beam', 'train', 'maze', 'hurdle', 'tunnel'];
       while (z > end + 6) {
-        let k = ROAD[this.seg++ % ROAD.length]; const lane = any(); if (k === 'tunnel' && z - 24 < end) k = 'beam'; if (/train/.test(k) && z - 20 < end) k = 'hurdle'; if (g1 && at < 3 && k === 'trains') k = 'train';
+        let k = ROAD[this.seg++ % ROAD.length]; const lane = any(); if (k === 'tunnel' && z - 24 < end) k = 'beam'; if (k === 'maze' && z - 26 < end) k = 'spring'; if (/train/.test(k) && z - 20 < end) k = 'hurdle'; if (g1 && at < 3 && k === 'trains') k = 'train';
         if (k === 'train' || k === 'trains') {
           const len = 11; this.addLong('train', lane, z - 3.4, len, true); for (let i = 0; i < 2; i++) this.addCoin(lane, z - i * 1.7, 1.2 + i * 0.9); line(lane, z - 4.6, 5, 2.9); const two = (lane + 1) % 3;
           if (k === 'trains') this.addLong('train', two, z - 3.4, len, false); else this.addThing(g1 ? 'hurdle' : 'beam', two, z - 8); if (this.seg % 2) this.addThing('magnet', (lane + 2) % 3, z - 6); z -= len + 9;
         } else if (k === 'tunnel') { this.addLong('tunnel', 1, z, 20); this.addThing('beam', lane, z - 6); line(lane, z - 4, 4, 0.9); this.addThing(g1 ? 'beam' : 'hurdle', (lane + 1) % 3, z - 14); line((lane + 2) % 3, z - 11, 5); z -= 25; }
+        else if (k === 'maze') { // rows of boxes with one open lane that changes: a little maze to run through
+          const rows = g1 ? 2 : Math.min(4, 2 + Math.floor(at / 5)); let free = lane; for (let i = 0; i < rows && z - 4 > end; i++) { const was = free; free = was === 1 ? (i % 2 ? 0 : 2) : 1; [0, 1, 2].forEach((l) => { if (l === free) line(l, z + 1, 3); else if (!g1 || l !== was) this.addLong('train', l, z, 2.6, false); else this.addThing('hurdle', l, z); }); z -= g1 ? 13 : 11; } }
         else if (k === 'spring') { this.addThing('spring', lane, z); line(lane, z - 1.5, 5, 1.8, 2.6); z -= 12; }
         else if (k === 'beam') { this.addThing('beam', lane, z - 2); line(lane, z, 4, 0.9); if (!g1 || at > 4) this.addThing('hurdle', (lane + 2) % 3, z - 2); z -= 10; }
         else { this.addThing(k === 'jar' && (this.level < 2 || g1) ? 'hurdle' : k, lane, z - 2.6); line(lane, z, 4, 0.9, 1.5); if (this.level > 4) this.addThing('hurdle', (lane + 1) % 3, z - 2.6); z -= 10; }
@@ -554,7 +567,7 @@
       if (this.gl) {
         const P = (k, ...a) => this.part(this.shapes[k], ...a); const p = [];
         if (kind === 'train') {
-          const c = [0xd8423a, 0x2f7fc4, 0x1f9a72][it.hue]; const n = 2; const L2 = len / n; for (let i = 0; i < n; i++) { const m = -L2 * (i + 0.5); p.push(P('box', c, 0, 1.05, m, 2.1, 1.3, L2 - 0.25, 0, 0, 0), P('box', 0xfff3d6, 0, 1.82, m, 2.2, 0.16, L2 - 0.15), P('box', 0x3b4a5e, 0, 0.34, m, 1.9, 0.22, L2 - 0.3)); [-1.06, 1.06].forEach((x) => { for (let k = 0; k < 3; k++) p.push(P('box', 0xbfe6f7, x, 1.25, m + (k - 1) * 1.45, 0.06, 0.6, 0.95)); for (let k = -1; k <= 1; k += 2) p.push(P('pipe', 0x2b3647, x * 0.9, 0.26, m + k * 1.5, 0.52, 0.2, 0.52, 0, 0, Math.PI / 2)); }); }
+          const c = [0xd8423a, 0x2f7fc4, 0x1f9a72][it.hue]; const n = len < 4 ? 1 : 2; const L2 = len / n; for (let i = 0; i < n; i++) { const m = -L2 * (i + 0.5); p.push(P('box', c, 0, 1.05, m, 2.1, 1.3, L2 - 0.25, 0, 0, 0), P('box', 0xfff3d6, 0, 1.82, m, 2.2, 0.16, L2 - 0.15), P('box', 0x3b4a5e, 0, 0.34, m, 1.9, 0.22, L2 - 0.3)); [-1.06, 1.06].forEach((x) => { if (len > 4) for (let k = 0; k < 3; k++) p.push(P('box', 0xbfe6f7, x, 1.25, m + (k - 1) * 1.45, 0.06, 0.6, 0.95)); for (let k = -1; k <= 1; k += 2) p.push(P('pipe', 0x2b3647, x * 0.9, 0.26, m + k * 1.5, 0.52, 0.2, 0.52, 0, 0, Math.PI / 2)); }); }
           if (ramp) { const a = Math.atan2(1.9, 3.4); p.push(P('box', 0xffc94d, 0, 0.92, 1.7, 2.1, 0.14, 3.95, a)); for (let i = 0; i < 4; i++) p.push(P('box', 0xffffff, 0, 1.6 - i * 0.44, 0.55 + i * 0.8, 1.5, 0.08, 0.2, a)); } else { p.push(P('box', 0xffffff, 0, 1.05, 0, 1.5, 0.28, 0.06, 0, 0, 0.6), P('box', 0xffffff, 0, 1.05, 0, 1.5, 0.28, 0.06, 0, 0, -0.6)); }
         } else {
           const n = 5; const L2 = len / n; for (let i = 0; i < n; i++) { const m = -L2 * (i + 0.5); const s = i % 2 ? 0xd9b679 : 0xe8c990; p.push(P('box', s, -5, 2.9, m, 0.7, 5.8, L2), P('box', s, 5, 2.9, m, 0.7, 5.8, L2), P('box', i % 2 ? 0xb98a4c : 0xc79a5c, 0, 6.05, m, 10.7, 0.5, L2)); [-4.6, 4.6].forEach((x) => p.push(P('ball', 0xffe27a, x, 3.4, m, 0.3, 0.5, 0.3))); }
