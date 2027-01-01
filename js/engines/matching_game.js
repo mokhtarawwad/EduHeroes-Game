@@ -555,6 +555,9 @@
       return `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
     }
 
+    /** On a short screen the whole game is drawn smaller (js/fit.js); the lines follow. */
+    scale() { const p = this.svgElement.parentElement; return p && p.offsetWidth ? p.getBoundingClientRect().width / p.offsetWidth || 1 : 1; }
+
     getNodeAnchor(cardEl, side) {
       if (!this.svgElement) return { x: 0, y: 0 };
       const svgRect = this.svgElement.getBoundingClientRect();
@@ -562,14 +565,14 @@
       if (node) {
         const nodeRect = node.getBoundingClientRect();
         return {
-          x: nodeRect.left + nodeRect.width / 2 - svgRect.left,
-          y: nodeRect.top + nodeRect.height / 2 - svgRect.top
+          x: (nodeRect.left + nodeRect.width / 2 - svgRect.left) / this.scale(),
+          y: (nodeRect.top + nodeRect.height / 2 - svgRect.top) / this.scale()
         };
       }
       const cardRect = cardEl.getBoundingClientRect();
       return {
-        x: (side === 'right' ? cardRect.left : cardRect.right) - svgRect.left,
-        y: cardRect.top + cardRect.height / 2 - svgRect.top
+        x: ((side === 'right' ? cardRect.left : cardRect.right) - svgRect.left) / this.scale(),
+        y: (cardRect.top + cardRect.height / 2 - svgRect.top) / this.scale()
       };
     }
 
@@ -577,8 +580,8 @@
       if (!this.svgElement) return { x: 0, y: 0 };
       const svgRect = this.svgElement.getBoundingClientRect();
       return {
-        x: clientX - svgRect.left,
-        y: clientY - svgRect.top
+        x: (clientX - svgRect.left) / this.scale(),
+        y: (clientY - svgRect.top) / this.scale()
       };
     }
 

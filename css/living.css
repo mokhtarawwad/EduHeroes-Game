@@ -134,3 +134,18 @@ body:has(#gameMountContainer[data-game="runner"] .runner-root) #celebrationToast
 
 /* Inside a game there are no buttons of other games: choosing is done on the first page. Grown-ups see them in the lessons when the gear is open. */
 #gamePickerPills { display: none !important; } #hudParents[open] ~ #gamePickerPills { display: flex !important; }
+
+/* ---------- short screens: a zoomed browser or a small laptop ---------- */
+#gameMountContainer { min-height: 0 !important; } #gameMountContainer .runner-root { min-height: 0 !important; } .balloon-canvas-wrapper { min-height: 0 !important; }
+#studioMain { overflow: clip !important; }
+@media (max-height: 640px) {
+  #studioNav { min-height: 0; padding-top: 4px !important; padding-bottom: 4px !important; } #studioNav :is(.btn-map, .stat-badge, .hud-action-btn) { min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+  #studioMain { padding-top: 6px !important; padding-bottom: 8px !important; } .quest-root { padding: 6px 12px; gap: 6px; } .quest-root .anthropic-card { padding: 6px 14px !important; } .quest-stage { min-height: 120px; }
+  .quest-help { min-height: 46px; } .runner-visual { top: 130px; }
+}
+@media (max-height: 480px) { .quest-root .anthropic-card { padding: 2px 12px !important; } .quest-bar .quest-tip { min-height: 0; font-size: 15px; } .quest-stage { min-height: 90px; } .runner-answers button { min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; } }
+/* A long question with pictures on a small screen: everything around the board gets smaller, the board stays whole. */
+.quest-root.tight { gap: 4px; } .tight .anthropic-card { padding: 4px 10px !important; } .tight .anthropic-card :is(p, small, .quest-sub) { display: none; } .tight .edu-visual { max-height: 50px; } .tight .edu-visual svg { max-height: 50px; }
+.tight .quest-key { gap: 4px; } .tight .quest-key span { min-height: 30px; padding: 2px 9px; font-size: 15px; border-width: 2px; gap: 5px; } .tight .quest-key i { width: 12px; height: 12px; }
+.tight .quest-stage { min-height: 150px; } .tight .quest-tip { font-size: 14px; padding: 4px 10px; min-height: calc(2 * 1.35em + 12px) !important; } .tight .quest-help { min-height: 44px; padding: 4px 12px; }
+#hudParents, #btnChangeSubject, #btnChangeGrade { display: none !important; }

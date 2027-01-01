@@ -23,7 +23,7 @@
   const seen = (a, b) => (typeof a === 'string' && typeof b === 'string' && a.length === b.length && /^[01]*$/.test(a + b) ? [...a].map((c, i) => (c === '1' || b[i] === '1' ? '1' : '0')).join('') : a || b);
   function joinKey(k, a, b) {
     if (a === undefined) return b; if (b === undefined || a === b) return a; if (k === 'eduheroes_focus') return a; const x = parse(a, null); const y = parse(b, null); if (x === null || y === null) return a;
-    if (k === 'eduheroes_hunt') return JSON.stringify({ ...y, ...x, got: Math.max(x.got || 0, y.got || 0), plays: join(x.plays, y.plays, true) }); // a half-finished hunt cannot be mixed
+    if (k === 'eduheroes_hunt') return JSON.stringify({ ...y, ...x, got: Math.max(x.got || 0, y.got || 0), plays: join(x.plays, y.plays, true), bag: join(x.bag, y.bag, true), doors: [...new Set([...(x.doors || []), ...(y.doors || [])])] }); // a half-finished hunt cannot be mixed
     const o = join(x, y, /levels|city|best|stars|xp|score/.test(k)); if (k === 'eduheroes_forest_v1') o.seen = seen(x.seen, y.seen); return JSON.stringify(o);
   }
   /** Three copies: this device, the sheet, and what both had the last time. A thing changed on one side only is taken from that side. */

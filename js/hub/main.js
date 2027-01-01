@@ -56,7 +56,7 @@
   function hint() { const g = stage.querySelector(`[data-id="${H.target()}"]`); if (!g) return; g.classList.add('hint'); clearTimeout(hintT); hintT = setTimeout(() => g.classList.remove('hint'), 6000); S.card(4); }
 
   /* ---------- cards ---------- */
-  let back = null; const close = () => { V.stop(); panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  let back = null; const close = () => { V.stop(); panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; if (document.documentElement.classList.contains('who-only')) { location.href = 'home.html'; return; } if (back && back.isConnected) back.focus({ preventScroll: true }); };
   function card(html, cls = '') { panel.innerHTML = `<div class="card ${cls}" role="dialog" aria-modal="true">${html}</div>`; panel.hidden = false; panel.scrollTop = 0; const f = panel.querySelector('.go') || panel.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   const X = '<button type="button" data-x>رجوع للخريطة</button>';
   function visit(id) {
@@ -88,14 +88,15 @@
     const old = $('.home', panel) ? panel.scrollTop : 0; const g = Sc.grade(); const sub = Sc.focus; const mine = Sc.mine(); const me = P.active; back = $('#who');
     const tile = (s) => { const n = Sc.total(mine, s); const top = Sc.goal(n); return `<button type="button" data-s="${s}" aria-pressed="${s === sub}"><i>${Sc.SUBJECTS[s][1]}</i><b>${Sc.SUBJECTS[s][0]}</b><small>${N(n)} ⭐</small><span class="bar"><u style="width:${Math.round(n / top * 100)}%"></u></span></button>`; };
     card(`<div class="kids" role="group" aria-label="مين بيلعب">${P.list.map((p) => `<button type="button" data-p="${p.id}" aria-pressed="${!!me && p.id === me.id}"><i>${p.face}</i>${esc(p.name)}</button>`).join('')}<button type="button" data-new aria-label="لاعب جديد"><i>➕</i></button></div>
-      <h2>${me ? `هنلعب إيه يا ${esc(me.name)}؟` : 'هنلعب إيه؟'}</h2><div class="subs${Sc.subjects(g).length > 6 ? ' many' : ''}" role="group" aria-label="المادة">${['all', ...Sc.subjects(g)].map(tile).join('')}</div>${Sc.board(sub)}<div class="row"><button type="button" class="go" data-play>يلا نلعب</button><button type="button" data-cloud>${cloudText()}</button>${g === 'G1' && window.arabicQuiet && !window.arabicQuiet('أ') ? `<button type="button" data-read>${readText()}</button>` : ''}</div>`, 'home');
+      <h2>${me ? `هنلعب إيه يا ${esc(me.name)}؟` : 'هنلعب إيه؟'}</h2><div class="subs${Sc.subjects(g).length > 6 ? ' many' : ''}" role="group" aria-label="المادة">${['all', ...Sc.subjects(g)].map(tile).join('')}</div><div class="terms" role="group" aria-label="الترم">${[['T1', 'الترم الأول'], ['T2', 'الترم التاني']].map(([t, n]) => `<button type="button" data-t="${t}" aria-pressed="${t === Sc.term}">${n}</button>`).join('')}</div>${Sc.board(sub)}<div class="row"><button type="button" class="go" data-play>يلا نلعب</button><button type="button" data-cloud>${cloudText()}</button>${g === 'G1' && window.arabicQuiet && !window.arabicQuiet('أ') ? `<button type="button" data-read>${readText()}</button>` : ''}</div>`, 'home');
     panel.scrollTop = old;
     panel.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) { if (e.target === panel) close(); return; } S.wake(); const d = b.dataset;
       if (d.cloud !== undefined) return cloud(); if (d.new !== undefined) return age(); if (d.p) { P.use(d.p); refresh(); return home(); }
       if (d.read !== undefined) { Y.on = !Y.on; if (!Y.on) V.stop(); b.textContent = readText(); return; }
+      if (d.t) { Sc.term = d.t; S.card(2); home(); const f = $(`[data-t="${d.t}"]`, panel); if (f) f.focus({ preventScroll: true }); return; }
       if (d.s) { Sc.focus = d.s; S.card(2); refresh(); home(); const f = $(`[data-s="${d.s}"]`, panel); if (f) f.focus({ preventScroll: true }); return; }
-      if (d.play !== undefined) { if (Sc.focus === 'french') { location.href = 'francais.html'; return; } close(); }
+      if (d.play !== undefined) { close(); }
     };
   }
   /* ---------- for grown-ups: saving online ---------- */
@@ -146,7 +147,7 @@
 
   /* ---------- start ---------- */
   const news = H.load(); H.begin(); land(); bar(!!news.news); let met = ''; try { met = sessionStorage.getItem('eduheroes_met'); sessionStorage.setItem('eduheroes_met', '1'); } catch (e) { /* private mode */ }
-  const fam = Net.idIn(location.hash.slice(1)); if (fam && invite(fam)) { /* the question is on the screen */ } else if (!P.list.length && !H.grade() || !news.news && (!met || new URLSearchParams(location.search).get('home'))) who(); else if (news.news) { const h = H.load(); h.news = ''; H.save(h); me.cheer = performance.now() + 2600; S.right(); V.say(...(h.step >= h.path.length ? [D.TALK.full] : [D.TALK.piece, ...(small() ? [clueOf(h)] : [])])); } else if (small()) { const h = H.load(); V.say(h.step >= h.path.length ? D.TALK.full : clueOf(h)); }
+  const fam = Net.idIn(location.hash.slice(1)); if (fam && invite(fam)) { /* the question is on the screen */ } else if (document.documentElement.classList.contains('who-only') || !P.list.length && !H.grade() || !news.news && (!met || new URLSearchParams(location.search).get('home'))) who(); else if (news.news) { const h = H.load(); h.news = ''; H.save(h); me.cheer = performance.now() + 2600; S.right(); V.say(...(h.step >= h.path.length ? [D.TALK.full] : [D.TALK.piece, ...(small() ? [clueOf(h)] : [])])); } else if (small()) { const h = H.load(); V.say(h.step >= h.path.length ? D.TALK.full : clueOf(h)); }
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(land, 120); }); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   addEventListener('hashchange', () => { const id = Net.idIn(location.hash.slice(1)); if (id) invite(id); }); if (Net.on) news2(); window.Hub = { cloud, home, age, visit, dig, hint, paint, get me() { return me; } }; requestAnimationFrame(loop);
 })();

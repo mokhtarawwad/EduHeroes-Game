@@ -5,7 +5,7 @@
  */
 (function () {
   const KEY = 'eduheroes_score'; const FOCUS = 'eduheroes_focus'; const LOG = 'eduheroes_log'; const GO = 'eduheroes_go';
-  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_arcade', 'eduheroes_stars', 'eduheroes_xp', KEY, FOCUS];
+  const OWN = ['eduheroes_map', 'eduheroes_forest_v1', 'eduheroes_find', 'eduheroes_hunt', 'eduheroes_french', 'eduheroes_levels', 'eduheroes_city', 'eduheroes_runner_best', 'keepers_run', 'eduheroes_arcade', 'eduheroes_stars', 'eduheroes_xp', 'eduheroes_term', KEY, FOCUS];
   const parse = (t, or) => { try { return JSON.parse(t) || or; } catch (e) { return or; } }; const read = (k, or) => parse(localStorage.getItem(k), or); const put = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private mode: play on */ } };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const SUBJECTS = { all: ['كل المواد', '🌈'], arabic: ['عربي', '📖'], mathematics: ['رياضيات', '🔢'], english: ['إنجليزي', '🔤'], science: ['علوم', '🔬'], social_studies: ['دراسات', '🗺️'], religion: ['دين', '🕌'], french: ['فرنساوي', '🗼'], puzzles: ['ألغاز', '🧩'], play: ['الألعاب', '🎮'] };
@@ -45,6 +45,9 @@
     /** The subject the child chose; 'all' means every subject. */
     get focus() { const f = localStorage.getItem(FOCUS); return f && HAS[grade()].includes(f) ? f : 'all'; }, set focus(v) { put(FOCUS, v); },
     allows(game, subject = Score.focus, g = grade()) { return subject === 'all' || game === 'dig' || (PLAY[g][subject] || []).includes(game); },
+    get term() { return localStorage.getItem('eduheroes_term') === 'T2' ? 'T2' : 'T1'; }, set term(v) { put('eduheroes_term', v === 'T2' ? 'T2' : 'T1'); },
+    /** The name, the class, the term and the subject are chosen once, on the first page. Games only read them. */
+    get label() { const d = db(); const p = d.list.find((x) => x.id === d.active); return `${p ? `${p.face} ${p.name}، ` : ''}${grade() === 'G4' ? 'رابعة' : 'أولى'}، الترم ${Score.term === 'T2' ? 'التاني' : 'الأول'}، ${SUBJECTS[Score.focus][1]} ${SUBJECTS[Score.focus][0]}`; },
     /** The book of the chosen subject, for games that open one whole book. */
     book(g = grade(), has = window.LESSON_PACK) { const c = Object.keys(CODE).find((k) => CODE[k] === Score.focus); if (!c) return null; const t = localStorage.getItem('eduheroes_term') === 'T2' ? 'T2' : 'T1'; return [`${g}_${c}_${t}`, `${g}_${c}_T1`, `${g}_${c}_T2`].find((m) => !has || has[m]) || null; },
     ofBook: (mod) => CODE[String(mod).split('_')[1]] || 'arabic',
@@ -84,15 +87,15 @@
     pass(game) { try { sessionStorage.setItem(GO, game); } catch (e) { /* private mode */ } },
     start(game, name, subject, go = () => {}) {
       Score.begin(game); let from = ''; try { from = sessionStorage.getItem(GO); sessionStorage.removeItem(GO); } catch (e) { /* private mode */ } if (from === game) return go();
-      const o = document.createElement('div'); o.className = 'sb-over'; o.dir = 'rtl'; o.innerHTML = `<div class="sb-card" role="dialog" aria-modal="true" aria-label="${esc(name)}"><h2>${esc(name)}</h2>${Score.board(subject)}<div class="sb-row"><button type="button" class="sb-go">يلا نلعب</button><a href="map.html?home=1">غيّر المادة</a></div></div>`;
+      const o = document.createElement('div'); o.className = 'sb-over'; o.dir = 'rtl'; o.innerHTML = `<div class="sb-card" role="dialog" aria-modal="true" aria-label="${esc(name)}"><h2>${esc(name)}</h2>${Score.board(subject)}<div class="sb-row"><button type="button" class="sb-go">يلا نلعب</button><a href="map.html">كل الألعاب</a></div></div>`;
       const shut = () => { o.remove(); removeEventListener('keydown', key, true); go(); }; const key = (e) => { if (e.key === 'Escape') shut(); if (o.isConnected) e.stopPropagation(); }; addEventListener('keydown', key, true); o.querySelector('.sb-go').onclick = shut; document.body.appendChild(o); o.querySelector('.sb-go').focus({ preventScroll: true });
     }
   };
 })();
-/** The way back. A game opened from the games page (home.html) goes back there; any other goes back to the island. */
+/** One first page for every game: home.html. Every way back leads there, and no page shows the buttons of other games. */
 (function () {
-  let home = ''; try { home = sessionStorage.getItem('eduheroes_home') || ''; } catch (e) { /* private mode */ } if (home && /map\.html$/.test(location.pathname) && !document.referrer) { home = ''; sessionStorage.removeItem('eduheroes_home'); } if (!/^home\.html\?v=[123]$/.test(home)) home = '';
-  window.EduHome = { url: home || 'map.html', go() { location.href = this.url; } }; if (!home || /home\.html$/.test(location.pathname)) return;
-  const fix = () => { document.querySelectorAll('header a, .side a').forEach((a) => { if (/^(arcade|birds|crossword|find|francais)\.html$/.test(a.getAttribute('href'))) a.hidden = true, a.style.display = 'none'; }); document.querySelectorAll('a[href="map.html"]').forEach((a) => { a.href = home; a.setAttribute('aria-label', 'كل الألعاب'); a.textContent = a.textContent.trim().length > 3 ? '🏠 كل الألعاب' : '🏠'; }); if (document.getElementById('land') && !document.getElementById('toHome')) { const a = document.createElement('a'); a.id = 'toHome'; a.href = home; a.textContent = '🏠 كل الألعاب'; a.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:50;padding:12px 18px;border-radius:16px;background:#fff8e2;color:#35210f;border:3px solid #a8672b;font-weight:800;font-size:18px;text-decoration:none'; document.body.append(a); } };
+  if (typeof location === 'undefined' || typeof document === 'undefined' || !document.addEventListener) return; const HOME = 'home.html'; window.EduHome = { url: HOME, go() { location.href = HOME; } }; if (/home\.html$/.test(location.pathname)) return; const who = /map\.html$/.test(location.pathname);
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="map.html"]'); if (a) { e.preventDefault(); location.href = HOME; } }, true);
+  const fix = () => { document.body.classList.add('from-home'); document.querySelectorAll('header a, .side a').forEach((a) => { if (/^(arcade|birds|crossword|find|francais)\.html$/.test(a.getAttribute('href'))) { a.hidden = true; a.style.display = 'none'; } }); if (!who) document.querySelectorAll('a[href="map.html"]').forEach((a) => { a.href = HOME; a.setAttribute('aria-label', 'كل الألعاب'); a.textContent = a.textContent.trim().length > 3 ? '🏠 كل الألعاب' : '🏠'; }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
 })();

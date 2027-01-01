@@ -1,18 +1,27 @@
 /** Three first pages to choose from. They share the same worlds, goals and progress; only the way through them differs. */
 (function () {
   const H = window.Home; const R = window.RacePlaces; const L = window.Living; const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc; const ar = (n) => n.toLocaleString('ar-EG'); const view = () => $('#view');
-  let v = Math.min(3, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 1)); let st;
+  let v = Math.min(3, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 3)); let st;
   const hero = (() => { let u; return () => { if (u) return u; const c = document.createElement('canvas'); c.width = 200; c.height = 260; const x = c.getContext('2d'); L.hero(x, 100, 246, 1.9, { look: 1, t: 1 }); return (u = c.toDataURL()); }; })();
   const pips = (g, goal) => `<i class="pips" aria-label="${g.did} من ${goal}">${Array.from({ length: goal }, (_, i) => `<b class="${i < g.did ? 'on' : ''}">★</b>`).join('')}</i>`;
   const land = ([id, k], x, y, s, o = 1) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 300 300" opacity="${o}">${R.by[id].art[k]()}</svg>`;
   const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="2" rx="26" ry="6" fill="#00000022"/><path d="M-5 0h10l-2-34h-6z" fill="#8a5a34"/><circle cy="-50" r="26" fill="#4f9f45"/><circle cx="-8" cy="-56" r="15" fill="#7cc35a"/></g>`;
   const shut = (w) => { const before = st.worlds[st.worlds.findIndex((q) => q.id === w.id) - 1]; say(`🔒 «${w.name}» بتفتح لما تخلّص أهداف «${before.name}». فاضل ${ar(before.left || 1)}.`); };
   let t0; function say(s) { const b = $('#say'); b.textContent = s; b.classList.add('on'); clearTimeout(t0); t0 = setTimeout(() => b.classList.remove('on'), 3600); }
-  const go = (g) => { try { sessionStorage.setItem('eduheroes_home', `home.html?v=${v}`); } catch (e) { /* private mode */ } location.href = g.url; };
+  const go = (g) => { try { sessionStorage.setItem('eduheroes_home', `home.html?v=${v}`); } catch (e) { /* private mode */ } const Sc = window.Score; location.href = g.url.startsWith('index.html?play=') && !Sc.allows(g.id) ? `${g.url}&all=1` : g.url; };
   /* Each page opens games in its own way. Road: one game after another. Islands: the whole island at once. Today: the three games of the mission, and every finished game again. */
   const mission = () => { const plays = window.Hunt.load().plays || {}; const open = st.worlds.filter((w) => w.open).flatMap((w) => w.games.map((g) => [g, w])); const old = open.filter(([g]) => g.done).sort((a, b) => (plays[a[0].id] || 0) - (plays[b[0].id] || 0)); const fresh = open.filter(([g]) => !g.done); return [fresh[0], old[0] || fresh[1], fresh[old[0] ? 1 : 2] || old[1]].filter(Boolean); };
-  const unlock = () => { const today = v === 3 ? mission().map(([g]) => g.id) : []; st.worlds.forEach((w) => w.games.forEach((g) => { g.ok = w.open && (v === 2 || g.done || (v === 1 ? !!st.next && st.next.g.id === g.id : today.includes(g.id))); })); };
-  const wait = (g, w) => { if (!w.open) return shut(w); const t = st.next ? st.next.g.name : ''; return say(v === 1 ? `🔒 «${g.name}» بتفتح بعد «${w.games[w.games.indexOf(g) - 1].name}». دورك دلوقتي: «${t}».` : `🔒 «${g.name}» هتيجي في مهمة جاية. ابدأ بمهمة النهارده.`); };
+  /* The desert of treasure is always open. What the child collects there becomes stars, and the child chooses which game the stars open. A game once opened, or played before, stays open. */
+  const games = () => st.worlds.flatMap((w) => w.games.filter((g) => g.id !== 'keepers' && g.id !== 'hunt').map((g) => [g, w]));
+  /* Every time the bag reaches the next number, three games stand at the door and the child opens one of them. The other two wait for the next time. */
+  const COST = (n) => Math.min(10, 3 + Math.floor(n * 0.6));
+  const purse = () => { const b = window.Hunt.bag(); const used = window.Hunt.load().doors || []; const spent = used.reduce((a, _, i) => a + COST(i), 0); return { ...b, used, left: Math.max(0, b.stars - spent), need: COST(used.length) }; };
+  const waiting = () => games().filter(([g]) => !g.ok); const three = () => waiting().slice(0, 3);
+  const door = (g) => { const p = purse(); const turn = three().some(([x]) => x.id === g.id); const can = turn && p.left >= p.need; const b = document.createElement('div'); b.id = 'door'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); const names = three().map(([x]) => `«${esc(x.name)}»`).join(' و');
+    b.innerHTML = `<div>${H.icon(g.id)}<h2>${esc(g.name)}</h2><p>${esc(g.tip)}</p><p class="k">${can ? 'تختار اللعبة دي؟ هتفتح واحدة بس المرة دي.' : turn ? `فاضل لك ${ar(p.need - p.left)} ⭐ وتختار لعبة. اجمعهم من صحراء الكنز.` : `اللعبة دي دورها لسه جاي. دلوقتي الاختيار بين ${names}.`}</p><button type="button" data-open>${can ? '⭐ أيوه، افتحها' : '🏜️ يلا على الصحرا'}</button><button type="button" data-no>${can ? 'أشوف غيرها' : 'تمام'}</button></div>`; document.body.append(b); b.querySelector('button').focus();
+    b.onclick = (e) => { if (e.target.closest('[data-open]')) { b.remove(); if (!can) { go({ url: 'keepers.html' }); return; } const h = window.Hunt.load(); h.doors = [...new Set([...(h.doors || []), g.id])]; window.Hunt.save(h); draw(); say(`اتفتحت «${g.name}»! 🎉`); } else if (e.target === b || e.target.closest('[data-no]')) b.remove(); }; b.onkeydown = (e) => { if (e.key === 'Escape') b.remove(); }; };
+  const unlock = () => { if (v === 3) { const p = purse(); const plays = window.Hunt.load().plays || {}; games().forEach(([g, w]) => { w.open = true; g.ok = !g.price || p.used.includes(g.id) || !!plays[g.id]; }); return; } st.worlds.forEach((w) => w.games.forEach((g) => { g.ok = w.open && (v === 2 || g.done || (v === 1 ? !!st.next && st.next.g.id === g.id : false)); })); };
+  const wait = (g, w) => { if (v === 3) return door(g); if (!w.open) return shut(w); const t = st.next ? st.next.g.name : ''; return say(v === 1 ? `🔒 «${g.name}» بتفتح بعد «${w.games[w.games.indexOf(g) - 1].name}». دورك دلوقتي: «${t}».` : `🔒 «${g.name}» هتيجي في مهمة جاية. ابدأ بمهمة النهارده.`); };
   const card = (g, w, cls = '') => `<button type="button" class="game ${cls}${g.done ? ' done' : ''}${g.ok ? '' : ' shut'}${st.next && st.next.g.id === g.id ? ' next' : ''}" data-g="${g.id}" data-w="${w.id}">${H.icon(g.id)}<strong>${esc(g.name)}</strong><small>${esc(g.tip)}</small>${g.ok ? pips(g, w.goal) : '<i class="lock">🔒</i>'}</button>`;
 
   /* 1. One road for everything: the child always knows where to step next. */
@@ -41,25 +50,31 @@
   }
   function sheet(w) { const b = $('#sheet'); const after = st.worlds[st.worlds.findIndex((q) => q.id === w.id) + 1]; b.hidden = false; b.innerHTML = `<div style="--c:${w.dark}"><header><h2>${w.icon} ${esc(w.name)}</h2><button type="button" data-x aria-label="اقفل">✕</button></header><p>${w.done ? `كل الأهداف خلصت!${after ? ` «${after.name}» مفتوحة.` : ''}` : `كمّل النجوم كلها${after ? ` وتاخد مفتاح «${after.name}»` : ''}.`}</p><section>${w.games.map((g) => card(g, w)).join('')}</section></div>`; b.onclick = (e) => { if (e.target === b || e.target.closest('[data-x]')) b.hidden = true; }; ($('.next', b) || $('.game', b)).focus(); }
 
-  /* 3. Today: one big button, then shelves. Least reading, fastest way to play. */
+  /* 3. The desert of treasure first: always open, it fills the bag. Around it, every game with its price in stars. */
   function today() {
-    const n = st.next; const open = st.worlds.filter((w) => w.open).flatMap((w) => w.games.map((g) => [g, w])); const plan = mission();
-    const first = n || { g: open[0][0], w: open[0][1] };
-    view().innerHTML = `<div class="today"><section class="big" style="--a:${first.w.sky};--b:${first.w.land}"><svg class="bg" viewBox="0 0 300 300" aria-hidden="true">${R.by[first.w.mark[0]].art[first.w.mark[1]]()}</svg><img src="${hero()}" alt=""><div><small>${first.w.icon} ${esc(first.w.name)}</small><h2>${esc(first.g.name)}</h2><p>${esc(first.g.tip)}</p><button type="button" class="play" data-g="${first.g.id}" data-w="${first.w.id}">▶ يلا نلعب</button></div></section>
-      <section class="plan"><h3>مهمة النهارده</h3>${plan.map(([g, w], i) => `<button type="button" data-g="${g.id}" data-w="${w.id}">${H.icon(g.id)}<span><b>${esc(g.name)}</b><small>${['لعبة جديدة', g.done ? 'نراجع' : 'لعبة جديدة', g.done ? 'نراجع' : 'تحدّي'][i]}</small></span>${g.done ? '⭐' : '◀'}</button>`).join('')}</section>
-      <div class="shelves">${st.worlds.map((w) => `<section style="--c:${w.dark};--l:${w.sky}"><h3>${w.icon} ${esc(w.name)} <em>${w.open ? `${ar(w.games.length - w.left)} من ${ar(w.games.length)}` : '🔒 بتفتح بعد اللي قبلها'}</em></h3><div>${w.games.map((g) => card(g, w, 'mini')).join('')}</div></section>`).join('')}</div></div>`;
+    const p = purse(); const l = three(); const ids = l.map(([g]) => g.id); const can = p.left >= p.need; const lock = waiting().map(([g]) => g.id); const number = (g) => COST(p.used.length + Math.floor(lock.indexOf(g.id) / 3));
+    const price = (g) => (g.ok ? pips(g, 1) : `<i class="price${can && ids.includes(g.id) ? ' can' : ''}">🔒 ${ar(number(g))} ⭐</i>`);
+    view().innerHTML = `<div class="today"><section class="big desert"><svg class="bg" viewBox="0 0 300 300" aria-hidden="true">${R.by.giza ? R.by.giza.art[0]() : R.by.luxor.art[0]()}</svg><img src="${hero()}" alt=""><div><small>🏜️ مفتوحة دايمًا</small><h2>صحراء الكنز</h2><p>اسقي الورد، لاقي الكنوز، وحل التحديات. كل ده بيبقى نجوم.</p><button type="button" class="play" data-desert>▶ يلا نجمع</button></div></section>
+      <section class="plan pick3${can ? ' can' : ''}"><h3>${!l.length ? 'كل الألعاب مفتوحة! 🎉' : can ? 'اختار لعبة واحدة تفتحها!' : `مهمة النهارده: اجمع ${ar(p.need)} ⭐ واختار لعبة`}</h3>${l.length ? `<div class="fill" role="img" aria-label="${ar(Math.min(p.left, p.need))} من ${ar(p.need)}"><u style="width:${Math.min(100, p.left / p.need * 100)}%"></u><b>${ar(Math.min(p.left, p.need))} من ${ar(p.need)} ⭐</b></div><div class="three">${l.map(([g, w]) => `<button type="button" class="game" data-g="${g.id}" data-w="${w.id}">${H.icon(g.id)}<strong>${esc(g.name)}</strong><small>${can ? 'افتحها' : '🔒'}</small></button>`).join('')}</div>` : ''}</section>
+      <section class="bag" aria-label="شنطة الكنز"><span>💧 <b>${ar(p.water)}</b> ورد اتسقى<small>كل ٤٠ بنجمة</small></span><span>🏺 <b>${ar(p.find)}</b> كنز اتلقى<small>كل واحدة بنجمة</small></span><span>🧩 <b>${ar(p.quiz)}</b> تحدي اتحل<small>كل واحد بنجمة</small></span><span>🏁 <b>${ar(p.win)}</b> محطة خلصت<small>كل واحدة بـ ٣</small></span><span class="sum">⭐ <b>${ar(p.left)}</b> معاك دلوقتي</span></section>
+      <div class="shelves">${st.worlds.map((w) => `<section style="--c:${w.dark};--l:${w.sky}"><h3>${w.icon} المرحلة ${ar(st.worlds.indexOf(w) + 1)}: ${esc(w.name)} <em>${ar(w.games.filter((g) => g.ok).length)} من ${ar(w.games.filter((g) => g.id !== 'keepers' && g.id !== 'hunt').length)}</em></h3><div>${w.games.filter((g) => g.id !== 'keepers' && g.id !== 'hunt').map((g) => `<button type="button" class="game mini${g.ok ? '' : ' shut'}${!g.ok && can && ids.includes(g.id) ? ' ready' : ''}" data-g="${g.id}" data-w="${w.id}">${H.icon(g.id)}<strong>${esc(g.name)}</strong>${price(g)}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+    document.querySelectorAll('[data-desert]').forEach((b) => { b.onclick = () => go({ url: 'keepers.html' }); });
   }
 
   function draw() {
     st = H.state(); unlock(); document.body.dataset.v = v; const g = st.grade;
-    $('#got').textContent = `⭐ ${ar(st.got)} من ${ar(st.total)}`; document.querySelectorAll('[data-v]').forEach((b) => { if (b.tagName === 'BUTTON') b.classList.toggle('on', Number(b.dataset.v) === v); }); document.querySelectorAll('[data-grade]').forEach((b) => b.classList.toggle('on', b.dataset.grade === (g || 'G4')));
-    [road, isles, today][v - 1](); const s = $('#peek'); s.max = st.total;
+    $('#got').textContent = v === 3 ? `⭐ ${ar(purse().left)} معاك` : `⭐ ${ar(st.got)} من ${ar(st.total)}`; document.querySelectorAll('[data-v]').forEach((b) => { if (b.tagName === 'BUTTON') b.classList.toggle('on', Number(b.dataset.v) === v); }); document.querySelectorAll('[data-grade]').forEach((b) => b.classList.toggle('on', b.dataset.grade === (g || 'G4')));
+    [road, isles, today][v - 1](); const s = $('#peek'); if (s) s.max = st.total;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-v],[data-grade],[data-g]'); if (!b || b === document.body) return; if (b.dataset.v && b.tagName === 'BUTTON') { v = Number(b.dataset.v); history.replaceState(null, '', `?v=${v}`); draw(); return; } if (b.dataset.grade) { H.setGrade(b.dataset.grade); draw(); return; }
     if (b.dataset.g) { const w = st.worlds.find((q) => q.id === b.dataset.w); const g = w.games.find((q) => q.id === b.dataset.g); if (!g.ok) { wait(g, w); return; } go(g); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#sheet')) $('#sheet').hidden = true; const n = e.target.closest && e.target.closest('.node'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
-  $('#peek').oninput = (e) => { H.show = Number(e.target.value); draw(); }; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 200); });
+  if ($('#peek')) $('#peek').oninput = (e) => { H.show = Number(e.target.value); draw(); }; let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 200); });
+  /* Who is playing. The first visit asks; after that one button changes the player, the class or the subject. */
+  const db = (() => { try { return JSON.parse(localStorage.getItem('eduheroes_players')) || {}; } catch (e) { return {}; } })(); const me = (db.list || []).find((x) => x.id === db.active);
+  if (!me && !H.state().grade) { location.replace('map.html?home=1'); return; } $('#who').textContent = window.Score.label; if (me) document.querySelectorAll('[data-grade]').forEach((b) => { b.hidden = true; });
+  const muted = () => localStorage.getItem('eduheroes_muted') === 'true'; const sound = () => { $('#mute').textContent = muted() ? '🔇' : '🔊'; }; $('#mute').onclick = () => { localStorage.setItem('eduheroes_muted', muted() ? 'false' : 'true'); sound(); }; sound();
   document.body.insertAdjacentHTML('afterbegin', window.HubArt.defs); draw();
 })();

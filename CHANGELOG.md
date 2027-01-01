@@ -1,5 +1,8 @@
 # Versions
 
+## v31 (2027-01-01)
+One home page with stages, choose one of three games with stars, name and subject chosen once, hero turns with movement, five new desert jobs and twice the stages
+
 ## v30 (2027-01-01)
 Sling shows the whole way and the landing place; space garden fits laptop and phone; praise in ten steps in every game; no buttons of other games inside a game; three first pages open games in order
 

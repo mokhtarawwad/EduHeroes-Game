@@ -472,7 +472,7 @@ class EduHeroesApp {
     if (this.station) {
       const id = this.station; const trip = id === 'runner' && window.RacePlaces ? window.RacePlaces.done() : null; const hit = window.Hunt.played(id); const g1 = this.selectedGrade === 'G1'; const n = (x) => x.toLocaleString(g1 ? 'ar-EG' : 'en-US'); const journey = id === 'space_garden' || id === 'concept_links'; if (window.Young) window.Young.read(hit ? window.Young.LINES.piece : window.Young.LINES.done, this.selectedGrade);
       this.showCard(hit ? '🧩' : '🏆', hit ? 'خدت قطعة من خريطة الكنز!' : 'خلّصت اللعبة يا بطل!', trip ? `استكشفت ${trip.name}! ${trip.fact}<br>الجاية: <b>${window.RacePlaces.list[window.RacePlaces.at()].name}</b>` : journey ? 'خلّصت الرحلة كلها لحد الآخر.' : firstTry ? `جاوبت من أول محاولة على ${n(firstTry)} من ${n(total)}` : 'فكّرت وجرّبت تاني لحد ما وصلت. كده بنتعلم!',
-        [{ label: hit ? 'رجّع القطعة للجزيرة' : window.EduHome.url === 'map.html' ? 'الجزيرة' : 'كل الألعاب', run: () => window.EduHome.go() }, { label: trip ? `يلا على ${window.RacePlaces.list[window.RacePlaces.at()].name}` : 'العب تاني', run: () => this.startStation(id, true) }]);
+        [{ label: 'كل الألعاب', run: () => window.EduHome.go() }, { label: trip ? `يلا على ${window.RacePlaces.list[window.RacePlaces.at()].name}` : 'العب تاني', run: () => this.startStation(id, true) }]);
       this.showBoard(); return;
     }
     if (this.activeLessonKey && window.Hunt) window.Hunt.played('lessons');

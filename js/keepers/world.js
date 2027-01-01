@@ -24,13 +24,13 @@
 
   /** Every stage gives the hero a job, with its own hat and its own way to play. `per` is used by jobs with rounds. */
   const MISSIONS = {
-    bloom: { role: 'بستاني', hat: 'hatStraw', icon: 'f0', title: 'ازرع الصحراء', say: (n) => `حوّل ${n} سحابة غبار إلى زهور`, tell: 'أنت البستاني. حوّل الغبار إلى زهور.', won: 'الصحراء أزهرت!', goal: 170, small: 125 },
+    bloom: { role: 'بستاني', hat: 'hatStraw', icon: 'f0', title: 'ازرع الصحراء', say: (n) => `حوّل ${n} سحابة غبار إلى زهور`, tell: 'أنت البستاني. حوّل الغبار إلى زهور.', won: 'الصحراء أزهرت!', goal: 150, small: 100 },
     order: { role: 'فلاح', hat: 'hatStraw', icon: 'sunflower', title: 'رتّب الأحواض', say: (n) => `ازرع ${n} حوضاً. امشِ على الأرقام من الصغير إلى الكبير`, tell: 'أنت الفلاح. امش على الأرقام من الصغير إلى الكبير.', won: 'الحقل اتزرع!', goal: 18, small: 15, per: 6, perSmall: 5 },
-    rescue: { role: 'راعي البط', hat: 'hatCap', icon: 'duck', title: 'أعد البط إلى العش', say: (n) => `${n} بطات تائهة. اتبع السهم وأوصلها إلى العش`, tell: 'أنت راعي البط. ابحث عن البط ورجعه إلى العش.', won: 'البط رجع لعشه!', goal: 9, small: 7 },
-    dig: { role: 'عالم آثار', hat: 'hatExplorer', icon: 'relicMask', title: 'اكتشف الآثار', say: (n) => `${n} كنوز تحت الرمل. امشِ ناحية السهم واقف على العلامة`, tell: 'أنت عالم الآثار. امشِ ناحية السهم، واقف على العلامة الحمراء.', won: 'الآثار ظهرت!', goal: 6, small: 4 },
-    wells: { role: 'مهندس المياه', hat: 'hatHelmet', icon: 'wellFull', title: 'املأ الآبار', say: (n) => `${n} آبار جافة. قف بجانب البئر حتى تمتلئ`, tell: 'أنت مهندس المياه. قف بجانب البئر حتى تمتلئ.', won: 'الآبار امتلأت!', goal: 6, small: 5 },
-    market: { role: 'تاجر السوق', hat: 'hatFez', icon: 'crate', title: 'جهّز الطلبات', say: (n) => `${n} طلبات. اجمع صناديق البرتقال حتى العدد المطلوب بالضبط`, tell: 'أنت تاجر السوق. اجمع العدد المطلوب بالضبط.', won: 'كل الزباين مبسوطين!', goal: 5, small: 4 },
-    lanterns: { role: 'حارس النور', hat: 'hatTurban', icon: 'lanternOn', title: 'أضئ الفوانيس', say: (n) => `${n} فوانيس. اجرِ إلى الحجر الذي عليه الإجابة`, tell: 'أنت حارس النور. اجر إلى الحجر الذي عليه الإجابة.', won: 'الفوانيس نوّرت!', goal: 6, small: 5 },
+    rescue: { role: 'راعي البط', hat: 'hatCap', icon: 'duck', title: 'أعد البط إلى العش', say: (n) => `${n} بطات تائهة. اتبع السهم وأوصلها إلى العش`, tell: 'أنت راعي البط. ابحث عن البط ورجعه إلى العش.', won: 'البط رجع لعشه!', goal: 12, small: 8 },
+    dig: { role: 'عالم آثار', hat: 'hatExplorer', icon: 'relicMask', title: 'اكتشف الآثار', say: (n) => `${n} كنوز تحت الرمل. امشِ ناحية السهم واقف على العلامة`, tell: 'أنت عالم الآثار. امشِ ناحية السهم، واقف على العلامة الحمراء.', won: 'الآثار ظهرت!', goal: 9, small: 6 },
+    wells: { role: 'مهندس المياه', hat: 'hatHelmet', icon: 'wellFull', title: 'املأ الآبار', say: (n) => `${n} آبار جافة. قف بجانب البئر حتى تمتلئ`, tell: 'أنت مهندس المياه. قف بجانب البئر حتى تمتلئ.', won: 'الآبار امتلأت!', goal: 8, small: 6 },
+    market: { role: 'تاجر السوق', hat: 'hatFez', icon: 'crate', title: 'جهّز الطلبات', say: (n) => `${n} طلبات. اجمع صناديق البرتقال حتى العدد المطلوب بالضبط`, tell: 'أنت تاجر السوق. اجمع العدد المطلوب بالضبط.', won: 'كل الزباين مبسوطين!', goal: 7, small: 5 },
+    lanterns: { role: 'حارس النور', hat: 'hatTurban', icon: 'lanternOn', title: 'أضئ الفوانيس', say: (n) => `${n} فوانيس. اجرِ إلى الحجر الذي عليه الإجابة`, tell: 'أنت حارس النور. اجر إلى الحجر الذي عليه الإجابة.', won: 'الفوانيس نوّرت!', goal: 8, small: 6 },
     carry: { role: 'سقّا', hat: 'hatTurban', icon: 'jug', title: 'اسقِ النخيل', say: (n) => `${n} نخلات عطشانة. املأ الجرّة من النيل وارجع لها`, tell: 'أنت السقا. املأ الجرة من النيل واسق النخيل.', won: 'النخيل ارتوى!', goal: 7, small: 5 }
   };
 
@@ -161,10 +161,10 @@
       this.t += dt; const h = this.hero; const slow = this.pace;
       // hero
       const [wx, wy] = h.rest > 0 ? [0, 0] : this.want();
-      const v = 205 * (1 + 0.12 * this.lv('boots')) * (h.hurt > 0 ? 0.62 : 1) * (this.o.young ? 0.86 : 1);
+      const v = 262 * (1 + 0.12 * this.lv('boots')) * (1 + 0.28 * (h.run || 0)) * (h.hurt > 0 ? 0.62 : 1) * (this.o.young ? 0.88 : 1);
       h.vx += (wx * v - h.vx) * Math.min(1, dt * 12); h.vy += (wy * v - h.vy) * Math.min(1, dt * 12);
       h.x = Math.max(240, Math.min(W - 40, h.x + h.vx * dt)); h.y = Math.max(70, Math.min(H - 20, h.y + h.vy * dt));
-      if (wx || wy) { h.fx = wx; h.fy = wy; if (Math.abs(wx) > 0.2) h.flip = wx < 0 ? -1 : 1; }
+      if (wx || wy) { h.fx = wx; h.fy = wy; if (Math.abs(wx) > 0.2) h.flip = wx < 0 ? -1 : 1; } this.heroMove(h, dt, wx, wy);
       h.hurt -= dt; if ((wx || wy) && !this.moved) { this.moved = true; if (this.o.onMove) this.o.onMove(); }
       const max = 100 + 40 * this.lv('jug'); h.max = max;
       h.energy = Math.min(max, h.energy + dt * (this.lv('jug') >= 3 ? 7 : 2.5));
@@ -359,7 +359,7 @@
         }
       }
       if (m === 'wells') for (const w of this.things) if (w.fill < 1 && dist(w, h) < 105) {
-        w.fill += dt / 4.5; if (w.fill >= 1) { w.fill = 1; this.A.right(); this.green(w.x, w.y, 330); this.waves.push({ x: w.x, y: w.y, r: 30, to: 330, v: 420, hit: new Set(), dmg: 9, c: '#7dd3fc' }); this.puff(w.x, w.y - 30, '#38bdf8', 18); this.say(w, 'الماء رجع!', '#0369a1'); this.progress(1); }
+        w.fill += dt / 3.2; if (w.fill >= 1) { w.fill = 1; this.A.right(); this.green(w.x, w.y, 330); this.waves.push({ x: w.x, y: w.y, r: 30, to: 330, v: 420, hit: new Set(), dmg: 9, c: '#7dd3fc' }); this.puff(w.x, w.y - 30, '#38bdf8', 18); this.say(w, 'الماء رجع!', '#0369a1'); this.progress(1); }
       }
       if (this.stones && !this.finale) for (const s of this.stones) if (!s.off && dist(s, h) < 58) {
         if (s.right) {
@@ -413,6 +413,7 @@
       for (const s of this.stars) if (seen(s, 20)) { const b = this.calm ? 0 : Math.sin(this.t * 5 + s.x) * 3; sp(s.k, s.x, s.y + 12 + b, s.n > 1 ? 30 : 24); }
       if (this.nest) { sp('nest', this.nest.x, this.nest.y + 40, 130); }
 
+      this.jobUnder(c);
       for (const s of this.sprays) if (seen(s, 220)) { shade(s.x, s.y, 14); }
       const list = [];
       for (const s of this.sprays) if (seen(s, 260)) list.push([s.y, () => this.sprayDraw(c, s)]);
@@ -433,11 +434,8 @@
         if (o.kind === 'lantern') sp('lanternOn', o.x, o.y + 10, 92); this.jobDraw(c, o, sp, shade);
       }]);
       for (const f of this.friends) list.push([f.y, () => { const s = f.big ? 74 : 50; const up = f.hop * 60 + (this.calm ? 0 : Math.abs(Math.sin(this.t * 8 + f.x * 0.02)) * 4); shade(f.x, f.y, s * 0.34); c.save(); c.translate(f.x, f.y - up); c.scale(f.k === 'ibis' ? -f.flip : f.flip, 1); c.drawImage(this.S[f.k], -s / 2, -s, s, s); c.restore(); }]);
-      const walk = Math.hypot(h.vx, h.vy) > 20;
       list.push([h.y, () => {
-        shade(h.x, h.y, 24); c.save(); c.translate(h.x, h.y); const bob = walk && !this.calm ? Math.sin(this.t * 14) : 0;
-        c.rotate(bob * 0.08 + h.vx / 2600); c.scale(h.flip, 1); const s = 62; const hh = s * 170 / 120 * (h.rest > 0 ? 0.8 : 1 + (walk ? 0 : Math.sin(this.t * 3) * 0.015));
-        if (h.hurt > 0) c.globalAlpha = 0.6 + Math.sin(this.t * 40) * 0.3; const up = Math.abs(bob) * 5; c.drawImage(this.S.hero, -s / 2, -hh - up, s, hh); const hat = this.S[this.mission.hat]; if (hat) c.drawImage(hat, -36, -hh - up - 27, 72, 48); c.restore(); c.globalAlpha = 1;
+        shade(h.x, h.y, 24); c.save(); c.translate(h.x, h.y); if (h.hurt > 0) c.globalAlpha = 0.6 + Math.sin(this.t * 40) * 0.3; this.heroDraw(c, h, this.S[this.mission.hat]); c.restore(); c.globalAlpha = 1;
         c.lineWidth = 7; c.strokeStyle = 'rgba(15,23,42,.35)'; c.beginPath(); c.moveTo(h.x - 26, h.y + 13); c.lineTo(h.x + 26, h.y + 13); c.stroke();
         c.strokeStyle = h.energy < h.max * 0.3 ? '#f97316' : '#0ea5e9'; c.beginPath(); c.moveTo(h.x - 26, h.y + 13); c.lineTo(h.x - 26 + 52 * Math.max(0.01, h.energy / (h.max || 100)), h.y + 13); c.stroke();
       }]);
@@ -473,7 +471,7 @@
       let last = performance.now(); const fps = this.frames = [];
       const tick = (n) => {
         if (this.dead) return; const real = (n - last) / 1000; last = n; if (real < 1 && !document.hidden) { fps.push(real); if (fps.length > 240) fps.shift(); }
-        if (!this.paused) this.step(Math.min(0.04, real)); this.draw(); if (this.bar || (this.bar = document.querySelector('.xp b'))) { if (!this.bar.isConnected) this.bar = null; else this.bar.style.width = `${Math.min(100, this.xp / this.need * 100)}%`; } requestAnimationFrame(tick);
+        if (!this.paused) this.step(Math.max(0, Math.min(0.04, real))); this.draw(); if (this.bar || (this.bar = document.querySelector('.xp b'))) { if (!this.bar.isConnected) this.bar = null; else this.bar.style.width = `${Math.min(100, this.xp / this.need * 100)}%`; } requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }

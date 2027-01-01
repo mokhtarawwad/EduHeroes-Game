@@ -69,7 +69,7 @@
     sleepy: ['<path d="M30 48q7 7 14 0M56 48q7 7 14 0" stroke="#4c3575" stroke-width="3.6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="63" rx="5" ry="6" fill="#4c3575"/>', ['#f1eafc', '#c3b2dd', '#8872b3']]
   };
 
-  Art.real = { sand: null };
+  Art.real = { sand: null }; Art.relight = relight;
   Art.load = async function (cape) {
     const list = { ...SVG }; for (const [k, v] of Object.entries(window.AdventureMap.art)) list[`d_${k}`] = wrap(k === 'palm' ? PALM : v);
     list.hero = window.GameFX.hero(cape).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/<path class="fx-sad"[^>]*>/, '').replace(/class="[^"]*"/g, '');

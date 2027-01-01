@@ -5,8 +5,10 @@
     birds: '<circle cx="60" cy="60" r="48" fill="#2a2a6c"/><circle cx="30" cy="36" r="3" fill="#fff"/><circle cx="92" cy="46" r="3" fill="#fff"/><circle cx="80" cy="24" r="2" fill="#fff"/><ellipse cx="60" cy="40" rx="18" ry="16" fill="#fff"/><path d="M42 38L22 30l10 18zM78 38l20-8-10 18z" fill="#ffb13d"/><circle cx="54" cy="37" r="3.500"/><circle cx="66" cy="37" r="3.500"/><path d="M56 43h8l-4 7z" fill="#ff7a3d"/><path d="M60 64l12 24v12H48V88z" fill="#e8eef4"/><path d="M48 92l-12 12h12zM72 92l12 12H72z" fill="#e0483e"/><path d="M54 100h12l-6 14z" fill="#ffcf3f"/>',
     lessons: '<path d="M10 86h100q-10 22-28 22H38q-18 0-28-22z" fill="#9a5a30"/><path d="M58 12v72" stroke="#6b3c1a" stroke-width="5"/><path d="M62 14q40 28 30 66H62z" fill="#fff"/><path d="M54 26q-30 24-26 54h26z" fill="#ffe08a"/><path d="M4 108q14-8 28 0t28 0 28 0 28 0" fill="none" stroke="#4fb0e0" stroke-width="6"/>',
     hunt: '<path d="M16 24l28-10 32 10 28-10v82l-28 10-32-10-28 10z" fill="#f9e8bf" stroke="#b98a45" stroke-width="4"/><path d="M28 82q14-30 34-20t30-24" fill="none" stroke="#c0392b" stroke-width="5" stroke-dasharray="8 7"/><path d="M82 26l18 18M100 26L82 44" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/>' };
-  const G = (id, name, tip, url, big) => ({ id, name, tip, url: url || `index.html?play=${id}&all=1`, big });
+  const G = (id, name, tip, url, big) => ({ id, name, tip, url: url || `index.html?play=${id}`, big });
   const W = (id, name, goal, icon, sky, land, dark, mark, games) => ({ id, name, goal, icon, sky, land, dark, mark, games });
+  /* How many stars open a game. Later worlds cost more. The lessons are always free. */
+  const PRICE = { beach: 2, words: 4, think: 6, lab: 8, sky: 10, palace: 12 };
   const WORLDS = [
     W('beach', 'شاطئ البداية', 1, '🏖️', '#9fe0f8', '#f6dc9c', '#dcb25f', ['alex', 1], [G('balloon', 'بالونات', 'فرقع الإجابة الصح'), G('memory', 'ذاكرة', 'اقلب الكروت وافتكر مكانها'), G('matching', 'توصيل', 'وصّل كل حاجة باللي زيها'), G('runner', 'سباق', 'اجري حوالين 30 بلد')]),
     W('words', 'مدينة الكلمات', 1, '🔤', '#c9e8ff', '#b9e08a', '#7cb855', ['morocco', 1], [G('word_builder', 'كلمات', 'رتّب الحروف وابني الكلمة'), G('find', 'اسمع ودوّر', 'اسمع الفزورة ولاقي الحاجة', 'find.html'), G('crossword', 'كلمات متقاطعة', 'عربي وإنجليزي', 'crossword.html'), G('francais', 'فرنساوي', 'العب واتكلم فرنساوي', 'francais.html')]),
@@ -24,7 +26,7 @@
       const g = H.grade(); const h = H.load(); const plays = h.plays || {}; let open = true; let next = null; let n = 0;
       const worlds = WORLDS.map((w) => {
         const games = w.games.filter((x) => g !== 'G1' || !x.big).map((x) => { const did = show !== null ? (n < show ? w.goal : 0) : x.id === 'hunt' ? (h.got || 0) : plays[x.id] || 0; n++; return { ...x, did: Math.min(w.goal, did), done: did >= w.goal }; });
-        const left = games.filter((x) => !x.done).length; const out = { ...w, games, left, done: !left, open }; if (open && left && !next) next = { w: out, g: games.find((x) => !x.done) }; open = open && !left; return out;
+        const left = games.filter((x) => !x.done).length; games.forEach((x, i) => { x.price = x.id === 'lessons' || x.id === 'keepers' ? 0 : PRICE[w.id] + (i > 1 ? 1 : 0); }); const out = { ...w, games, left, done: !left, open }; if (open && left && !next) next = { w: out, g: games.find((x) => !x.done) }; open = open && !left; return out;
       });
       const all = worlds.flatMap((w) => w.games); return { grade: g, worlds, next, total: all.length, got: all.filter((x) => x.done).length };
     },

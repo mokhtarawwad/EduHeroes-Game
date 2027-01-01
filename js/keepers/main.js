@@ -1,7 +1,8 @@
 /** Nile Keepers: screens, questions, powers and progress for one whole book. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s); const esc = window.EduUI.esc;
-  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const Sc = window.Score; const MOD = url.get('m') || Sc.book() || (P.active || {}).book || (window.Hunt && window.Hunt.grade() === 'G1' ? 'G1_MA_T1' : 'G4_MA_T1');
+  const url = new URLSearchParams(location.search); const P = window.KeepersPlayers; const Sc = window.Score; const turn = () => { /* every subject: each finished station moves on to the next book of the same class and term */ if (Sc.focus !== 'all') return null; const g = window.Hunt && window.Hunt.grade() === 'G1' ? 'G1' : Sc.grade(); const l = P.shelves(`${g}_MA_${Sc.term}`).map((x) => x.mod); return l.length ? l[((window.Hunt && window.Hunt.bag().win) || 0) % l.length] : null; };
+  const MOD = url.get('m') || Sc.book() || turn() || (P.active || {}).book || (window.Hunt && window.Hunt.grade() === 'G1' ? 'G1_MA_T1' : 'G4_MA_T1');
   const book = window.LESSON_PACK[MOD]; const map = window.AdventureMap; const A = window.KeepersSound; const POWERS = window.KeepersWorld.POWERS;
   const young = MOD.startsWith('G1'); document.body.classList.toggle('young', young); const icon = (k) => window.KeepersArt.icon(k);
   const DRY = ['#f6d78f', '#f3c987', '#f7d3a0', '#ecd9a2', '#e6dcb0', '#ecdfa6', '#f8dc97', '#dcdccb', '#e2dfb6', '#dfe6d2'];
@@ -14,6 +15,8 @@
   const MATH = MOD.includes('_MA_');
   // Only grade 4 maths ends a unit at the number table; every other book ends it with a storm stage that mixes the unit.
   if (young || !MATH) stops.forEach((s) => { if (s.boss) { s.boss = false; s.l = { id: bossKey(s.u), title: 'العاصفة الكبيرة', idea: 'كل أفكار العالم ده مع بعض.', ids: s.u.lessons.map((l) => l.id) }; } });
+  // Every lesson has two stages: the lesson, then a second one with another job and other questions of the same lesson.
+  for (let i = stops.length - 1; i >= 0; i--) { const s = stops[i]; if (!s.boss && s.l && !s.l.ids) stops.splice(i + 1, 0, { ui: s.ui, again: true, l: { ...s.l, id: `${s.l.id}|2`, ids: [s.l.id], title: `${s.l.title}: المغامرة` } }); }
   const keyOf = (s) => (s.boss ? bossKey(s.u) : s.l.id);
   /* The stage being played is written down every few seconds, so closing the page loses nothing. */
   const RUN = 'keepers_run'; let playing = null;
@@ -21,7 +24,7 @@
   const loadRun = () => { try { const r = runs()[MOD]; return r && stops.some((s) => keyOf(s) === r.key) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { if (playing && world && !world.over && !world.bot && world.t > 3) { map.save(); localStorage.setItem(RUN, JSON.stringify({ ...runs(), [MOD]: { key: keyOf(playing), snap: world.snap(), stats: { right: stats.right, total: stats.total } } })); } };
   setInterval(() => { if (world && !world.paused) saveRun(); }, 3000); addEventListener('pagehide', saveRun);
-  const next = () => stops.find((s) => !map.data.done[keyOf(s)]) || stops[0];
+  const next = () => { let last = -1; stops.forEach((s, i) => { if (map.data.done[keyOf(s)]) last = i; }); return stops.slice(last + 1).concat(stops).find((s) => !map.data.done[keyOf(s)]) || stops[0]; };
 
   const ui = $('#ui'); const cv = $('#world'); let world = null; let stats; let queue; let asked;
   const show = (html, cls = '') => { ui.className = cls; ui.innerHTML = html; const f = $('[data-first]', ui); if (f) f.focus({ preventScroll: true }); };
@@ -116,6 +119,11 @@
     const now = w.boss ? 2 : w.chest && !w.chest.got ? 1 : 0;
     return `<header>${icon(m.icon)}<b>دورك: ${m.role}</b></header><ul>${rows.map((x, i) => { const ok = x.n >= x.of; return `<li class="${ok ? 'ok' : i === now ? 'now' : ''}"><i>${ok ? '✓' : N(i + 1)}</i><span>${x.t}${x.soon ? `<small>${x.when}</small>` : x.of > 1 || i === 0 ? `<u><s style="width:${Math.round(100 * x.n / x.of)}%"></s></u>` : ''}</span><b>${x.soon ? '' : `${N(x.n)}/${N(x.of)}`}</b></li>`; }).join('')}</ul><p>⭐⭐⭐ لو جاوبت صح من أول مرة</p>`;
   }
+  /* The bag: every thirty watered flowers, every thing found and every first right answer is a star that opens other games. */
+  const bagEl = document.createElement('div'); bagEl.id = 'bag'; bagEl.setAttribute('aria-live', 'polite'); bagEl.hidden = true; document.body.append(bagEl);
+  const paintBag = (up) => { const b = window.Hunt.bag(); bagEl.textContent = `⭐ ${b.stars.toLocaleString('ar-EG')}`; if (up) { bagEl.classList.remove('up'); void bagEl.offsetWidth; bagEl.classList.add('up'); } };
+  const star = (kind, n) => { if (!window.Hunt || !window.Hunt.earn) return; paintBag(window.Hunt.earn(kind, n) > 0); };
+  let seenWorld = null; let was = {}; setInterval(() => { const w = world; bagEl.hidden = !(w && !w.over); if (!w) { seenWorld = null; return; } const now = { water: w.bloomed || 0, find: Math.min(5, Math.floor(((w.mission || {}).done || 0) / Math.max(1, w.goal || 1) * 5)) }; if (w !== seenWorld) { seenWorld = w; was = now; paintBag(); return; } for (const k of ['water', 'find']) if (now[k] > was[k]) star(k, now[k] - was[k]); was = now; }, 500);
   const paintGoals = () => { const e = $('#goals'); if (!e || !world) return; const h = goals(world); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } };
   setInterval(paintGoals, 350);
 
@@ -141,7 +149,7 @@
   }
 
   // Jobs that are about numbers belong to maths; the other books play the other six.
-  const JOBS = MATH ? ['bloom', 'order', 'rescue', 'dig', 'market', 'lanterns', 'carry', 'wells'] : ['bloom', 'rescue', 'dig', 'lanterns', 'carry', 'wells'];
+  const JOBS = MATH ? ['bloom', 'canal', 'order', 'trail', 'rescue', 'lights', 'dig', 'market', 'meteors', 'lanterns', 'jars', 'carry', 'wells'] : ['bloom', 'canal', 'rescue', 'trail', 'dig', 'lights', 'meteors', 'lanterns', 'jars', 'carry', 'wells'];
   const shortOnes = (ids) => ids.flatMap(of).filter((q) => q.options.every((o) => o.length <= 20)).length;
   const home = () => { let from = ''; try { from = sessionStorage.getItem('eduheroes_from'); } catch (e) { /* private mode */ } location.href = from === 'lessons' ? 'index.html?lessons=1' : window.EduHome.url; };
 
@@ -161,11 +169,11 @@
       onProgress: paintGoals,
       onStoneQuestion: (q) => stoneBar(q), onStoneWrong: (q, picked) => stoneBar(q, true, picked),
       onStoneRight: (q) => { stoneBar(q, true); if (young) V.cheer(); setTimeout(() => { const e = $('#stoneQ'); if (e && world && !world.stones) e.hidden = true; }, 2300); },
-      onAnswer: (ok, q) => { stats.total++; if (ok && q !== stats.missed) stats.right++; if (!ok) stats.missed = q; },
+      onAnswer: (ok, q) => { stats.total++; if (ok && q !== stats.missed) { stats.right++; star('quiz', 1); } if (!ok) stats.missed = q; },
       onEnd: () => end(s) });
     if (back && world.restore(back.snap)) stats = { ...stats, ...back.stats }; else back = null;
     world.paused = true; world.lesson = s; world.run(); Main.world = world;
-    show(`<div class="panel intro"><small>${esc(place(s.ui).name)}، ${esc(unit.title)}</small><h1>${esc(s.l.title)}</h1><p class="idea">${esc(s.l.idea)}</p>
+    show(`<div class="panel intro"><small>المرحلة ${N(at + 1)} من ${N(stops.length)}، ${esc(unit.title)}</small><h1>${esc(s.l.title)}</h1><p class="idea">${esc(s.l.idea)}</p>
       <div class="mission"><i>${icon(M.icon)}</i><div><strong>دورك: ${M.role}</strong><span>${M.say(N(world.goal))}</span></div></div>
       <ol class="plan"><li>${esc(M.title)}</li><li>افتح الصندوق</li><li>${young ? 'نيّم السحابة الكبيرة' : 'هدّي قلب العاصفة'}</li><li>جاوب ${N(LEAST)} أسئلة أو أكثر</li></ol>
       <div class="row"><button type="button" class="k-go huge" data-first>${back ? 'كمّل من مكانك' : 'يلا!'}</button>${young ? say2 : ''}</div><p class="how">${back ? `وصلت ${N(world.mission.done)} من ${N(world.goal)}. ` : ''}تحرّك بإصبعك أو بالأسهم. أدواتك تعمل وحدها.</p></div>`, 'dim');
@@ -175,7 +183,7 @@
   /** Enough practice comes first: a quick child still meets four questions in every lesson. */
   async function end(s) {
     A.music(false); playing = null; { const r = runs(); delete r[MOD]; localStorage.setItem(RUN, JSON.stringify(r)); }
-    while (stats.total < LEAST) await ask('كنز النهاية! سؤال أخير يفتحه'); if (window.Hunt) window.Hunt.played('keepers'); Sc.add(Sc.ofBook(MOD), stats.right, stats.total);
+    while (stats.total < LEAST) await ask('كنز النهاية! سؤال أخير يفتحه'); if (window.Hunt) window.Hunt.played('keepers'); star('win', 1); Sc.add(Sc.ofBook(MOD), stats.right, stats.total);
     const r = map.finish(s.l.id, stats.right, Math.max(1, stats.total)); map.data.facts = map.data.facts || {}; A.big();
     show(`<div class="panel result"><div class="stars3" aria-label="${r.stars} من 3">${[1, 2, 3].map((k) => `<i class="${k <= r.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>${world.mission.won}</h1>
       <div class="find"><small>بطاقة جديدة في متحفك</small><strong>${esc(s.l.title)}</strong><p>${esc(s.l.idea)}</p></div><p class="count">دورك كان ${world.mission.role}. ${N(world.bloomed)} زهرة جديدة. جاوبت ${N(stats.right)} من ${N(stats.total)} من أول مرة.</p>${r.cape ? `<p class="cape" style="color:${r.cape.color}">عباءة جديدة: ${r.cape.name}</p>` : ''}
@@ -190,15 +198,15 @@
     show(`<div class="panel intro"><small>${esc(units[s.ui].title)}</small><h1>طاولة العاصفة</h1><p class="idea">العب بطاقات بينها نمط. اجمعها، واضرب في رقم النمط، وصغّر العاصفة.</p>
       <div class="demo" dir="ltr"><b>4</b><b>6</b><b>8</b><span>(4 + 6 + 8) × 3 = 54</span></div><p>كلها زوجية؟ يبقى اضرب في 3.</p><button type="button" class="k-go huge" data-first>يلا!</button></div>`, 'dim');
     ui.onclick = (e) => { if (!e.target.closest('.k-go')) return; A.wake(); open(); Main.table = new window.KeepersTable(root, { unit: units[s.ui].title, leave: home, ask: () => ask('سؤال من هذا العالم').then(open),
-      done: (r) => { if (window.Hunt) window.Hunt.played('keepers'); Sc.add(Sc.ofBook(MOD), r.right, r.total); root.hidden = true; root.innerHTML = ''; const f = map.finish(bossKey(s.u), r.right, Math.max(1, r.total)); show(`<div class="panel result"><div class="stars3">${[1, 2, 3].map((k) => `<i class="${k <= f.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>هدأت العاصفة!</h1><p class="count">أكملت ${esc(units[s.ui].title)}</p><div class="row"><button type="button" class="k-go" data-first data-a="next">العالم التالي</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim'); Sc.finish($('.result', ui)); ui.onclick = (ev) => { const b = ev.target.closest('[data-a]'); if (b) b.dataset.a === 'map' ? home() : go(stops[stops.indexOf(s) + 1] || stops[0]); }; } }); };
+      done: (r) => { if (window.Hunt) window.Hunt.played('keepers'); star('win', 1); Sc.add(Sc.ofBook(MOD), r.right, r.total); root.hidden = true; root.innerHTML = ''; const f = map.finish(bossKey(s.u), r.right, Math.max(1, r.total)); show(`<div class="panel result"><div class="stars3">${[1, 2, 3].map((k) => `<i class="${k <= f.stars ? 'on' : ''}" style="--d:${k * 160}ms">${icon('star2')}</i>`).join('')}</div><h1>هدأت العاصفة!</h1><p class="count">أكملت ${esc(units[s.ui].title)}</p><div class="row"><button type="button" class="k-go" data-first data-a="next">العالم التالي</button><button type="button" class="k-quiet" data-a="map">الخريطة</button></div></div>`, 'dim'); Sc.finish($('.result', ui)); ui.onclick = (ev) => { const b = ev.target.closest('[data-a]'); if (b) b.dataset.a === 'map' ? home() : go(stops[stops.indexOf(s) + 1] || stops[0]); }; } }); };
   }
 
   function go(s, back) { saveRun(); try { history.replaceState(null, '', `?m=${MOD}&s=${stops.indexOf(s)}`); } catch (e) { /* opened straight from the folder: the address cannot change */ } $('#table').hidden = true; cv.hidden = false; delete ui.dataset.lock; if (s.boss) table(s); else intro(s, back); }
 
   function title() {
     const run = loadRun(); const s = run ? stops.find((x) => keyOf(x) === run.key) : next(); const me = P.active; const got = book.lessons.filter((l) => map.data.done[l.id]).length;
-    show(`<div class="panel title"><div class="t-cols"><div><div class="t-hero">${window.GameFX.hero(map.cape())}</div><h1>حُرّاس النيل</h1><p class="book">${P.bookName(MOD)}</p><p>غطّى الغبار مصر. رجّع لها لونها، محطة محطة.</p><button type="button" class="k-go huge" data-first data-a="play">${run ? 'كمّل من مكانك' : got ? 'كمّل الرحلة' : 'ابدأ الرحلة'}</button><p class="how">${esc(s.boss ? 'طاولة العاصفة' : s.l.title)}</p><div class="row"><button type="button" class="k-quiet" data-a="museum">متحفي (${got} من ${book.lessons.length})</button><button type="button" class="k-quiet" data-a="map">الخريطة</button><button type="button" class="k-quiet" data-a="games">ألعاب سريعة</button><a class="k-quiet" href="map.html">جزيرة الكنز</a></div></div><div class="side"><div class="lb-box"><h2>لوحة الأبطال</h2>${P.table()}<button type="button" class="k-quiet" data-a="players">${me ? `${me.face} ${esc(me.name)}: غيّر اللاعب` : 'اللاعبون'}</button></div>
-      <div class="subjects" role="group" aria-label="المواد">${P.shelves(MOD).map((x) => `<button type="button" data-sub="${x.mod}" aria-pressed="${x.mod === MOD}">${x.name}</button>`).join('')}<button type="button" class="term" data-sub="${P.otherTerm(MOD)}">${MOD.endsWith('T1') ? 'الترم الثاني' : 'الترم الأول'}</button></div></div></div></div>`, 'scene');
+    show(`<div class="panel title"><div class="t-cols"><div><div class="t-hero">${window.GameFX.hero(map.cape())}</div><h1>حُرّاس النيل</h1><p class="book">${P.bookName(MOD)}</p><p>غطّى الغبار مصر. رجّع لها لونها، محطة محطة.</p><button type="button" class="k-go huge" data-first data-a="play">${run ? 'كمّل من مكانك' : got ? 'كمّل الرحلة' : 'ابدأ الرحلة'}</button><p class="how">${esc(s.boss ? 'طاولة العاصفة' : s.l.title)}</p><div class="row"><button type="button" class="k-quiet" data-a="museum">متحفي (${got} من ${book.lessons.length})</button><button type="button" class="k-quiet" data-a="map">الخريطة</button><a class="k-quiet" href="map.html">كل الألعاب</a></div></div><div class="side"><div class="lb-box"><h2>لوحة الأبطال</h2>${P.table()}</div>
+      <p class="book">${esc(Sc.label)}</p></div></div></div>`, 'scene');
     ui.onclick = (e) => { const sub = e.target.closest('[data-sub]'); if (sub) return enter(sub.dataset.sub); const b = e.target.closest('[data-a]'); if (!b) return; A.wake(); if (b.dataset.a === 'games') { saveRun(); location.href = `index.html?games=${MOD}`; return; } if (b.dataset.a === 'players') P.screen(ui, MOD, title, enter); if (b.dataset.a === 'play') go(s, run); if (b.dataset.a === 'map') home(); if (b.dataset.a === 'museum') museum(); };
   }
 

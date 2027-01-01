@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* The one first page is home.html. Here are only the players, the subject and the family page. ?island=1 still opens the old island. */ if (!/[?&](home|island)=/.test(location.search) && !location.hash) location.replace('home.html'); else if (!/island=/.test(location.search)) document.documentElement.classList.add('who-only');</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>جزيرة الكنز، أبطال التعليم</title>
 <link rel="stylesheet" href="css/hub.css?v=8"/>
 <link rel="stylesheet" href="css/score.css?v=1"/>
+<style>.terms{display:flex;gap:10px;justify-content:center;margin:10px 0}.terms button{min-height:48px;padding:6px 22px}.terms [aria-pressed=true]{background:#ffd34d;outline:3px solid #b3261e}.who-only :is(#stage, #hunt, #museum, header a){display:none!important}</style>
 </head>
 <body>
 <header><h1>جزيرة الكنز</h1><a class="b" id="french" href="francais.html" aria-label="مغامرات فيلو بالفرنساوي">🗼<span>فرنساوي</span></a><a class="b" id="words" href="crossword.html" aria-label="كلمات متقاطعة">🔤<span>كلمات</span></a><a class="b" id="games" href="arcade.html" aria-label="الألعاب العامة">🎮<span>ألعاب</span></a><button type="button" id="who"></button><button type="button" id="museum"></button><button type="button" id="mute" aria-label="الصوت"></button></header>
@@ -13,9 +15,9 @@
 <footer id="hunt"></footer>
 <div id="panel" hidden></div>
 <script src="js/voice_switch.js?v=1"></script>
-<script src="js/score.js?v=3"></script>
+<script src="js/score.js?v=8"></script>
 <script src="js/cheer.js?v=1"></script>
-<script src="js/sync.js?v=1"></script>
+<script src="js/sync.js?v=2"></script>
 <script src="data/hub_voice.js?v=1"></script>
 <script src="data/young_voice.js?v=1"></script>
 <script src="js/ui_utils.js"></script>
@@ -23,10 +25,10 @@
 <script src="js/keepers/players.js?v=9"></script>
 <script src="js/keepers/art.js?v=12"></script>
 <script src="js/living/art.js?v=3"></script>
-<script src="js/hub/hunt.js?v=4"></script>
+<script src="js/hub/hunt.js?v=6"></script>
 <script src="js/hub/young.js?v=3"></script>
 <script src="js/hub/data.js?v=1"></script>
 <script src="js/hub/art.js?v=1"></script>
-<script src="js/hub/main.js?v=5"></script>
+<script src="js/hub/main.js?v=7"></script>
 </body>
 </html>

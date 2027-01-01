@@ -73,7 +73,7 @@
       .cl-ladder span{padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 2px 0 #0002}
       .cl-ladder span.on{background:#6C5CE7;color:#fff}
       .cl-title{text-align:center;font-size:20px;font-weight:bold;margin:4px 0 8px}
-      .cl-board{position:relative;height:380px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #e6e0ff}
+      .cl-board{position:relative;height:clamp(250px,calc(100vh - 300px),380px);border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #e6e0ff}
       .cl-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       .cl-node{position:absolute;transform:translate(-50%,-50%);width:118px;min-height:78px;border:none;border-radius:20px;background:#fff;box-shadow:0 6px 0 #0002,0 0 0 2px #d9d2ff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;font-size:13px;font-weight:bold;color:#1b1340;transition:transform .15s,box-shadow .2s;font-family:inherit}
       .cl-node:hover{transform:translate(-50%,-52%)}
