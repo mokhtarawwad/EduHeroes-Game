@@ -49,4 +49,6 @@ French stories: 150 were written for this game with AI help. 50 come from [Afric
 
 Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) through sherpa-onnx (Apache-2.0), used offline to record. Some single words: Kokoro 82M (Apache-2.0), voice ff_siwis.
 
-[Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). No licence has been chosen yet for the rest of the project.
+[Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
+
+No licence has been chosen yet for the rest of the project.
