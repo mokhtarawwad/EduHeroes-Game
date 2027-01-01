@@ -41,3 +41,9 @@ footer { display: flex; align-items: center; gap: 14px; padding: 6px 14px 8px; }
 @media (max-width: 700px) { .scenes { grid-template-columns: 1fr 1fr; } .card { padding: 16px; } header { padding: 8px; gap: 8px; flex-wrap: wrap; } #ask { order: 3; flex-basis: 100%; min-height: 2.6em; } header { justify-content: space-between; } #place { display: none; } #album li { width: 40px; height: 40px; } footer { padding: 6px; } }
 @media (max-height: 520px) { header { padding: 4px 10px; } footer { display: none; } .scene-b svg { width: 48px; height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .jump, .shake, .word { animation: none; } .jump .hit { stroke: #fff; stroke-width: 8; } }
+
+/* pictures made from the word bank */
+.card .s-room { background: #f6dfb6; } .card .s-grass { background: #c6e08d; } .card .s-sea { background: #a9dfee; } .card .s-city { background: #ccdbe8; } .card .s-sand { background: #f0d79d; }
+.card .modes + p { margin: 8px 0; } .scenes { margin-top: 12px; } .scene-b small[dir] { font-size: 14px; }
+#panel .card { max-height: 100%; overflow: auto; } #panel { overflow: hidden; }
+@media (max-width: 700px) { #album { flex-wrap: wrap; gap: 4px; } #album li { width: 30px; height: 30px; padding: 3px; border-radius: 7px; } }

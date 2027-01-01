@@ -65,9 +65,15 @@
       T('chest', 'الصندوق', 'chest', 'بتقفلني على الكنز. مين أنا؟', 'المفصلة بتخلي الغطا يفتح ويقفل بسهولة.', [780, 750, 200], [420, 1080, 190], A('chest'))
     ] }
   ];
-  const MODES = { word: { name: 'اسمع الكلمة', tip: 'نور هيقول اسم حاجة. دوّر عليها والمسها.' }, riddle: { name: 'حلّ اللغز', tip: 'اسمع اللغز، وفكّر، والمس الإجابة.' }, english: { name: 'بالإنجليزي', tip: 'اسمع الكلمة بالإنجليزي، والمس صورتها.' } };
-  const ask = (t, mode) => (mode === 'riddle' ? t.riddle : mode === 'english' ? `Where is the ${t.en}?` : `فين ${t.ar}؟`);
-  const name = (t, mode) => (mode === 'english' ? t.en : t.ar);
+  SCENES.forEach((s) => { s.modes = ['word', 'riddle', 'english']; });
+  /* More pictures, made from data/words.js: one for every unit of the English book of each grade. */
+  const WIDE = [[280, 190], [560, 190], [840, 190], [1120, 190], [1400, 190], [500, 480], [780, 480], [1060, 480], [1340, 480], [620, 760], [900, 760], [1180, 760], [1450, 760]]; const TALL = [[170, 150], [450, 150], [730, 150], [170, 400], [450, 400], [730, 400], [170, 650], [450, 650], [730, 650], [450, 900], [730, 900], [450, 1150], [730, 1150]];
+  const bank = typeof window !== 'undefined' && window.WordBank; const sticker = (p) => `<rect x="4" y="4" width="92" height="92" rx="20" fill="#fffdf6" stroke="#d9c8a0" stroke-width="2"/><text x="50" y="72" font-size="60" text-anchor="middle">${p}</text>`;
+  if (bank) for (const g of ['G1', 'G4']) for (const s of bank[g]) SCENES.push({ id: `${g}_${s.id}`, grade: g, back: s.back, name: s.name, en: s.en, kid: [170, 860, .9], kidUp: [140, 1270, .74], modes: ['english', 'clue', 'word'], things: s.words.map((w, i) => { const j = (n) => ((i * 37 + n * 53 + s.id.length * 11) % 41) - 20; return { ...w, en: w.en === 'earth' ? 'Earth' : w.en, ar: bank.ar(w), w, at: [WIDE[i][0] + j(1), WIDE[i][1] + j(2), 190], up: [TALL[i][0] + j(1) / 2, TALL[i][1] + j(2) / 2, 190], svg: sticker(w.pic) }; }) });
+  const MODES = { word: { name: 'اسمع الكلمة', tip: 'نور هيقول اسم حاجة. دوّر عليها والمسها.' }, riddle: { name: 'حلّ اللغز', tip: 'اسمع اللغز، وفكّر، والمس الإجابة.' }, english: { name: 'بالإنجليزي', tip: 'اسمع الكلمة بالإنجليزي، والمس صورتها.' }, clue: { name: 'لغز بالإنجليزي', tip: 'اسمع الوصف بالإنجليزي، والمس الحاجة اللي بتتكلم.' } };
+  /* The English question changes its words from turn to turn. */
+  let turn = 0; const ask = (t, mode, fresh) => { if (fresh) turn++; return mode === 'riddle' ? t.riddle : mode === 'clue' ? t.clue : mode === 'english' ? (t.w ? bank.ask[turn % bank.ask.length](t.w) : `Where is the ${t.en}?`) : `فين ${t.ar}؟`; };
+  const name = (t, mode) => (mode === 'english' || mode === 'clue' ? t.en : t.ar);
   const DONE = 'لقيت كل الحاجات! شاطر جداً.';
-  window.FindData = { SCENES, MODES, ask, name, DONE, sentences() { const o = [DONE, ...Object.values(MODES).map((m) => m.tip)]; SCENES.forEach((s) => s.things.forEach((t) => o.push(t.ar, t.en, t.why, ...Object.keys(MODES).map((m) => ask(t, m))))); return o; } };
+  window.FindData = { SCENES, MODES, ask, name, DONE, sentences() { const o = [DONE, ...Object.values(MODES).map((m) => m.tip)]; SCENES.filter((s) => !s.grade).forEach((s) => s.things.forEach((t) => o.push(t.ar, t.en, t.why, ...['word', 'riddle', 'english'].map((m) => ask(t, m))))); return o; } };
 })();
