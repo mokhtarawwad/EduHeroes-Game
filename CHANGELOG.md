@@ -1,5 +1,8 @@
 # Versions
 
+## v37 (2027-01-02)
+Drawings for shape and fraction questions, a ? button with the lesson source, shorter questions, bigger text
+
 ## v36 (2027-01-02)
 Source of the new Nile Keepers sounds
 

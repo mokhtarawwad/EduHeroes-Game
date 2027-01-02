@@ -100,7 +100,7 @@
       const audioBtnText = isEn ? 'Listen' : 'استمع';
       const subPrompt = isEn ? 'Flip two cards to find the matching pair' : 'اقلب كارتين وابحث عن التطابق الصحيح';
       const remLabel = isEn ? 'Remaining pairs:' : 'الأزواج المتبقية:';
-      const touchHint = isEn ? 'Touch a card to flip' : 'المس كارت لبدء اللعب!';
+      const touchHint = isEn ? 'Touch a card to flip' : 'المس أي كارت';
 
       // Clean prompt: Eliminate duplicated "درس (الدرس 01)"
       let promptTitle = this.question.memoryPrompt || '';
@@ -117,29 +117,16 @@
         .replace(/لدرس\s*\(الدرس\s+/gi, 'لدرس (')
         .replace(/من\s+درس\s+\(الدرس\s+/gi, 'من درس (');
 
-      const ladderButtonsHtml = Object.keys(this.ladderConfigs).map(k => {
-        const count = parseInt(k, 10);
-        const item = this.ladderConfigs[count];
-        const isActive = (count === this.targetCardCount);
-        const tooMany = item.pairs > lessonMaxPairs;
-        const activeCls = isActive
-          ? 'bg-amber-500 text-white shadow-md border-amber-600 scale-105'
-          : 'bg-white text-slate-700 hover:bg-amber-50 border-slate-300';
-        return `
-          <button
-            type="button"
-            data-card-count="${count}"
-            ${tooMany ? 'disabled title="هذا الدرس لا يحتوي على أزواج كافية لهذا المستوى"' : ''}
-            class="btn-memory-ladder px-2.5 py-1 text-xs font-black rounded-lg border transition-all active:scale-95 flex items-center gap-1 ${activeCls} ${tooMany ? 'opacity-40 cursor-not-allowed' : ''}">
-            <span>${item.icon}</span> <span>${isEn ? `${count} cards` : item.label}</span>
-          </button>
-        `;
-      }).join('');
+      // One small control instead of six buttons: fewer cards, how many now, more cards.
+      const fits = Object.keys(this.ladderConfigs).map(Number).sort((x, y) => x - y).filter((n) => this.ladderConfigs[n].pairs <= lessonMaxPairs);
+      const near = fits.filter((n) => n <= this.cards.length); const at = Math.max(0, near.length - 1);
+      const step = (n, sign, name) => `<button type="button" data-card-count="${n || ''}" ${n ? '' : 'disabled'} class="btn-memory-ladder mem-step" aria-label="${name}">${sign}</button>`;
+      const ladderButtonsHtml = step(fits[at - 1], '−', isEn ? 'Fewer cards' : 'كروت أقل') + `<b class="mem-now">🃏 ${this.cards.length}</b>` + step(fits[at + 1], '+', isEn ? 'More cards' : 'كروت أكتر');
 
       const html = `
         <div class="memory-game-root w-full h-full flex flex-col items-center justify-between p-3 select-none" dir="${dir}">
           <!-- Prompt Header in Anthropic Warm Editorial Card -->
-          <div class="anthropic-card w-full max-w-4xl p-3 flex flex-col md:flex-row items-center justify-between gap-3 mb-1 shadow-sm">
+          <div class="anthropic-card w-full max-w-4xl p-3 mem-head flex items-center justify-between gap-3 mb-1 shadow-sm">
             <div class="flex items-center gap-3 w-full md:w-auto">
               <span class="text-3xl filter drop-shadow">🃏</span>
               <div>
@@ -150,8 +137,7 @@
 
             <!-- Progressive Difficulty Ladder Pills -->
             <div class="flex items-center flex-wrap gap-1.5 justify-center bg-slate-100/90 p-1.5 rounded-xl border border-slate-200">
-              <span class="text-[11px] font-bold text-slate-600 ml-1">${isEn ? 'Level:' : 'المستوى:'}</span>
-              ${ladderButtonsHtml}
+                            ${ladderButtonsHtml}
               <button id="btnMemoryAudio" class="btn-tactile btn-blue py-1 px-3 text-xs flex items-center gap-1 mr-1">
                 <span>🔊</span> <span>${audioBtnText}</span>
               </button>
@@ -160,7 +146,7 @@
 
           <!-- Cards Grid Area (Completely separate with generous spacing) -->
           <div class="memory-grid-area w-full max-w-4xl flex-1 flex flex-col items-center justify-center p-2 my-2 overflow-visible">
-            <div class="grid ${cfg.cols} ${cfg.gap} w-full ${cfg.maxW} mx-auto items-center justify-center" style="display: grid !important; grid-template-columns: repeat(${cfg.columns}, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important;">
+            <div class="grid ${cfg.cols} ${cfg.gap} w-full ${cfg.maxW} mx-auto items-center justify-center" style="display: grid !important; grid-template-columns: repeat(${innerWidth < 620 ? ({ 6: 3, 8: 4, 10: 5, 12: 4, 14: 4, 20: 5 }[this.cards.length] || 4) : cfg.columns}, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important;">
               ${this.cards.map(c => {
                 const parsed = this.parseCardContent(c.text);
                 return `

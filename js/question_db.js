@@ -5127,11 +5127,11 @@ const LEGACY_LESSON_PAIRS = {
 
       // Dedicated Game Prompts so Memory/Matching never show spelling/alphablocks commands
       const matchPrompt = subject === 'english'
-        ? 'Connect each card to its match'
-        : 'صِلْ كل بطاقة بما يناسبها';
+        ? 'Match the cards'
+        : 'صِلْ كل اثنين معاً';
       const memoryPrompt = subject === 'english'
-        ? 'Find the cards that go together'
-        : 'اقلب البطاقات واجمع كل اثنتين مناسبتين';
+        ? 'Find the pairs'
+        : 'طابق كل كارتين';
 
       return {
         id: rawQ.question_id || rawQ.challenge_id,
@@ -5161,7 +5161,8 @@ const LEGACY_LESSON_PAIRS = {
         stationId: rawQ.station_id || '',
         worldZone: rawQ.world_zone || '',
         storyHook: rawQ.story_hook || '',
-        prompt: pairsOnly ? matchPrompt : prompt,
+        prompt: pairsOnly ? matchPrompt : (window.EduShort ? window.EduShort(prompt) : prompt),
+        drawPrompt: pairsOnly ? '' : prompt,
         matchPrompt: matchPrompt,
         memoryPrompt: memoryPrompt,
         targetAnswer: correctAns,
@@ -5173,7 +5174,7 @@ const LEGACY_LESSON_PAIRS = {
         compatibleGames: compatibleGames,
         interactivePayload: rawQ.interactive_payload || {},
         hints: rawQ.khan_scaffolded_hints || [],
-        explanation: rawQ.explanation_feedback || '',
+        explanation: rawQ.explanation_feedback || (window.EduWhy ? window.EduWhy(rawQ.question_id || rawQ.id, prompt, correctAns) : ''),
         stage: rawQ.stage || '',
         difficulty: rawQ.difficulty || (grade === 'G4' ? 3 : 1),
         raw: rawQ

@@ -149,3 +149,23 @@ body:has(#gameMountContainer[data-game="runner"] .runner-root) #celebrationToast
 .tight .quest-key { gap: 4px; } .tight .quest-key span { min-height: 30px; padding: 2px 9px; font-size: 15px; border-width: 2px; gap: 5px; } .tight .quest-key i { width: 12px; height: 12px; }
 .tight .quest-stage { min-height: 150px; } .tight .quest-tip { font-size: 14px; padding: 4px 10px; min-height: calc(2 * 1.35em + 12px) !important; } .tight .quest-help { min-height: 44px; padding: 4px 12px; }
 #hudParents, #btnChangeSubject, #btnChangeGrade { display: none !important; }
+
+/* Reading size for the older games: nothing a child reads is under 14 px, and no button is smaller than a fingertip. */
+.text-xs, .text-\[10px\], .text-\[11px\] { font-size: 14px !important; line-height: 1.45; } #muteToggleBtn, #muteToggleBtn span { font-size: 14px; } #muteToggleBtn { min-height: 44px !important; min-width: 44px !important; } .cl-btn { min-height: 44px; } small { font-size: max(14px, .82em); }
+.is-level { background: #ffc23d !important; color: #2b1a05 !important; }
+@media (max-width: 620px) {
+  .chalkboard-stage { padding: 10px !important; } .matching-columns-area { padding: 4px 0 !important; }
+  .matching-columns-area > #colRight, .matching-columns-area > #colLeft { width: 49% !important; gap: 8px !important; }
+  .btn-chalk-card { min-height: 52px !important; padding: 6px 5px !important; gap: 4px !important; } .btn-chalk-card .chalk-node { flex: none; width: 14px !important; height: 14px !important; } .btn-chalk-card .chalk-text { min-width: 0; } .btn-chalk-card.long .chalk-text { font-size: 14px !important; letter-spacing: -.02em; } .btn-chalk-card .chalk-text { font-size: 16px !important; line-height: 1.3; }
+}
+
+/* Few words on the play area. How to play, the lesson and the page are behind the "?" button. */
+.curriculum-card-badge, .anthropic-card h3 + p, .chalkboard-stage > div:first-child > span:not([id]), .chalk-tray > div:first-child, .matching-game-root > div:last-child > span:last-child { display: none !important; }
+#gameInfoBtn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 3px solid #0f6f93; background: #fff; color: #0f6f93; font-family: Cairo, Tahoma, sans-serif; font-size: 25px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; } #gameInfoBtn:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+.gi-over { position: fixed; inset: 0; z-index: 9999; background: rgba(20, 50, 74, .5); display: grid; place-items: center; padding: 14px; }
+.gi, .gi * { font-family: Cairo, Tahoma, sans-serif !important; } .gi { background: #fffdf4; color: #16324a; border-radius: 20px; padding: 18px 20px; width: min(380px, 100%); max-height: 86vh; overflow: auto; } .gi h2 { font-size: 20px; font-weight: 900; margin: 0 0 6px; } .gi p { font-size: 18px; line-height: 1.6; margin: 0 0 16px; }
+.gi dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 16px; font-size: 16px; line-height: 1.5; } .gi dt { color: #49657a; } .gi dd { margin: 0; font-weight: 700; } .gi button { width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: #0f6f93; color: #fff; font: inherit; font-size: 19px; font-weight: 900; cursor: pointer; }
+.mem-head { flex-direction: row !important; flex-wrap: nowrap !important; } .mem-head > div:last-child { flex: none; flex-wrap: nowrap !important; padding: 4px !important; } .mem-head > div:first-child { width: auto !important; } #gameInfoBtn + *, #muteToggleBtn, #muteToggleBtn span { font-family: Cairo, Tahoma, sans-serif; } .mem-step { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #c98a1c; background: #fff; color: #5b3505; font-size: 26px; font-weight: 900; line-height: 1; } .mem-step:disabled { opacity: .35; } .mem-now { font-size: 18px; color: #2b1a05; white-space: nowrap; padding: 0 4px; }
+/* A drawing is part of the question, so it gets room on a phone and is never squeezed to a stamp. */
+@media (max-width: 720px) { .alive .anthropic-card .edu-visual { max-height: 124px; width: min(290px, 78vw); } .alive .anthropic-card:has(.edu-visual) { gap: 6px; } }
+@media (min-width: 721px) { .alive .anthropic-card .edu-visual { max-height: 104px; } }

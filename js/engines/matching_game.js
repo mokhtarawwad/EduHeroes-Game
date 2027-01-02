@@ -150,7 +150,7 @@
               <!-- Right Column (Amber Chalk Source) -->
               <div class="flex flex-col gap-4 w-5/12 z-20" id="colRight">
                 ${rightItems.map(item => `
-                  <button data-id="${item.id}" data-pair="${item.pairIdx}" data-side="right" data-text="${window.EduUI.esc(item.text)}" class="btn-chalk-card btn-chalk-right w-full min-h-[72px] p-4 text-center transition-all">
+                  <button data-id="${item.id}" data-pair="${item.pairIdx}" data-side="right" data-text="${window.EduUI.esc(item.text)}" class="btn-chalk-card ${String(item.text).length > 12 ? 'long ' : ''}btn-chalk-right w-full min-h-[72px] p-4 text-center transition-all">
                     <span class="chalk-text flex-1 font-black text-lg md:text-xl">${window.EduUI.esc(item.text)}</span>
                     <span class="chalk-node chalk-node-right" title="اسحب من هنا"></span>
                   </button>
@@ -167,7 +167,7 @@
               <!-- Left Column (Emerald Chalk Target) -->
               <div class="flex flex-col gap-4 w-5/12 z-20" id="colLeft">
                 ${leftItems.map(item => `
-                  <button data-id="${item.id}" data-pair="${item.pairIdx}" data-side="left" data-text="${window.EduUI.esc(item.text)}" class="btn-chalk-card btn-chalk-left w-full min-h-[72px] p-4 text-center transition-all">
+                  <button data-id="${item.id}" data-pair="${item.pairIdx}" data-side="left" data-text="${window.EduUI.esc(item.text)}" class="btn-chalk-card ${String(item.text).length > 12 ? 'long ' : ''}btn-chalk-left w-full min-h-[72px] p-4 text-center transition-all">
                     <span class="chalk-node chalk-node-left" title="وصّل إلى هنا"></span>
                     <span class="chalk-text flex-1 font-black text-lg md:text-xl">${window.EduUI.esc(item.text)}</span>
                   </button>

@@ -69,13 +69,13 @@
     s.id = STYLE_ID;
     s.textContent = `
       .cl-wrap{direction:rtl;font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#1b1340;background:linear-gradient(160deg,#eef7ff,#f7f2ff);border-radius:24px;padding:16px;position:relative}
-      .cl-ladder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;font-size:13px;font-weight:bold}
+      .cl-ladder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;font-size:14px;font-weight:bold}
       .cl-ladder span{padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 2px 0 #0002}
       .cl-ladder span.on{background:#6C5CE7;color:#fff}
       .cl-title{text-align:center;font-size:20px;font-weight:bold;margin:4px 0 8px}
       .cl-board{position:relative;height:clamp(250px,calc(100vh - 300px),380px);border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #e6e0ff}
       .cl-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-      .cl-node{position:absolute;transform:translate(-50%,-50%);width:118px;min-height:78px;border:none;border-radius:20px;background:#fff;box-shadow:0 6px 0 #0002,0 0 0 2px #d9d2ff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;font-size:13px;font-weight:bold;color:#1b1340;transition:transform .15s,box-shadow .2s;font-family:inherit}
+      .cl-node{position:absolute;transform:translate(-50%,-50%);width:118px;min-height:78px;border:none;border-radius:20px;background:#fff;box-shadow:0 6px 0 #0002,0 0 0 2px #d9d2ff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;font-size:14px;font-weight:bold;color:#1b1340;transition:transform .15s,box-shadow .2s;font-family:inherit}
       .cl-node:hover{transform:translate(-50%,-52%)}
       .cl-node .ic{font-size:28px}
       .cl-node.sel{box-shadow:0 6px 0 #0002,0 0 0 3px #00B894,0 0 18px #00e5a0}
@@ -115,6 +115,9 @@
       this.startTopic();
     }
 
+    /** Where a card stands. On a narrow phone the wide drawing would put cards on top of each other, so they stand in two columns. */
+    spot(i) { const pos = this.topic.pos; if (innerWidth >= 620) return pos[i]; const order = pos.map((_, k) => k).sort((a, b) => pos[a].y - pos[b].y || pos[b].x - pos[a].x); return [{ x: 76, y: 14 }, { x: 24, y: 20 }, { x: 76, y: 50 }, { x: 24, y: 56 }, { x: 50, y: 86 }][order.indexOf(i)] || pos[i]; }
+
     startTopic() {
       clearTimeout(this.litTimer);
       const t = TOPICS[this.topicIdx];
@@ -146,8 +149,8 @@
       this.nodeEls = t.nodes.map((n, i) => {
         const b = document.createElement('button');
         b.className = 'cl-node';
-        b.style.left = t.pos[i].x + '%';
-        b.style.top = t.pos[i].y + '%';
+        b.style.left = this.spot(i).x + '%';
+        b.style.top = this.spot(i).y + '%';
         const ic = document.createElement('span');
         ic.className = 'ic';
         ic.textContent = n.icon;
@@ -163,7 +166,7 @@
       this.msg = document.createElement('div');
       this.msg.className = 'cl-msg';
       this.msg.setAttribute('aria-live', 'polite');
-      this.msg.textContent = 'اضغط مكانين عشان تربط بينهم: اللي بيسبب، واللي بيحصل نتيجة له.';
+      this.msg.textContent = 'المس السبب، وبعدين النتيجة.';
 
       const btns = document.createElement('div');
       btns.className = 'cl-btns';
@@ -211,7 +214,7 @@
 
     acceptLink(link) {
       this.found.push(link);
-      const A = this.topic.pos[link.a], B = this.topic.pos[link.b];
+      const A = this.spot(link.a), B = this.spot(link.b);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', A.x); line.setAttribute('y1', A.y);
       line.setAttribute('x2', B.x); line.setAttribute('y2', B.y);

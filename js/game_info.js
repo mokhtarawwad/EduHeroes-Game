@@ -1,0 +1,14 @@
+/** The small "?" beside the sound button: how to play, and which lesson and book page the question comes from. It keeps those words off the play area. */
+(function () {
+  const esc = (s) => window.EduUI.esc(s); const txt = (s) => { const e = document.querySelector(s); return e ? e.textContent.trim() : ''; };
+  const HOW = { runner: 'اجري واختار البوابة اللي عليها الإجابة.', maze: 'وصّل البطل للجوهرة الصح. حرّكه بالأسهم أو المس الناحية.', mirrors: 'المس المرايا عشان تلف، ووصّل الضوء. وبعدين المس الجوهرة الصح.', sling: 'اسحب الكرة لورا، صوّب على الإجابة، وسيبها.', khan_duo: 'اختار الإجابة، وبعدين «تحقق». محتاج مساعدة؟ دوس «ساعدني».', matching: 'اسحب خط من بطاقة للي تناسبها، أو المس الاتنين.', memory: 'اقلب كارتين. لو يناسبوا بعض يفضلوا مفتوحين.', balloon: 'فرقع البالونة اللي عليها الإجابة.', seesaw: 'حط أوزان في الكفة اليمين لحد ما الميزان يتعدل.', word_builder: 'المس الحروف بالترتيب عشان تكوّن الكلمة.', puzzle_city: 'حرّك السلة والتقط النجمة اللي عليها الإجابة.', concept_links: 'المس السبب، وبعدين المس اللي بيحصل بسببه.', space_garden: 'ساعد النبتة: دوّر، جرّب، وشوف إيه اللي بيحصل.' };
+  const question = () => { const r = window.GameRouter; const e = r && r.currentEngine; return (e && e.question) || (window.App && window.App.currentQuestion) || null; };
+  function open() {
+    if (document.querySelector('.gi-over')) return; const r = window.GameRouter; const q = question() || {}; const id = (r && r.currentGameId) || ''; const rows = [['المادة', q.subjectNameAr], ['الوحدة', q.unitTitle], ['الدرس', q.lessonTitle], ['الكتاب', [q.sourceBook, q.publisher && !String(q.sourceBook || '').includes(q.publisher) && q.publisher !== 'الوزارة' ? q.publisher : ''].filter(Boolean).join('، ')], ['الصفحة', String(q.sourcePage || '').replace(/^صـ?\s*/, '')]].filter((x) => x[1]);
+    const how = HOW[id] || txt('.anthropic-card p'); const o = document.createElement('div'); o.className = 'gi-over'; o.dir = 'rtl';
+    o.innerHTML = `<div class="gi" role="dialog" aria-modal="true" aria-label="عن اللعبة والدرس">${how ? `<h2>إزاي ألعب؟</h2><p>${esc(how)}</p>` : ''}${rows.length ? `<h2>السؤال منين؟</h2><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}<button type="button">يلا نلعب</button></div>`;
+    const shut = () => { o.remove(); document.removeEventListener('keydown', key, true); btn.focus(); }; const key = (e) => { e.stopPropagation(); if (e.key === 'Escape') shut(); };
+    o.onclick = (e) => { if (e.target === o || e.target.closest('button')) shut(); }; document.addEventListener('keydown', key, true); document.body.append(o); o.querySelector('button').focus();
+  }
+  const mute = document.getElementById('muteToggleBtn'); const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'gameInfoBtn'; btn.textContent = '؟'; btn.title = 'إزاي ألعب، والسؤال من أنهي درس'; btn.setAttribute('aria-label', btn.title); btn.onclick = open; if (mute) mute.after(btn);
+})();
