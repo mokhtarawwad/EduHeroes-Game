@@ -1,5 +1,8 @@
 # Versions
 
+## v33 (2027-01-02)
+Tales with a voice: ten tales read aloud in Modern Standard Arabic; the child reads and answers by voice, on the device only
+
 ## v32 (2027-01-01)
 Jars open when you stop at them, smoother start of a stage, reading stars counter
 

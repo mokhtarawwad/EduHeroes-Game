@@ -27,6 +27,7 @@ python -m http.server 4791
 | `forest.html` | غابة الأسرار: علوم رابعة بتجارب وخريطة كنز |
 | `find.html` | اسمع ودوّر: صور ورق وألغاز صوتية |
 | `francais.html` | مغامرات فيلو: فرنساوي للمبتدئين، أصوات وأغاني وكروت مذاكرة وألعاب، ومكتبة 200 قصة مسموعة ومقروءة |
+| `tales.html` | حكايات بالصوت: عشر حكايات بالفصحى، اللعبة بتقراها، والطفل بيقرا ويجاوب بصوته |
 
 ## التقدّم والنجوم
 
@@ -49,6 +50,8 @@ Voice (2027): words and sentences fr-FR-YvetteNeural, Microsoft Edge TTS, record
 French stories: 150 were written for this game with AI help. 50 come from [African Storybook](https://www.africanstorybook.org) and [Global Storybooks](https://globalstorybooks.net); 29 of these are read by Monique Bournot-Trites. Each story names its author, illustrator, translator, reader and licence (CC BY or CC BY-NC) in `data/french_stories.js`, on the story page and in the grown-ups corner. Texts of the 20 stories without a reader were lightly corrected. Stories marked BY-NC may not be used commercially.
 
 Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) through sherpa-onnx (Apache-2.0), used offline to record. Some single words: Kokoro 82M (Apache-2.0), voice ff_siwis.
+
+Tales with a voice (`tales.html`, 2027): the ten tales are old Arab stories retold with AI help. Voice: [tiny-voca-arabic](https://huggingface.co/oddadmix/tiny-voca-arabic) (Apache-2.0), a synthetic voice, recorded offline by `tools/build_tales_voice.py`. Listening: [tinyasr](https://github.com/dkaraush/tinyasr) (Apache-2.0, trained mainly on YODAS v3, CC BY 3.0) with Silero VAD (MIT), in `vendor/tinyasr`. It runs on the device: the child's voice is never saved or sent. It is fetched once (33 MB), only after someone agrees.
 
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
 
