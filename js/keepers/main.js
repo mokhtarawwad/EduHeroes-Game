@@ -126,13 +126,17 @@
   let seenWorld = null; let was = {}; setInterval(() => { const w = world; bagEl.hidden = !(w && !w.over); if (!w) { seenWorld = null; return; } const now = { water: w.bloomed || 0, find: Math.min(5, Math.floor(((w.mission || {}).done || 0) / Math.max(1, w.goal || 1) * 5)) }; if (w !== seenWorld) { seenWorld = w; was = now; paintBag(); return; } for (const k of ['water', 'find']) if (now[k] > was[k]) star(k, now[k] - was[k]); was = now; }, 500);
   const paintGoals = () => { const e = $('#goals'); if (!e || !world) return; const h = goals(world); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } };
   setInterval(paintGoals, 350);
+  /* Life in numbers, and strength: every level of every tool, the big powers, the friends and the level itself. */
+  const might = (w) => Object.values(w.powers).reduce((a, b) => a + b, 0) + Object.keys(w.big).length * 5 + w.friends.length * 2 + w.level;
+  const paintVital = () => { const e = $('#vital'); if (!e || !world) return; const h = world.hero; const max = h.max || 100; const n = Math.max(0, Math.round(h.energy)); const p = Math.round(100 * n / max); const life = e.firstElementChild; const text = `❤️ ${N(n)}/${N(max)}`; if (life.lastChild.textContent !== text) { life.firstChild.style.width = `${p}%`; life.lastChild.textContent = text; life.setAttribute('aria-valuenow', n); life.setAttribute('aria-valuemax', max); life.className = `life${p < 30 ? ' low' : p < 60 ? ' mid' : ''}`; } const m = `💪 القوة ${N(might(world))}`; if (e.lastElementChild.textContent !== m) e.lastElementChild.textContent = m; };
+  setInterval(paintVital, 120);
 
   function hud(w) {
     const m = w.mission; const tools = Object.keys(w.powers);
     show(`<div class="xp" aria-hidden="true"><b></b></div>
       <div class="h-top"><aside class="goals" id="goals" aria-label="مهماتك في المرحلة"></aside>
         <div class="stone-q" id="stoneQ" role="status" aria-live="polite" ${w.stones ? '' : 'hidden'}></div>
-        <div class="h-btns"><button type="button" class="k-round" data-act="mute" aria-label="الصوت">${localStorage.getItem('eduheroes_muted') === 'true' ? '🔇' : '🔊'}</button><button type="button" class="k-round" data-act="pause" aria-label="وقفة">⏸</button></div></div>
+        <div class="vital" id="vital"><div class="life" role="meter" aria-label="الحياة" aria-valuemin="0"><i></i><b></b></div><div class="might"></div></div><div class="h-btns"><button type="button" class="k-round" data-act="mute" aria-label="الصوت">${localStorage.getItem('eduheroes_muted') === 'true' ? '🔇' : '🔊'}</button><button type="button" class="k-round" data-act="pause" aria-label="وقفة">⏸</button></div></div>
       <div class="tools" aria-label="أدواتك">${tools.map((k) => `<span class="${w.big[k] ? 'big' : ''}">${icon(POWERS[k].icon)}<u>${w.big[k] ? '★' : '●'.repeat(w.powers[k])}</u></span>`).join('')}</div>`, 'hud');
     paintGoals(); if (!w.moved && w.lesson === stops[0]) ui.insertAdjacentHTML('beforeend', '<div class="drag-hand" aria-hidden="true"><i></i><b>👆</b></div>');
     if (w.stones) stoneBar(w.stoneQ); else tipBar(w.tipText);

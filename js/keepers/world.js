@@ -38,7 +38,7 @@
     constructor(canvas, opt) {
       this.cv = canvas; this.cx = canvas.getContext('2d'); this.o = opt;
       this.place = opt.place; this.S = window.KeepersArt.sprites; this.A = window.KeepersSound;
-      this.hard = opt.hard || 0; this.pace = opt.young ? 0.78 + this.hard * 0.2 : 1.05 + this.hard * 0.15;
+      this.hard = opt.hard || 0; this.pace = opt.young ? 0.86 + this.hard * 0.22 : 1.16 + this.hard * 0.18;
       this.sprays = []; this.wet = 0; this.choices = opt.young && this.hard < 0.05 ? 2 : 3;
       this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.t = 0; this.paused = false; this.over = false;
@@ -156,6 +156,28 @@
     lv(k) { return this.powers[k] || 0; }
     destroy() { this.dead = true; removeEventListener('keydown', this.onKey); removeEventListener('keyup', this.onKey); removeEventListener('resize', this.onSize); }
 
+    /* ---------- rocks, houses and trunks stand in the way ---------- */
+    /** The part of a picture that touches the ground: [half width, half depth], as a share of its size. */
+    static foot(k, s) { const f = /palm/.test(k) ? [0.1, 0.06] : /cotton/.test(k) ? [0.16, 0.08] : /lighthouse|tower/.test(k) ? [0.26, 0.13] : /column/.test(k) ? [0.44, 0.12] : /cactus/.test(k) ? [0.17, 0.09] : [0.44, 0.2]; return [s * f[0], s * f[1]]; }
+    /** Moves o out of every solid it stands in, and lets it slide around the side. r is its own half width. True when it touched one. */
+    static shove(solids, o, r = 16, dt = 0, wx = 0, wy = 0) {
+      let hit = false;
+      for (const d of solids) {
+        if (Math.abs(o.x - d.x) > 260 || Math.abs(o.y - d.y) > 190) continue;
+        if (!d.foot) d.foot = World.foot(d.k || '', d.s); const a = d.foot[0] + r; const b = d.foot[1] + r * 0.5; const cy = d.y - d.foot[1] * 0.9; let nx = (o.x - d.x) / a; let ny = (o.y - cy) / b; let q = Math.hypot(nx, ny); if (q >= 1) continue;
+        if (q < 0.01) { nx = 0; ny = 1; q = 1; }
+        nx /= q; ny /= q; hit = true;
+        if (dt && (wx || wy)) { const m = Math.hypot(wx, wy); const head = -(wx * nx + wy * ny) / m; if (head > 0.35) { const side = nx * wy - ny * wx >= 0 ? 1 : -1; const t = side * head * dt * 5.5; const c = Math.cos(t); const s = Math.sin(t); [nx, ny] = [nx * c - ny * s, nx * s + ny * c]; } } // straight against it: walk round the nearer side
+        o.x = d.x + nx * a; o.y = cy + ny * b;
+      }
+      return hit;
+    }
+    /** What a child must reach never stays inside a rock. */
+    freeThings() {
+      const go = (p, r) => { if (p && p.freeAt !== this.decor.length && !p.got && !p.home) { p.freeAt = this.decor.length; World.shove(this.decor, p, r); } };
+      for (const s of this.stars) go(s, 8); for (const s of this.stones || []) go(s, 40); if (this.chest) go(this.chest, 26); if (this.spot) go(this.spot, 30); if (!['canal', 'trail'].includes(this.mission.type)) for (const t of this.things) go(t, 24);
+    }
+
     /* ---------- one moment of the world ---------- */
     step(dt) {
       this.t += dt; const h = this.hero; const slow = this.pace;
@@ -163,11 +185,11 @@
       const [wx, wy] = h.rest > 0 ? [0, 0] : this.want();
       const v = 262 * (1 + 0.12 * this.lv('boots')) * (1 + 0.28 * (h.run || 0)) * (h.hurt > 0 ? 0.62 : 1) * (this.o.young ? 0.88 : 1);
       h.vx += (wx * v - h.vx) * Math.min(1, dt * 12); h.vy += (wy * v - h.vy) * Math.min(1, dt * 12);
-      h.x = Math.max(240, Math.min(W - 40, h.x + h.vx * dt)); h.y = Math.max(70, Math.min(H - 20, h.y + h.vy * dt));
+      h.x = Math.max(240, Math.min(W - 40, h.x + h.vx * dt)); h.y = Math.max(70, Math.min(H - 20, h.y + h.vy * dt)); World.shove(this.decor, h, 17, dt, wx, wy); this.freeThings();
       if (wx || wy) { h.fx = wx; h.fy = wy; if (Math.abs(wx) > 0.2) h.flip = wx < 0 ? -1 : 1; } this.heroMove(h, dt, wx, wy);
       h.hurt -= dt; if ((wx || wy) && !this.moved) { this.moved = true; if (this.o.onMove) this.o.onMove(); }
       const max = 100 + 40 * this.lv('jug'); h.max = max;
-      h.energy = Math.min(max, h.energy + dt * (this.lv('jug') >= 3 ? 7 : 2.5));
+      h.energy = Math.min(max, h.energy + dt * (this.lv('jug') >= 3 ? 6 : 1.8));
       if (h.rest > 0) { h.rest -= dt; h.energy = Math.min(max, h.energy + dt * max / 2); if (h.rest <= 0) this.say(h, 'هيا!', '#0369a1'); }
 
       this.spawn(dt); this.tools(dt); this.moveDust(dt * slow); this.walkFriends(dt); this.pickup(dt); this.missionStep(dt); this.jobStep(dt); this.sprayStep(dt);
@@ -203,9 +225,9 @@
         d.hit -= dt; let dx = h.x - d.x; let dy = h.y - d.y; const r = Math.hypot(dx, dy) || 1;
         if (d.k === 'roller') { d.life -= dt; dx = d.dx; dy = d.dy; } else { dx /= r; dy /= r; }
         for (const e of grid.get((d.x / cell | 0) + ':' + (d.y / cell | 0))) { if (e !== d && !d.isBoss) { const q = Math.hypot(d.x - e.x, d.y - e.y) || 1; if (q < 40) { dx += (d.x - e.x) / q * 0.7; dy += (d.y - e.y) / q * 0.7; } } }
-        const v = d.v * calm * (d.hit > 0 && !d.isBoss ? -0.6 : 1) * (d.shut ? 0 : 1); d.x += dx * v * dt; d.y += dy * v * dt;
+        const v = d.v * calm * (d.hit > 0 && !d.isBoss ? -0.6 : 1) * (d.shut ? 0 : 1); d.x += dx * v * dt; d.y += dy * v * dt; if (!d.isBoss && World.shove(this.decor, d, d.r * 0.55, dt, dx, dy) && d.k === 'roller') { const a = Math.atan2(h.y - d.y, h.x - d.x) + rand(-0.5, 0.5); if (!d.turned) { d.turned = true; d.dx = Math.cos(a); d.dy = Math.sin(a); } }
         if (r < d.r * 0.85 + 15 && !d.shut && h.rest <= 0 && !(d.bit > this.t)) {
-          d.bit = this.t + 0.8; h.energy -= d.k === 'giant' ? 14 : 6; h.hurt = 0.35; this.A.bump(); if (!this.calm) this.shake = 5;
+          d.bit = this.t + 0.8; const loss = (d.k === 'giant' ? 15 : 10) - (this.o.young ? 2 : 0); h.energy -= loss; this.say(h, `-${loss.toLocaleString('ar-EG')}`, '#b91c1c'); h.hurt = 0.35; this.A.bump(); if (!this.calm) this.shake = 5;
           this.puff(h.x, h.y - 20, '#d6a86a', 6);
           if (h.energy <= 0) { h.energy = 0; h.rest = 2; this.say(h, 'استراحة ماء 💧', '#0369a1'); this.waves.push({ x: h.x, y: h.y, r: 20, to: 260, v: 420, hit: new Set(), dmg: 3, c: '#7dd3fc' }); }
         }
@@ -337,7 +359,7 @@
       this.ringHp(); this.dust.push(this.boss); this.stones = null; this.spot = null; this.waitJob = 0; this.quest = false; this.tip(''); this.A.big(); if (!this.calm && !this.o.young) this.shake = 14;
       this.say(this.boss, this.o.young ? 'السحابة عايزة تنام' : 'قلب العاصفة!', '#9f1239'); this.o.onBoss(this);
     }
-    ringHp() { const b = this.boss; b.max = b.hp = (this.o.young ? 24 + this.hard * 10 : 38) + this.level * 7; b.shut = false; }
+    ringHp() { const b = this.boss; b.max = b.hp = (this.o.young ? 28 + this.hard * 12 : 46) + this.level * 8; b.shut = false; }
     ringDown() {
       const b = this.boss; b.ring--; this.waves.push({ x: b.x, y: b.y, r: 40, to: 460, v: 560, hit: new Set([b]), dmg: 9, c: '#f9a8d4' }); this.green(b.x, b.y, 320); this.puff(b.x, b.y, '#fde047', 26); this.o.onBoss(this);
       for (let i = 0; i < 8; i++) this.stars.push({ x: b.x + rand(-90, 90), y: b.y + rand(-90, 90), n: 1, k: 'star3', a: 0 });
