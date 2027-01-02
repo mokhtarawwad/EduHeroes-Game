@@ -1,5 +1,8 @@
 # Versions
 
+## v36 (2027-01-02)
+Source of the new Nile Keepers sounds
+
 ## v35 (2027-01-02)
 Tales with a voice: every sentence can be read aloud and reading more brings more points; Nile Keepers: stronger feel, made sounds, waves of dust
 

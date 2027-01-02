@@ -53,6 +53,8 @@ Story voice and spoken Arabic help: Supertonic 3 (code MIT, model OpenRAIL-M) th
 
 Tales with a voice (`tales.html`, 2027): the ten tales are old Arab stories retold with AI help. Voice: [tiny-voca-arabic](https://huggingface.co/oddadmix/tiny-voca-arabic) (Apache-2.0), a synthetic voice, recorded offline by `tools/build_tales_voice.py`. Listening: [tinyasr](https://github.com/dkaraush/tinyasr) (Apache-2.0, trained mainly on YODAS v3, CC BY 3.0) with Silero VAD (MIT), in `vendor/tinyasr`. It runs on the device: the child's voice is never saved or sent. It is fetched once (33 MB), only after someone agrees.
 
+Short sounds of Nile Keepers (`js/keepers/sfx.js`): made for this game by `tools/build_sfx.js` with [jsfxr](https://github.com/chr15m/jsfxr) (Unlicense, public domain).
+
 [Papermorph](https://github.com/DozenTwelve/Papermorph) (MIT: paper puppets in `vendor/papermorph`, skill in `.claude/skills/papermorph`), three.js (MIT), Rough.js (MIT), canvas-confetti (ISC), GSAP (its own standard licence), fonts Readex Pro, Cairo and Amiri (OFL). Space Garden planets (`games/space_garden/assets/planets/`): 20 planet sprites by Wisedawn from [OpenGameArt](https://opengameart.org/content/20-cc0-planet-sprites), licence CC0 (public domain, no credit required; credited here anyway).
 
 Cartoon pictures of the French words (`assets/toons/`): OpenMoji 15.1.0, openmoji.org, the open-source emoji and icon project, licence CC BY-SA 4.0, unchanged, fetched by `tools/build_toons.py`. `own_jupe.svg` and the worlds and mazes of the letter train (`js/francais/ride.js`) were drawn for this project.
