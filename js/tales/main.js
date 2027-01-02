@@ -40,7 +40,7 @@
   const shell = (t, back) => { hush(); E.cancel(); $('#ttl').textContent = t; $('#back').hidden = !back; app.scrollTop = 0; scrollTo(0, 0); };
   function shelf() {
     shell('حِكَايَاتٌ بِالصَّوْتِ'); const done = T.filter((t) => (st[t.id] || {}).d).length; app.className = 'shelf';
-    app.innerHTML = `<p class="lead">اِسْمَعِ الْحِكَايَةَ، ثُمَّ اقْرَأْهَا أَنْتَ بِصَوْتِكَ. <b>${ar(done)} مِنْ ${ar(T.length)}</b></p><ul>${T.map((t) => `<li><button type="button" class="tale" data-t="${t.id}" style="--c:${t.c}"><i>${t.pic}</i><strong>${esc(t.t)}</strong><small aria-label="المستوى ${ar(t.lv)}">${'●'.repeat(t.lv)}${'○'.repeat(3 - t.lv)}</small>${(st[t.id] || {}).d ? `<em>${(st[t.id] || {}).r ? '⭐ 🎤' : '⭐'}</em>` : ''}</button></li>`).join('')}</ul><section class="write"><h2>قُلْ وَأَنَا أَكْتُبُ</h2><p class="out" aria-live="polite">قُلْ أَيَّ جُمْلَةٍ بِالْعَرَبِيَّةِ الْفُصْحَى، وَسَتَرَاهَا مَكْتُوبَةً هُنَا.</p>${MIC('تَكَلَّمْ')}</section>`;
+    app.innerHTML = `<p class="lead">اِسْمَعِ الْحِكَايَةَ، ثُمَّ اقْرَأْهَا أَنْتَ بِصَوْتِكَ. <b>${ar(done)} مِنْ ${ar(T.length)}</b></p>${ladder()}<p class="lead">كُلُّ كَلِمَةٍ تَقْرَؤُهَا بِنُقْطَةٍ، وَكُلَّمَا قَرَأْتَ جُمَلًا أَكْثَرَ فِي الْحِكَايَةِ زَادَتِ النِّقَاطُ حَتَّى ×${ar(5)}.</p><ul>${T.map((t) => `<li><button type="button" class="tale" data-t="${t.id}" style="--c:${t.c}"><i>${t.pic}</i><strong>${esc(t.t)}</strong><small aria-label="المستوى ${ar(t.lv)}">${'●'.repeat(t.lv)}${'○'.repeat(3 - t.lv)}</small>${(st[t.id] || {}).d ? `<em>${(st[t.id] || {}).r ? '⭐ 🎤' : '⭐'}</em>` : ''}</button></li>`).join('')}</ul><section class="write"><h2>قُلْ وَأَنَا أَكْتُبُ</h2><p class="out" aria-live="polite">قُلْ أَيَّ جُمْلَةٍ بِالْعَرَبِيَّةِ الْفُصْحَى، وَسَتَرَاهَا مَكْتُوبَةً هُنَا.</p>${MIC('تَكَلَّمْ')}</section>`;
     app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => open(T.find((t) => t.id === b.dataset.t)); });
     const out = $('.out'); $('.write .mic').onclick = async (e) => { const t = await hear(e.currentTarget, { onText: (x) => { out.textContent = x; }, max: 60, calm: 4 }); if (t) out.textContent = t; else if (t === '') out.textContent = L.unheard; };
   }
@@ -50,18 +50,36 @@
   const pieces = (t) => t.split(/\s+/).map((w) => (E.words(w).length ? `<b>${esc(w)}</b>` : esc(w))).join(' ');
 
   function open(t) {
-    const me = { t, at: 0, read: 0, tries: 0 }; window.Score.begin('tales'); shell(t.t, true); app.className = 'book'; app.style.setProperty('--c', t.c); scene(me);
+    const me = { t, at: 0, read: 0, words: 0, pts: 0, done: {}, tries: 0 }; window.Score.begin('tales'); shell(t.t, true); app.className = 'book'; app.style.setProperty('--c', t.c); scene(me);
   }
   const dots = (i) => `<ol class="dots" aria-label="${ar(i + 1)} من ${ar(6)}">${Array.from({ length: 6 }, (_, k) => `<li class="${k < i ? 'was' : k === i ? 'is' : ''}"></li>`).join('')}</ol>`;
   const frame = (me, i, html) => { hush(); E.cancel(); app.innerHTML = `<div class="pic" aria-hidden="true"><i>${me.t.pic}</i></div><article>${dots(i)}${html}</article>`; app.scrollTop = 0; };
-  /** One page of the tale: listen to it, read one sentence of it aloud, go on. */
+  /* ---------- points: the more a child reads aloud, the more each word is worth ---------- */
+  const RANKS = [[0, 'قَارِئٌ جَدِيدٌ', '🌱'], [50, 'قَارِئٌ نَشِيطٌ', '🌿'], [150, 'صَدِيقُ الْكُتُبِ', '📗'], [300, 'كَشَّافُ الْكَلِمَاتِ', '🔎'], [600, 'رَاوِي الْحَيِّ', '🏮'], [1000, 'حَارِسُ الْحِكَايَاتِ', '🗝️'], [1600, 'فَارِسُ الْقِرَاءَةِ', '🐎'], [2500, 'نَجْمُ الْفُصْحَى', '🌟'], [4000, 'أَمِيرُ الرُّوَاةِ', '🏆'], [6000, 'كَنْزُ الْحِكَايَاتِ', '💎']];
+  const rank = (p) => RANKS.filter((r) => p >= r[0]).length - 1; const worth = (read) => (read < 2 ? 1 : read < 4 ? 2 : read < 7 ? 3 : read < 11 ? 4 : 5);
+  const paint = () => { const e = $('#pts'); e.textContent = `${RANKS[rank(st.points || 0)][2]} ${ar(st.points || 0)}`; e.setAttribute('aria-label', `نِقَاطُ الْقِرَاءَةِ: ${ar(st.points || 0)}`); };
+  function gain(n, words) {
+    const was = rank(st.points || 0); st.points = (st.points || 0) + n; st.words = (st.words || 0) + words; save(); window.Hunt.earn('words', n); paint(); const e = $('#pts'); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); const now = rank(st.points);
+    note(now > was ? `${RANKS[now][2]} لَقَبٌ جَدِيدٌ: ${RANKS[now][1]}!` : `+${ar(n)} نُقْطَةً`);
+  }
+  const ladder = () => { const p = st.points || 0; const r = rank(p); const nx = RANKS[r + 1]; const from = RANKS[r][0]; return `<section class="rank"><i>${RANKS[r][2]}</i><div><b>${RANKS[r][1]}</b><span>نِقَاطُ الْقِرَاءَةِ: ${ar(p)}، وَالْكَلِمَاتُ: ${ar(st.words || 0)}</span><div class="bar"><u style="width:${nx ? Math.round(100 * (p - from) / (nx[0] - from)) : 100}%"></u></div><small>${nx ? `اللَّقَبُ التَّالِي ${nx[2]} ${nx[1]} عِنْدَ ${ar(nx[0])}` : 'وَصَلْتَ إِلَى أَعْلَى لَقَبٍ!'}</small></div></section>`; };
+
+  /** One page of the tale: listen to it, read as many of its sentences aloud as you like, go on at any time. */
   function page(me, i, text, next, label) {
-    const own = line(text); const [a, b] = text.split(own); frame(me, i, `<p class="text">${esc(a)}<mark>${pieces(own)}</mark>${esc(b)}</p><div class="row">${SAY()}${MIC('اِقْرَأِ الْجُمْلَةَ الْمُلَوَّنَةَ')}</div><div class="row">${i && i < 5 ? '<button type="button" data-prev>السَّابِقُ</button>' : ''}<button type="button" class="go" data-next>${label}</button></div>`);
+    const all = text.split(/(?<=[.!؟])\s+/).filter((x) => E.words(x).length); const done = me.done[i] = me.done[i] || new Set(); const first = Math.max(0, all.indexOf(line(text)));
+    const pick = () => (!done.has(first) ? first : all.findIndex((_, k) => !done.has(k))); let at = pick();
+    frame(me, i, `<p class="text">${all.map((x, k) => `<span class="s" data-s="${k}">${pieces(x)}</span>`).join(' ')}</p><div class="row">${SAY()}${MIC('')}</div><div class="row">${i && i < 5 ? '<button type="button" data-prev>السَّابِقُ</button>' : ''}<button type="button" class="go" data-next>${label}</button></div>`);
     $('.say').onclick = (e) => talk(e.currentTarget, text); $('[data-next]').onclick = next; if ($('[data-prev]')) $('[data-prev]').onclick = () => { me.at--; scene(me); };
-    const marks = [...document.querySelectorAll('mark b')]; const paint = (heard) => { const on = E.follow(own, heard); marks.forEach((m, k) => m.classList.toggle('ok', !!on[k])); return on.filter(Boolean).length / on.length; };
-    $('.mic').onclick = async (e) => {
-      const btn = e.currentTarget; const heard = await hear(btn, { hint: own, onText: paint, done: (x) => paint(x) === 1, max: 25, calm: 3 }); if (heard === null || !btn.isConnected) return; const part = paint(heard);
-      if (part >= 0.7) { marks.forEach((m) => m.classList.add('ok')); if (!me[`r${i}`]) { me[`r${i}`] = 1; me.read++; window.Score.add('arabic', 1, 1); window.Hunt.earn('read'); } window.Cheer.show({ level: me.t.lv + me.read }); say(L.read); btn.hidden = true; $('[data-next]').focus(); } else if (!E.words(heard).length) { say(L.unheard); note(L.unheard); } else { say(L.again); note('الْكَلِمَاتُ الْخَضْرَاءُ سَمِعْتُهَا. اِقْرَأِ الْجُمْلَةَ مَرَّةً أُخْرَى.'); }
+    const btn = $('.mic'); const row = (k) => $(`[data-s="${k}"]`); let marks = [];
+    const ready = () => {
+      at = pick(); all.forEach((_, k) => { row(k).classList.toggle('now', k === at); row(k).classList.toggle('done', done.has(k)); }); btn.hidden = at < 0; if (at < 0) return; marks = [...row(at).querySelectorAll('b')]; const w = worth(me.read);
+      btn.querySelector('span').textContent = `${done.size ? 'اِقْرَأْ جُمْلَةً أُخْرَى' : 'اِقْرَأِ الْجُمْلَةَ الْمُلَوَّنَةَ'}${w > 1 ? ` ×${ar(w)}` : ''}`;
+    };
+    ready();
+    const green = (heard) => { const on = E.follow(all[at], heard); marks.forEach((m, k) => m.classList.toggle('ok', !!on[k])); return on.filter(Boolean).length; };
+    btn.onclick = async () => {
+      if (at < 0) return; const own = all[at]; const many = E.words(own).length; const heard = await hear(btn, { hint: own, onText: green, done: (x) => green(x) === many, max: 35, calm: 3 }); if (heard === null || !btn.isConnected) return; const n = green(heard);
+      if (n / many >= 0.7) { done.add(at); const w = worth(me.read); me.read++; me.words += n; me.pts += n * w; window.Score.add('arabic', 1, 1); gain(n * w, n); window.Cheer.show({ level: Math.min(10, me.t.lv + me.read) }); say(L.read); ready(); (at < 0 ? $('[data-next]') : btn).focus(); } else if (!E.words(heard).length) { say(L.unheard); note(L.unheard); } else { say(L.again); note('الْكَلِمَاتُ الْخَضْرَاءُ سَمِعْتُهَا. اِقْرَأِ الْجُمْلَةَ مَرَّةً أُخْرَى.'); }
     };
   }
   function scene(me) { const i = me.at; page(me, i, me.t.s[i], () => { if (i < 3) { me.at++; scene(me); } else puzzle(me); }, i < 3 ? 'التَّالِي' : 'إِلَى اللُّغْزِ'); }
@@ -73,7 +91,7 @@
     const answer = async (i) => {
       if (me.won) return; box.forEach((b) => b.classList.remove('pick')); if ($('.sure')) $('.sure').remove(); me.tries++;
       if (i !== t.ok) { box[i].classList.add('no'); box[i].disabled = true; hint(false); say([L.again, $('.hint').textContent]); return; }
-      me.won = true; box[i].classList.add('yes'); box.forEach((b) => { b.disabled = true; }); $('.mic').hidden = true; window.Score.add('arabic', me.tries === 1 ? 1 : 0, 1); window.Cheer.show({ level: t.lv, first: me.tries === 1 });
+      me.won = true; box[i].classList.add('yes'); box.forEach((b) => { b.disabled = true; }); $('.mic').hidden = true; window.Score.add('arabic', me.tries === 1 ? 1 : 0, 1); if (me.tries === 1) { me.pts += 10; gain(10, 0); } window.Cheer.show({ level: t.lv, first: me.tries === 1 });
       const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = 'مَاذَا حَدَثَ؟'; go.onclick = () => page(me, 5, t.end, () => finish(me), 'اِنْتَهَتِ الْحِكَايَةُ'); $('.row').append(go); go.focus(); say(L.right);
     };
     /* Spoken answers: the right one counts at once; for any other the game first asks whether it heard well. */
@@ -83,9 +101,9 @@
   }
   function finish(me) {
     const t = me.t; const old = st[t.id] || {}; st[t.id] = { d: (old.d || 0) + 1, r: Math.max(old.r || 0, me.read) }; save(); window.Hunt.played('tales'); hush(); E.cancel(); const nx = T[(T.indexOf(t) + 1) % T.length]; app.className = 'end';
-    app.innerHTML = `<section style="--c:${t.c}"><div class="medal" aria-hidden="true">${t.pic}</div><h2>${esc(t.badge)}</h2><p>${esc(t.moral)}</p>${me.read ? `<p>🎤 قَرَأْتَ بِصَوْتِكَ: ${ar(me.read)} مِنْ ${ar(5)}</p>` : ''}<div class="row"><button type="button" class="go" data-nx>الْحِكَايَةُ التَّالِيَةُ: ${esc(nx.t)}</button><button type="button" data-all>كُلُّ الْحِكَايَاتِ</button></div></section>`;
+    app.innerHTML = `<section style="--c:${t.c}"><div class="medal" aria-hidden="true">${t.pic}</div><h2>${esc(t.badge)}</h2><p>${esc(t.moral)}</p>${me.pts ? `<p class="won">+${ar(me.pts)} نُقْطَةً${me.words ? `، وَقَرَأْتَ ${ar(me.words)} كَلِمَةً بِصَوْتِكَ` : ''}</p>` : ''}${ladder()}<div class="row"><button type="button" class="go" data-nx>الْحِكَايَةُ التَّالِيَةُ: ${esc(nx.t)}</button><button type="button" data-all>كُلُّ الْحِكَايَاتِ</button></div></section>`;
     window.Score.finish($('section', app), 'arabic'); $('[data-nx]').onclick = () => open(nx); $('[data-all]').onclick = shelf; $('[data-nx]').focus({ preventScroll: true }); app.scrollTop = 0;
   }
 
-  const icon = () => { $('#mute').textContent = muted() ? '🔇' : '🔊'; }; $('#mute').onclick = () => { localStorage.setItem('eduheroes_muted', muted() ? 'false' : 'true'); icon(); if (muted()) hush(); }; icon(); $('#back').onclick = shelf; shelf();
+  const icon = () => { $('#mute').textContent = muted() ? '🔇' : '🔊'; }; $('#mute').onclick = () => { localStorage.setItem('eduheroes_muted', muted() ? 'false' : 'true'); icon(); if (muted()) hush(); }; icon(); paint(); $('#back').onclick = shelf; shelf();
 })();

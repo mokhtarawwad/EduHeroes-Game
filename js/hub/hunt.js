@@ -32,8 +32,8 @@
      * The bag of stars. The desert of treasure is always open: watered flowers, parts of the mission and answers there turn into stars,
      * and stars open the other games. Each class has its own bag. Nothing is taken away by a mistake.
      */
-    WORTH: { water: 1 / 40, find: 1, quiz: 1, win: 3, play: 1, read: 1, listen: 1 / 2 },
-    bag() { const h = load(); const b = { water: 0, find: 0, quiz: 0, win: 0, play: 0, read: 0, listen: 0, ...h.bag }; return { ...b, stars: Object.keys(this.WORTH).reduce((a, k) => a + Math.floor((b[k] || 0) * this.WORTH[k] + 1e-9), 0) }; },
+    WORTH: { water: 1 / 40, find: 1, quiz: 1, win: 3, play: 1, read: 1, listen: 1 / 2, words: 1 / 50 },
+    bag() { const h = load(); const b = { water: 0, find: 0, quiz: 0, win: 0, play: 0, read: 0, listen: 0, words: 0, ...h.bag }; return { ...b, stars: Object.keys(this.WORTH).reduce((a, k) => a + Math.floor((b[k] || 0) * this.WORTH[k] + 1e-9), 0) }; },
     /** Puts something in the bag. Returns how many new stars it gave. */
     earn(kind, n = 1) { const was = this.bag().stars; const h = load(); h.bag = { ...h.bag }; h.bag[kind] = (h.bag[kind] || 0) + n; save(h); return this.bag().stars - was; },
     target() { const h = load(); return h.path[h.step] || null; },

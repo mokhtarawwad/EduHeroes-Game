@@ -1,5 +1,8 @@
 # Versions
 
+## v35 (2027-01-02)
+Tales with a voice: every sentence can be read aloud and reading more brings more points; Nile Keepers: stronger feel, made sounds, waves of dust
+
 ## v34 (2027-01-02)
 Tales with a voice: ten tales read aloud in Modern Standard Arabic; the child reads and answers by voice, on the device only
 

@@ -197,13 +197,27 @@
       this.fx = this.fx.filter((f) => f.life > 0);
       for (const f of this.text) { f.life -= dt; f.y -= 46 * dt; } this.text = this.text.filter((f) => f.life > 0);
       for (const f of this.flowers) f.age += dt;
-      this.shake = Math.max(0, this.shake - dt * 30);
+          }
+
+    /** One place for the weight of a moment: the picture trembles and, for the strong ones, time stops for a blink (never under 60 ms apart). */
+    kick(tremble, stop = 0) {
+      if (this.calm) return; const now = performance.now(); this.shake = Math.min(1, this.shake + tremble * (this.o.young ? 0.6 : 1));
+      if (stop && now > (this.still || 0) + 250) this.still = now + stop * 1000;
+    }
+    /** Waves of dust: it rises, peaks, then leaves a few quiet seconds. Before the storm it is calm too. */
+    tide() {
+      const s = this.t % 30; const wave = s < 18 ? 1 : s < 25 ? 1.35 : 0.45; if (this.mission.type === 'bloom') return Math.max(0.8, wave);
+      return !this.boss && this.mission.done / this.goal >= 0.88 ? Math.min(wave, 0.5) : wave;
+    }
+    /** A bright copy of a cloud, painted once. (A canvas filter on every cloud doubled the cost of a frame.) */
+    lit(k) {
+      const kept = this.brights || (this.brights = {}); if (kept[k]) return kept[k]; const s = this.S[k]; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(0, 0, c.width, c.height); return (kept[k] = c);
     }
 
     spawn(dt) {
       if (this.finale) return;
       this.spawnIn -= dt; if (this.spawnIn > 0 || this.dust.length > 170) return;
-      const m = this.t / 60; this.spawnIn = Math.max(0.2, 0.74 - m * 0.17) / this.pace;
+      const m = this.t / 60; this.spawnIn = Math.max(0.2, 0.74 - m * 0.17) / this.pace / this.tide();
       const n = 1 + Math.floor(m * 0.8);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * TAU; const r = Math.hypot(this.sw, this.sh) / 2 + rand(20, 90); const p = { x: this.hero.x + Math.cos(a) * r, y: this.hero.y + Math.sin(a) * r };
@@ -227,7 +241,7 @@
         for (const e of grid.get((d.x / cell | 0) + ':' + (d.y / cell | 0))) { if (e !== d && !d.isBoss) { const q = Math.hypot(d.x - e.x, d.y - e.y) || 1; if (q < 40) { dx += (d.x - e.x) / q * 0.7; dy += (d.y - e.y) / q * 0.7; } } }
         const v = d.v * calm * (d.hit > 0 && !d.isBoss ? -0.6 : 1) * (d.shut ? 0 : 1); d.x += dx * v * dt; d.y += dy * v * dt; if (!d.isBoss && World.shove(this.decor, d, d.r * 0.55, dt, dx, dy) && d.k === 'roller') { const a = Math.atan2(h.y - d.y, h.x - d.x) + rand(-0.5, 0.5); if (!d.turned) { d.turned = true; d.dx = Math.cos(a); d.dy = Math.sin(a); } }
         if (r < d.r * 0.85 + 15 && !d.shut && h.rest <= 0 && !(d.bit > this.t)) {
-          d.bit = this.t + 0.8; const loss = (d.k === 'giant' ? 15 : 10) - (this.o.young ? 2 : 0); h.energy -= loss; this.say(h, `-${loss.toLocaleString('ar-EG')}`, '#b91c1c'); h.hurt = 0.35; this.A.bump(); if (!this.calm) this.shake = 5;
+          d.bit = this.t + 0.8; const loss = (d.k === 'giant' ? 15 : 10) - (this.o.young ? 2 : 0); h.energy -= loss; this.say(h, `-${loss.toLocaleString('ar-EG')}`, '#b91c1c'); h.hurt = 0.35; this.A.bump(); this.kick(d.k === 'giant' || d.isBoss ? 0.55 : 0.4, 0.05); h.squash = 0.25; const push = d.k === 'giant' || d.isBoss ? 420 : 300; h.vx += (h.x - d.x) / r * push; h.vy += (h.y - d.y) / r * push;
           this.puff(h.x, h.y - 20, '#d6a86a', 6);
           if (h.energy <= 0) { h.energy = 0; h.rest = 2; this.say(h, 'استراحة ماء 💧', '#0369a1'); this.waves.push({ x: h.x, y: h.y, r: 20, to: 260, v: 420, hit: new Set(), dmg: 3, c: '#7dd3fc' }); }
         }
@@ -243,7 +257,7 @@
 
     /** Dust becomes a flower, the ground around it turns green and stars pop out. */
     bloom(d) {
-      d.gone = true; this.bloomed++; this.A.splash();
+      d.gone = true; this.bloomed++; if (d.k === 'giant') { this.A.burst(); this.kick(0.35, 0.06); } else this.A.splash();
       // A fat cloud bursts into three small quick ones.
       if (d.splits && !this.finale) for (let i = 0; i < d.splits; i++) { const a = i * TAU / d.splits; this.newborn = this.newborn || []; this.newborn.push({ x: d.x + Math.cos(a) * 34, y: d.y + Math.sin(a) * 34, k: 'puff', hp: 0.8, max: 0.8, r: 16, v: 88, worth: 1, hit: 0.2, ph: i, near: {} }); }
       this.flowers.push({ x: d.x, y: d.y + 8, k: 'f' + (this.bloomed % 4), s: d.k === 'giant' ? 74 : rand(34, 48), age: 0 });
@@ -349,19 +363,19 @@
     dropChest() {
       const h = this.hero; const a = Math.random() * TAU;
       this.chest = { x: Math.max(330, Math.min(W - 120, h.x + Math.cos(a) * 260)), y: Math.max(150, Math.min(H - 120, h.y + Math.sin(a) * 220)), got: false };
-      this.say(this.chest, 'صندوق!', '#b45309'); this.A.power();
+      this.say(this.chest, 'صندوق!', '#b45309'); this.A.chest();
     }
 
     /** The last minute: the storm itself. Tools wear each ring down, a right answer opens it, and dust becomes a garden. */
     storm() {
       const h = this.hero; const side = h.x > W / 2 ? -1 : 1;
       this.boss = { x: Math.max(420, Math.min(W - 160, h.x + side * 420)), y: Math.max(200, Math.min(H - 160, h.y + 50)), k: this.o.young ? 'sleepy' : 'giant', r: this.o.young ? 62 : 95, hp: 1, max: 1, ring: 3, v: 26, worth: 0, hit: 0, ph: 0, near: {}, isBoss: true, born: 0 };
-      this.ringHp(); this.dust.push(this.boss); this.stones = null; this.spot = null; this.waitJob = 0; this.quest = false; this.tip(''); this.A.big(); if (!this.calm && !this.o.young) this.shake = 14;
+      this.ringHp(); this.dust.push(this.boss); this.stones = null; this.spot = null; this.waitJob = 0; this.quest = false; this.tip(''); this.A.wind(); this.kick(0.85);
       this.say(this.boss, this.o.young ? 'السحابة عايزة تنام' : 'قلب العاصفة!', '#9f1239'); this.o.onBoss(this);
     }
     ringHp() { const b = this.boss; b.max = b.hp = (this.o.young ? 28 + this.hard * 12 : 46) + this.level * 8; b.shut = false; }
     ringDown() {
-      const b = this.boss; b.ring--; this.waves.push({ x: b.x, y: b.y, r: 40, to: 460, v: 560, hit: new Set([b]), dmg: 9, c: '#f9a8d4' }); this.green(b.x, b.y, 320); this.puff(b.x, b.y, '#fde047', 26); this.o.onBoss(this);
+      const b = this.boss; b.ring--; this.A.burst(); this.kick(0.7, 0.11); this.waves.push({ x: b.x, y: b.y, r: 40, to: 460, v: 560, hit: new Set([b]), dmg: 9, c: '#f9a8d4' }); this.green(b.x, b.y, 320); this.puff(b.x, b.y, '#fde047', 26); this.o.onBoss(this);
       for (let i = 0; i < 8; i++) this.stars.push({ x: b.x + rand(-90, 90), y: b.y + rand(-90, 90), n: 1, k: 'star3', a: 0 });
       if (b.ring > 0) return this.ringHp();
       this.bossDone = true; b.gone = true; this.flowers.push({ x: b.x, y: b.y + 60, k: 'f0', s: 190, age: 0 }); this.dust = this.dust.filter((d) => d !== b); this.A.big(); this.finale = 0.001;
@@ -421,7 +435,7 @@
       const top = 120; // the bar on top covers a little of the view
       let ox = Math.max(0, Math.min(W - sw, h.x - sw / 2)); let oy = Math.max(-top, Math.min(H - sh, h.y - sh / 2 - 23));
       if (sw > W) ox = (W - sw) / 2; this.ox = ox; this.oy = oy;
-      if (this.shake) { ox += rand(-this.shake, this.shake); oy += rand(-this.shake, this.shake); }
+      if (this.shake) { const q = this.shake * this.shake; const n = performance.now() / 1000; ox += 15 * q * (0.6 * Math.sin(n * 51) + 0.4 * Math.sin(n * 83 + 1)); oy += 11 * q * (0.6 * Math.sin(n * 59 + 2) + 0.4 * Math.sin(n * 97)); }
       c.setTransform(z, 0, 0, z, 0, 0); c.fillStyle = this.place.edge; c.fillRect(0, 0, sw, sh); c.translate(-ox, -oy);
       c.drawImage(this.gr, 0, 0, W, H);
       const seen = (p, m = 120) => p.x > ox - m && p.x < ox + sw + m && p.y > oy - m && p.y < oy + sh + m;
@@ -443,9 +457,9 @@
       if (this.chest && !this.chest.got) list.push([this.chest.y, () => { const b = this.calm ? 0 : Math.abs(Math.sin(this.t * 4)) * 12; shade(this.chest.x, this.chest.y, 30); sp('chest', this.chest.x, this.chest.y - b, 74); }]);
       for (const d of this.dust) if (seen(d, 160)) list.push([d.y + d.r, () => {
         const wob = this.calm ? 0 : Math.sin(this.t * 6 + d.ph) * 0.07; const s = d.r * 2.5; shade(d.x, d.y + d.r, d.r * 0.8);
-        c.save(); c.translate(d.x, d.y + d.r); if (d.k === 'roller') { c.translate(0, -d.r); c.rotate(this.t * 7 * Math.sign(d.dx || 1)); c.translate(0, d.r); } else c.scale(1 + wob, 1 - wob);
+        c.save(); c.translate(d.x, d.y + d.r); if (d.k === 'roller') { c.translate(0, -d.r); c.rotate(this.t * 7 * Math.sign(d.dx || 1)); c.translate(0, d.r); } else { const p = d.hit > 0 && !this.calm ? Math.min(1, d.hit / 0.12) * 0.16 : 0; c.scale(1 + wob + p, 1 - wob - p); }
         if (d.shut) c.globalAlpha = 0.45;
-        if (d.hit > 0) c.filter = 'brightness(1.6)'; c.drawImage(this.S[d.k], -s / 2, -s * 0.95, s, s); c.restore();
+        c.drawImage(d.hit > 0 ? this.lit(d.k) : this.S[d.k], -s / 2, -s * 0.95, s, s); c.restore();
         if (d.isBoss) { // rings around the storm: how many are left, and how worn this one is
           for (let i = 0; i < d.ring; i++) { c.strokeStyle = d.shut ? 'rgba(148,163,184,.8)' : ['#e11d48', '#f97316', '#fbbf24'][i]; c.lineWidth = 9; const last = i === d.ring - 1; c.beginPath(); c.arc(d.x, d.y, d.r + 22 + i * 15, -TAU / 4, -TAU / 4 + TAU * (last && !d.shut ? Math.max(0.02, d.hp / d.max) : 1)); c.stroke(); }
         }
@@ -457,7 +471,7 @@
       }]);
       for (const f of this.friends) list.push([f.y, () => { const s = f.big ? 74 : 50; const up = f.hop * 60 + (this.calm ? 0 : Math.abs(Math.sin(this.t * 8 + f.x * 0.02)) * 4); shade(f.x, f.y, s * 0.34); c.save(); c.translate(f.x, f.y - up); c.scale(f.k === 'ibis' ? -f.flip : f.flip, 1); c.drawImage(this.S[f.k], -s / 2, -s, s, s); c.restore(); }]);
       list.push([h.y, () => {
-        shade(h.x, h.y, 24); c.save(); c.translate(h.x, h.y); if (h.hurt > 0) c.globalAlpha = 0.6 + Math.sin(this.t * 40) * 0.3; this.heroDraw(c, h, this.S[this.mission.hat]); c.restore(); c.globalAlpha = 1;
+        shade(h.x, h.y, 24); c.save(); c.translate(h.x, h.y); if (h.hurt > 0) c.globalAlpha = 0.7; this.heroDraw(c, h, this.S[this.mission.hat]); c.restore(); c.globalAlpha = 1;
         c.lineWidth = 7; c.strokeStyle = 'rgba(15,23,42,.35)'; c.beginPath(); c.moveTo(h.x - 26, h.y + 13); c.lineTo(h.x + 26, h.y + 13); c.stroke();
         c.strokeStyle = h.energy < h.max * 0.3 ? '#f97316' : '#0ea5e9'; c.beginPath(); c.moveTo(h.x - 26, h.y + 13); c.lineTo(h.x - 26 + 52 * Math.max(0.01, h.energy / (h.max || 100)), h.y + 13); c.stroke();
       }]);
@@ -474,7 +488,7 @@
       }
       for (const f of this.fx) { c.globalAlpha = f.life / f.max; c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.s * f.life / f.max, 0, TAU); c.fill(); } c.globalAlpha = 1;
       c.textAlign = 'center'; c.direction = 'rtl'; c.lineJoin = 'round';
-      for (const f of this.text) { c.globalAlpha = Math.min(1, f.life * 2); c.font = '900 26px "Readex Pro", Cairo, sans-serif'; c.lineWidth = 7; c.strokeStyle = '#fff'; c.strokeText(f.t, f.x, f.y); c.fillStyle = f.c; c.fillText(f.t, f.x, f.y); } c.globalAlpha = 1;
+      for (const f of this.text) { c.globalAlpha = Math.min(1, f.life * 2); const u = this.calm ? 1 : Math.min(1, (1.3 - f.life) / 0.18) - 1; const pop = this.calm ? 1 : 1 + 2.7 * u * u * u + 1.7 * u * u; c.font = `900 ${Math.round(26 * Math.max(0.3, pop))}px "Readex Pro", Cairo, sans-serif`; c.lineWidth = 7; c.strokeStyle = '#fff'; c.strokeText(f.t, f.x, f.y); c.fillStyle = f.c; c.fillText(f.t, f.x, f.y); } c.globalAlpha = 1;
 
       if (this.sun !== sw + sh) { this.sun = sw + sh; const g = c.createRadialGradient(sw * 0.3, sh * 0.2, sh * 0.2, sw * 0.5, sh * 0.5, Math.max(sw, sh) * 0.72); g.addColorStop(0, 'rgba(255,240,200,.13)'); g.addColorStop(0.55, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(74,40,10,.2)'); this.sunlight = g; }
       c.save(); c.translate(ox, oy); c.fillStyle = this.sunlight; c.fillRect(0, 0, sw, sh); c.restore();
@@ -493,7 +507,8 @@
       let last = performance.now(); const fps = this.frames = [];
       const tick = (n) => {
         if (this.dead) return; const real = (n - last) / 1000; last = n; if (real < 1 && !document.hidden) { fps.push(real); if (fps.length > 240) fps.shift(); }
-        if (!this.paused) this.step(Math.max(0, Math.min(0.04, real))); this.draw(); if (this.bar || (this.bar = document.querySelector('.xp b'))) { if (!this.bar.isConnected) this.bar = null; else this.bar.style.width = `${Math.min(100, this.xp / this.need * 100)}%`; } requestAnimationFrame(tick);
+        this.shake = Math.max(0, this.shake - Math.min(0.1, real) * 1.4);
+        if (!this.paused && n > (this.still || 0)) this.step(Math.max(0, Math.min(0.04, real))); this.draw(); if (this.bar || (this.bar = document.querySelector('.xp b'))) { if (!this.bar.isConnected) this.bar = null; else this.bar.style.width = `${Math.min(100, this.xp / this.need * 100)}%`; } requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }

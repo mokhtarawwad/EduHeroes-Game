@@ -65,24 +65,35 @@
     ctx: null, combo: 0, last: 0,
     muted() { return localStorage.getItem('eduheroes_muted') === 'true'; },
     wake() {
-      if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = new C(); this.out = this.ctx.createGain(); this.out.gain.value = 0.5; this.out.connect(this.ctx.destination); } }
+      if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = new C(); this.out = this.ctx.createGain(); this.out.gain.value = 0.5; const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.2; this.out.connect(lim); lim.connect(this.ctx.destination); this.tune = this.ctx.createGain(); this.tune.connect(this.out); this.load(); } }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     },
-    tone(f, t = 0, d = 0.15, v = 0.16, type = 'triangle', slide = 0) {
+    /** The short made sounds become ready-to-play buffers once. */
+    load() {
+      this.buf = {}; for (const [k, v] of Object.entries(window.KEEPERS_SFX || {})) { const s = atob(v); const b = this.ctx.createBuffer(1, s.length, 22050); const d = b.getChannelData(0); for (let i = 0; i < s.length; i++) d[i] = (s.charCodeAt(i) << 24 >> 24) / 128; this.buf[k] = b; }
+    },
+    /** Plays one, a little different in pitch and loudness each time. */
+    fxPlay(k, v = 0.2) {
+      if (!this.ctx || this.muted() || !this.buf[k]) return false; const s = this.ctx.createBufferSource(); const g = this.ctx.createGain(); s.buffer = this.buf[k]; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = v * (0.85 + Math.random() * 0.3); s.connect(g); g.connect(this.out); s.start(); return true;
+    },
+    /** Music steps back while something important sounds. */
+    duck(sec = 0.9) { if (!this.tune) return; const g = this.tune.gain; const t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.3, t, 0.03); g.setTargetAtTime(1, t + sec, 0.25); },
+    tone(f, t = 0, d = 0.15, v = 0.16, type = 'triangle', slide = 0, to = this.out) {
       if (!this.ctx || this.muted()) return;
       const at = this.ctx.currentTime + t; const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
       o.type = type; o.frequency.setValueAtTime(f, at); if (slide) o.frequency.exponentialRampToValueAtTime(slide, at + d);
       g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-      o.connect(g); g.connect(this.out); o.start(at); o.stop(at + d + 0.02);
+      o.connect(g); g.connect(to); o.start(at); o.stop(at + d + 0.02);
     },
     /** Stars picked close together climb the scale. */
     star() { const now = performance.now(); this.combo = now - this.last < 500 ? Math.min(20, this.combo + 1) : 0; this.last = now; this.tone(hz(14 + this.combo), 0, 0.12, 0.09, 'sine'); },
-    splash() { if (performance.now() - (this.sp || 0) < 60) return; this.sp = performance.now(); this.tone(520, 0, 0.09, 0.05, 'sine', 180); },
-    bump() { this.tone(140, 0, 0.18, 0.12, 'sine', 80); },
-    right() { [14, 16, 18, 21].forEach((n, i) => this.tone(hz(n), i * 0.07, 0.24, 0.15)); },
-    wrong() { this.tone(hz(9), 0, 0.2, 0.1, 'sine'); this.tone(hz(7), 0.14, 0.28, 0.1, 'sine'); },
-    power() { [7, 11, 14, 18, 21].forEach((n, i) => this.tone(hz(n), i * 0.06, 0.32, 0.12, 'square')); },
-    big() { [0, 7, 11, 14, 16, 18, 21, 25].forEach((n, i) => this.tone(hz(n), i * 0.08, 0.6, 0.13)); },
+    splash() { if (performance.now() - (this.sp || 0) < 60) return; this.sp = performance.now(); this.pop = ((this.pop || 0) + 1 + (Math.random() * 2 | 0)) % 3; this.fxPlay(`pop${this.pop + 1}`, 0.13) || this.tone(520, 0, 0.09, 0.05, 'sine', 180); },
+    burst() { this.fxPlay('burst', 0.3); }, chest() { this.duck(); this.fxPlay('chest', 0.3); }, wind() { this.duck(1.6); this.fxPlay('wind', 0.4); },
+    bump() { this.fxPlay('thud', 0.4) || this.tone(140, 0, 0.18, 0.12, 'sine', 80); },
+    right() { this.duck(); [14, 16, 18, 21].forEach((n, i) => this.tone(hz(n), i * 0.07, 0.24, 0.15)); },
+    wrong() { this.duck(); this.tone(hz(9), 0, 0.2, 0.1, 'sine'); this.tone(hz(7), 0.14, 0.28, 0.1, 'sine'); },
+    power() { this.duck(); [7, 11, 14, 18, 21].forEach((n, i) => this.tone(hz(n), i * 0.06, 0.32, 0.12, 'square')); },
+    big() { this.duck(1.4); [0, 7, 11, 14, 16, 18, 21, 25].forEach((n, i) => this.tone(hz(n), i * 0.08, 0.6, 0.13)); },
     card(i) { this.tone(hz(12 + i), 0, 0.1, 0.12, 'triangle'); },
     /** A quiet loop: bass, frame drum and a plucked line that changes every two bars. */
     music(on) {
@@ -92,10 +103,10 @@
       this.loop = setInterval(() => {
         if (document.hidden || localStorage.getItem('eduheroes_music') === 'off') return;
         const s = step++; const bar = Math.floor(s / 8);
-        if (s % 8 === 0 || s % 8 === 3) this.tone(hz(bar % 4 === 3 ? -3 : 0), 0, 0.4, 0.09, 'sine');
-        if (s % 8 === 0) this.tone(90, 0, 0.12, 0.12, 'sine', 50);
-        if (s % 8 === 3 || s % 8 === 6) this.tone(240, 0, 0.05, 0.05, 'square', 120);
-        if ((s * 5 + bar * 3) % 8 < 4) this.tone(hz(line[(s + bar * 3) % 16]), 0, 0.22, 0.035);
+        if (s % 8 === 0 || s % 8 === 3) this.tone(hz(bar % 4 === 3 ? -3 : 0), 0, 0.4, 0.09, 'sine', 0, this.tune);
+        if (s % 8 === 0) this.tone(90, 0, 0.12, 0.12, 'sine', 50, this.tune);
+        if (s % 8 === 3 || s % 8 === 6) this.tone(240, 0, 0.05, 0.05, 'square', 120, this.tune);
+        if ((s * 5 + bar * 3) % 8 < 4) this.tone(hz(line[(s + bar * 3) % 16]), 0, 0.22, 0.035, 'triangle', 0, this.tune);
       }, 190);
     }
   };
